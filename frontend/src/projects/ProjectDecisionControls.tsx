@@ -1,11 +1,11 @@
 import { useLayoutEffect, useState } from 'react'
-import { DecisionRequest, type DecisionState } from './decisionRequest'
+import { DecisionRequest, type DecisionRecord, type DecisionState } from './decisionRequest'
 import type { DecisionEvidence } from './simulationRun'
 
 type Props = {
   projectId: string
   evidence: DecisionEvidence
-  onDecisionSaved: () => void
+  onDecisionSaved: (record: DecisionRecord) => void
   onShowHistory: () => void
 }
 
@@ -16,7 +16,7 @@ export function ProjectDecisionControls({ projectId, evidence, onDecisionSaved, 
 
   function publish(next: DecisionState) {
     setState(next)
-    if (next.status === 'saved') onDecisionSaved()
+    if (next.status === 'saved') onDecisionSaved(next.record)
   }
 
   return <div className="feedback-panel">

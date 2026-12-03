@@ -174,3 +174,59 @@ select.task-status-select--done { background: var(--success-bg); color: var(--su
   .task-mobile-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; }
   .task-form-field--title { flex-basis: 100%; }
 }
+.resource-optimization {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resource-optimization form,
+.optimization-demands,
+.optimization-results,
+.optimization-selection {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.optimization-demand {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: 0.625rem;
+  align-items: end;
+}
+
+.resource-optimization label {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.resource-optimization input,
+.resource-optimization select {
+  width: 100%;
+  min-width: 0;
+}
+
+.optimization-result ul {
+  padding-inline-start: 1.25rem;
+}
+
+.optimization-result li + li {
+  margin-block-start: 0.75rem;
+}
+
+.resource-optimization .row-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .optimization-demand {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .optimization-demand button {
+    justify-self: start;
+  }
+}

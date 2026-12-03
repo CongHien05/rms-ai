@@ -6,6 +6,8 @@ import { Pagination } from '../layout/Pagination'
 import { usePagination } from '../layout/usePagination'
 import { TaskLoadGuard } from './taskLoadGuard'
 import { ProjectResourceRecommendations, resourceRecommendationsPanelId } from './ProjectResourceRecommendations'
+import { ProjectResourceOptimization } from './ProjectResourceOptimization'
+import type { Allocation } from './allocationRequest'
 import { ProjectDecisionHistory } from './ProjectDecisionHistory'
 import { ProjectAllocationHistory } from './ProjectAllocationHistory'
 import { ProjectRiskAssessment } from './ProjectRiskAssessment'
@@ -702,10 +704,20 @@ export function ProjectDetailView({ projectId, onBack }: Props) {
   const [project, setProject] = useState<Project | null>(null)
   const [projectError, setProjectError] = useState('')
   const [showRecommendations, setShowRecommendations] = useState(false)
+  const [recommendationInput, setRecommendationInput] = useState<{ skillId: string; weekStart: string; hours: string }>()
+  const [recommendationRevision, setRecommendationRevision] = useState(0)
+  const [optimizationOpened, setOptimizationOpened] = useState(false)
+  const [showOptimization, setShowOptimization] = useState(false)
+  const [confirmedAllocations, setConfirmedAllocations] = useState<Allocation[]>([])
   const [historyProject, setHistoryProject] = useState<string | null>(null)
   const [historyRevision, setHistoryRevision] = useState(0)
   const [showAllocations, setShowAllocations] = useState(false)
   const [allocationRevision, setAllocationRevision] = useState(0)
+  function allocationConfirmed(allocation: Allocation) {
+    setConfirmedAllocations(rows => rows.some(row => row.id === allocation.id) ? rows : [...rows, allocation])
+    setAllocationRevision(value => value + 1)
+    setHistoryRevision(value => value + 1)
+  }
   const [sprints, setSprints] = useState<Sprint[]>([])
   const [selectedSprintId, setSelectedSprintId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -833,26 +845,43 @@ export function ProjectDetailView({ projectId, onBack }: Props) {
               onClick={() => setShowRecommendations(open => !open)}>
               Đề xuất nhân sự
             </button>
+            <button className="button button--secondary" type="button" aria-expanded={showOptimization}
+              aria-controls={optimizationOpened ? 'project-resource-optimization' : undefined}
+              onClick={() => { setOptimizationOpened(true); setShowOptimization(open => !open) }}>
+              Tối ưu phân bổ
+            </button>
             <ProjectRiskAssessment key={projectId} projectId={projectId} />
           </div>
         )}
       </header>
 
       {showRecommendations && project?.id === projectId && (
-        <ProjectResourceRecommendations key={projectId} projectId={projectId}
+        <ProjectResourceRecommendations key={`${projectId}:${recommendationRevision}`} projectId={projectId} initial={recommendationInput}
           onDecisionSaved={() => setHistoryRevision(value => value + 1)}
           onShowHistory={() => {
             setHistoryProject(projectId)
             setHistoryRevision(value => value + 1)
           }} />
       )}
+      {optimizationOpened && project?.id === projectId && <div hidden={!showOptimization}>
+        <ProjectResourceOptimization key={projectId} projectId={projectId} allocations={confirmedAllocations}
+          onApplied={allocationConfirmed}
+          onDecisionSaved={() => setHistoryRevision(value => value + 1)}
+          onShowHistory={() => setHistoryProject(projectId)}
+          onRecommendation={initial => {
+            setRecommendationInput(initial)
+            setRecommendationRevision(value => value + 1)
+            setShowRecommendations(true)
+            setShowOptimization(false)
+          }} />
+      </div>}
       {project?.id === projectId && <>
         <button type="button" className="button button--secondary" aria-expanded={historyProject === projectId}
           onClick={() => setHistoryProject(value => value === projectId ? null : projectId)}>
           {historyProject === projectId ? 'Ẩn lịch sử quyết định' : 'Xem lịch sử quyết định'}
         </button>
         {historyProject === projectId && <ProjectDecisionHistory key={`${projectId}:${historyRevision}`} projectId={projectId}
-          onApplied={() => setAllocationRevision(value => value + 1)} />}
+          onApplied={allocationConfirmed} />}
         <button type="button" className="button button--secondary" aria-expanded={showAllocations}
           onClick={() => setShowAllocations(value => !value)}>
           {showAllocations ? 'Ẩn lịch sử áp dụng' : 'Xem lịch sử áp dụng'}

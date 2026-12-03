@@ -3,6 +3,7 @@ import { formatCalendarDate } from '../layout/formatCalendarDate'
 import { WhatIfSimulationPanels } from '../resource-recommendation/WhatIfSimulationPanels'
 import { SimulationRun, type SimulationInput, type SimulationState } from './simulationRun'
 import { ProjectDecisionControls } from './ProjectDecisionControls'
+import type { DecisionRecord } from './decisionRequest'
 import { displayExactHours, exactHoursInput, parseHoursInput } from '../layout/exactHours'
 
 type Props = {
@@ -12,14 +13,16 @@ type Props = {
   employeeName: string
   skillName: string
   initiallyStale: boolean
-  onDecisionSaved: () => void
+  onDecisionSaved: (record: DecisionRecord) => void
   onShowHistory: () => void
+  fixedHours?: boolean
+  onSimulationStarted?: () => void
 }
 
 const hours = new Intl.NumberFormat('vi-VN', { maximumSignificantDigits: 17 })
 
 export function ProjectWhatIfSimulation({
-  scenario, suggestedHours, suggestedHoursExact, employeeName, skillName, initiallyStale, onDecisionSaved, onShowHistory,
+  scenario, suggestedHours, suggestedHoursExact, employeeName, skillName, initiallyStale, onDecisionSaved, onShowHistory, fixedHours, onSimulationStarted,
 }: Props) {
   const heading = useId()
   const [run] = useState(() => new SimulationRun())
@@ -36,6 +39,7 @@ export function ProjectWhatIfSimulation({
       setState({ status: 'invalid', message: 'Số giờ hỗ trợ phải là số hữu hạn lớn hơn 0.' })
       return
     }
+    onSimulationStarted?.()
     void run.execute({ ...scenario, supportHours, supportHoursExact }, setState)
   }
 
@@ -59,7 +63,7 @@ export function ProjectWhatIfSimulation({
         <form onSubmit={submit} noValidate>
           <label>
             Số giờ hỗ trợ giả định
-            <input type="number" required step="any" value={input} onChange={(event) => {
+            <input type="number" required step="any" readOnly={fixedHours} value={input} onChange={(event) => {
               run.invalidate()
               setInput(event.target.value)
               setState({ status: 'stale' })

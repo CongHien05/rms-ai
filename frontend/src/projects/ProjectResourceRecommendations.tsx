@@ -1,3 +1,4 @@
+import { currentWeekStart } from './projectWeek'
 import { apiFetch } from '../auth/session.ts'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useHrData } from '../hr-workspace/useHrData'
@@ -33,28 +34,13 @@ type Result =
   | { status: 'ready'; data: Recommendation }
 
 const hoursFormat = new Intl.NumberFormat('vi-VN', { maximumSignificantDigits: 15 })
-const vietnamDateFormat = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Ho_Chi_Minh',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
-
-function currentWeekStart() {
-  const parts = vietnamDateFormat.formatToParts(new Date())
-  const part = (type: string) => parts.find(item => item.type === type)?.value
-  const monday = new Date(`${part('year')}-${part('month')}-${part('day')}T00:00:00Z`)
-  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7))
-  return monday.toISOString().slice(0, 10)
-}
-
 export const resourceRecommendationsPanelId = 'project-resource-recommendations'
 
-export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onShowHistory }: {
-  projectId: string; onDecisionSaved: () => void; onShowHistory: () => void;
+export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onShowHistory, initial }: {
+  projectId: string; onDecisionSaved: () => void; onShowHistory: () => void; initial?: Criteria;
 }) {
   const { state: skills, retry: retrySkills } = useHrData<Skill[]>('/api/skills')
-  const [criteria, setCriteria] = useState<Criteria>(() => ({
+  const [criteria, setCriteria] = useState<Criteria>(() => initial ?? ({
     skillId: '',
     weekStart: currentWeekStart(),
     hours: '',

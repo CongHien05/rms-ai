@@ -317,6 +317,36 @@ khi được mở lại.
 D1–D4 chốt các quy tắc TBD-06 và TBD-07 trong phạm vi 006.
 [Đặc tả 006](../../specs/006-apply-allocation/spec.md).
 
+### Quyết định phạm vi Resource Allocation Optimization 005 (2026-12-03)
+
+**Q01 — APPROVED, phương án A.** Một lượt tối ưu gồm nhiều nhu cầu Skill của
+một Project do PM hiện tại phụ trách, trong một tuần xác định. Mỗi Employee
+dùng chung một quỹ giờ cho tất cả nhu cầu của phương án. Quỹ giờ còn lại tính
+cả phân bổ đã commit trên mọi Project theo D1 của 006. Tối ưu chỉ tạo phương
+án, không giữ chỗ, ghi allocation hay tiêu hao availability. Tối ưu nhiều
+Project ngoài phạm vi 005. Truy vết US-02, AC-US-02-01/02 và TBD-03/04.
+
+**Q02–Q12 — APPROVED** theo yêu cầu *Clarification Approval & Gate 2*.
+
+| Mã | Lựa chọn | Quyết định nguồn |
+| --- | --- | --- |
+| Q02 | B | Có thể chia giờ của một nhu cầu Skill cho nhiều Employee. Mỗi gợi ý Employee/giờ đi riêng qua What-if → ACCEPT → Apply. Không Apply theo gói. |
+| Q03 | A | Tối thiểu hóa tổng giờ thiếu. Xác suất synthetic không dùng làm trọng số. |
+| Q04 | A | Đúng Skill và tuần hiện tại/tương lai, mỗi Skill một dòng, giờ exact. Giờ gợi ý dương, tổng theo nhu cầu và Employee không vượt các giới hạn tương ứng. |
+| Q05 | A | Hiển thị giờ đáp ứng, giờ thiếu, kết quả rỗng và trạng thái dữ liệu. Giờ thiếu dữ liệu khác quỹ 0 hoặc âm. |
+| Q06 | A | Mỗi giờ cần cùng trọng số. Giữ phạm vi một Project của Q01. |
+| Q07 | A | Kết quả deterministic theo Skill, tên và Employee ID. Bảo toàn tổng giờ tối đa khi phân xử đồng hạng. |
+| Q08 | A | Giải thích số giờ, căn cứ chọn và mức bảo đảm của kết quả đối với mục tiêu tổng giờ. |
+| Q09 | A | Solver có hạn 2 giây và phải ngắt được. Giữ đầu vào để thử lại hoặc mở Recommendation hiện có. |
+| Q10 | A | Sau xác nhận Apply thành công, giữ kết quả dòng đã Apply, đánh dấu phương án cần tính lại và để PM xác nhận nhu cầu còn lại. Không cộng lại phần đã áp dụng, giữ nguyên lịch sử và kiểm độ mới theo 001/003/006. |
+| Q11 | A | PM nhận dữ liệu ứng viên tối thiểu và quỹ tổng hợp. Giữ quyền theo 002 và D4 của 006. |
+| Q12 | A | Khóa fixture, random seed và tiêu chí benchmark trước implementation. So Recommendation và greedy, kiểm các ca nhỏ bằng oracle. |
+
+Q02–Q12 áp dụng trong 005 cho US-02/03/04 và AC-US-02/03/04. Các contract đã
+duyệt của 001, 003 và 006 tiếp tục chi phối từng What-if, Decision và Apply.
+
+**Gate 2 — APPROVED WITH CONDITIONS.** 32 KiB/request, 30 nhu cầu, 500 Employee, 15.000 cạnh, 2 worker/instance và 1 lượt/PM. Hạn solver 2.000 ms, p95 solver ≤500 ms và p95 HTTP ≤1.500 ms. Giữ giờ exact ở 005 và chặn What-if nếu giờ cần hoặc giờ gợi ý không round-trip nguyên vẹn qua 001. Hiện lý do và mở luồng Recommendation/What-if hiện hành.
+
 ## 5. Ma trận truy vết
 
 | User Story | Nhu cầu người dùng | Bước MVP | Nguồn PRD | Mức ưu tiên | Trạng thái yêu cầu |

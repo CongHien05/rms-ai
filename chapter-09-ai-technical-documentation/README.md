@@ -208,3 +208,21 @@ retry. HR đọc tổng hợp, DEV giữ quyền 002. Hồ sơ chờ người ph
 [Tasks](../specs/006-apply-allocation/tasks.md) ·
 [Kiểm chứng](../chapter-08-ai-software-testing/README.md#kiểm-chứng-apply-allocation-006-2026-11-27) ·
 [Ma trận 30 endpoint](../specs/002-auth-rbac/contracts/auth-rbac-api.md#ma-trận-endpoint).
+
+
+### Bàn giao Implementation & Runtime Acceptance Review 005 (2026-12-03)
+
+Hồ sơ gồm [đặc tả](../specs/005-resource-allocation-optimization/spec.md),
+[kế hoạch](../specs/005-resource-allocation-optimization/plan.md),
+[API](../specs/005-resource-allocation-optimization/contracts/resource-optimization-api.md),
+[mô hình dữ liệu](../specs/005-resource-allocation-optimization/data-model.md),
+[ma trận tác vụ](../specs/005-resource-allocation-optimization/tasks.md) và
+[lệnh tái lập](../specs/005-resource-allocation-optimization/quickstart.md).
+Người phụ trách duyệt Gate 2. Codex kiểm hồi quy và nghiệm thu trên clone.
+[Bằng chứng kiểm thử](../chapter-08-ai-software-testing/README.md#kiểm-chứng-resource-allocation-optimization-005-2026-12-03)
+· [Kết quả benchmark](../specs/005-resource-allocation-optimization/benchmark-results.md).
+**Final Review PASS · Release Ready.** Codex rà diff 005 và sửa nhánh UI
+đối chiếu `NOT_APPLIED` theo contract 006. Hồi quy, build/lint và kiểm chứng
+clone/Chrome đã chạy lại. Giữ cả số đo đạt và số đo vượt ngưỡng khi có tải
+đồng thời. Chưa benchmark production. Maximum Flow tính đề xuất theo giờ;
+Risk Prediction 004 chờ duyệt dataset. Chờ quyền commit, push, tạo PR và merge.

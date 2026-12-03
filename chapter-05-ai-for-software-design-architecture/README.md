@@ -124,3 +124,30 @@ PM Decision khóa cùng hàng Employee sau Account và Project. Evidence v2
 và provenance tách snapshot mới khỏi lịch sử 003. Ba bảng thêm vào giữ
 nguyên chín bảng baseline. B1 tiếp tục chờ duyệt.
 [Nghiệm thu](../chapter-08-ai-software-testing/README.md#kiểm-chứng-apply-allocation-006-2026-11-27).
+
+### Resource Allocation Optimization 005 — Rà soát trước Gate 2 (2026-12-03)
+
+- Người phụ trách giao mở 005 sau 006, tạm hoãn 004 và giữ D1–D4 của 006.
+- Codex đối chiếu mã nguồn đề xuất, quyền Project và contract 001/003/006,
+  so sánh bốn hướng tối ưu, lập đặc tả và rà soát các điểm cần duyệt.
+- Kiểm tra tĩnh ở baseline `9d78646968606f67d404c7c95e5a2ee7e4a95a1a`
+  xác nhận 30 route NestJS và 12 bảng nghiệp vụ theo khai báo schema.
+  201 test là [kết quả lịch sử 006](../chapter-08-ai-software-testing/README.md#kiểm-chứng-apply-allocation-006-2026-11-27).
+- Dependency **PASS**. Người phụ trách duyệt Q01–Q12, chọn Q02-B để chia
+  nhu cầu Skill. Codex lập hồ sơ Maximum Flow/Dinic với BigInt, benchmark,
+  cầu nối What-if/Decision/Apply và tác vụ truy vết.
+- **Gate 2 Review**. Python local đối chiếu B01–B03 và 64 ca theo seed
+  `701005` bằng liệt kê nghiệm và lát cắt. Đây là kiểm chứng fixture, chưa
+  chạy mã ứng dụng hoặc đo worker/API. Đã duyệt cap tải, p95 và nhánh chặn giờ exact không round-trip qua 001 ở [plan](../specs/005-resource-allocation-optimization/plan.md#điều-kiện-gate-2-đã-duyệt).
+  [Đặc tả 005](../specs/005-resource-allocation-optimization/spec.md) ·
+  [Quyết định](../specs/005-resource-allocation-optimization/decision-review.md) ·
+  [Tác vụ](../specs/005-resource-allocation-optimization/tasks.md).
+
+### Resource Allocation Optimization 005 — Nghiệm thu triển khai (2026-12-03)
+
+Dinic dùng capacity BigInt theo quỹ D1, kiểm cân bằng luồng và lát cắt rồi
+phân xử đồng hạng trên đồ thị dư. 005 đọc snapshot riêng, kiểm quyền lại
+trước trả kết quả. Mỗi gợi ý đủ điều kiện chuyển sang What-if mới. Từ chối
+chuyển giờ exact không round-trip. Giữ D1–D4 và các bảng hiện hành.
+[Thiết kế thuật toán](../specs/005-resource-allocation-optimization/research.md) ·
+[Kiểm thử](../chapter-08-ai-software-testing/README.md#kiểm-chứng-resource-allocation-optimization-005-2026-12-03).

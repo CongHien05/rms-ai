@@ -14,6 +14,9 @@ import { ProjectDecisionsController } from './decisions/project-decisions.contro
 import { ProjectDecisionsService } from './decisions/project-decisions.service.js';
 import { ProjectAllocationsController } from './allocations/project-allocations.controller.js';
 import { ProjectAllocationsService } from './allocations/project-allocations.service.js';
+import { OptimizationInputService } from './optimization/optimization-input.service.js';
+import { OptimizationWorkerService } from './optimization/optimization-worker.service.js';
+import { ProjectResourceOptimizationService } from './optimization/project-resource-optimization.service.js';
 
 @Module({
   imports: [
@@ -29,6 +32,9 @@ import { ProjectAllocationsService } from './allocations/project-allocations.ser
     ProjectSimulationService,
     ProjectDecisionsService,
     ProjectAllocationsService,
+    OptimizationInputService,
+    OptimizationWorkerService,
+    ProjectResourceOptimizationService,
     RiskClient,
   ],
   exports: [ProjectsService],

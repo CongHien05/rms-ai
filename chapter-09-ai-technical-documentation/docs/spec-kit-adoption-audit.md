@@ -171,15 +171,18 @@ chapter dẫn về artifact Spec Kit tương ứng để tránh duy trì hai b�
 
 ## 4. Roadmap MVP đã được phê chuẩn
 
+Thứ tự cập nhật ngày 2026-12-03, giữ nguyên mã milestone. Mốc 005 bắt đầu rà
+soát sau 006 và trước 004. Trạng thái theo dõi tại [chỉ mục tiến độ](../../COURSE_PROGRESS.md#thứ-tự-triển-khai-milestone-kế-tiếp).
+
 | Thứ tự | Milestone và kết quả cần nghiệm thu | Phụ thuộc |
 | --- | --- | --- |
 | 0 | **Duyệt baseline và phạm vi.** Constitution, Hybrid SDD, roadmap và phạm vi What-if đầu tiên đã được duyệt. B1 và review riêng của các tích hợp demo giữ trạng thái hiện có. | Hồ sơ Chapter 3–5, 6/8 và HEAD đang audit. |
 | 1 | **Ứng viên API → What-if chỉ tính tác động cho đúng phương án** (US-02 → US-03). Kiểm chứng đúng dự án/phương án, các ca lỗi và tính chỉ đọc của demo. | Đề xuất đọc ở `83e13b0`. Đầu vào, ràng buộc, chỉ báo, lỗi và độ mới của demo đã chốt tại [User Stories](../../chapter-03-ai-for-requirements-product-analysis/docs/user-stories.md#quyết-định-cho-what-if-đầu-tiên-2026-11-25). |
 | 2 | **Danh tính và dữ liệu theo quyền tối thiểu** (US-05/06/07). Xác minh quyền phía server theo vai trò/đối tượng, HR duy trì dữ liệu tối thiểu, DEV xem dữ liệu của mình hoặc trạng thái thiếu phù hợp. | Duyệt định danh và quan hệ User Account ↔ Employee, ngữ nghĩa quyền và dữ liệu DEV. Có thể phân tích song song mốc 1. Cần trước khi nghiệm thu quyết định nghiệp vụ có danh tính. |
 | 3 | **Quyết định PM cho đúng phương án** (US-04). Nghiệm thu Chấp nhận, Từ chối, thiếu quyết định và quyền PM. Nêu rõ cách ghi nhận được duyệt và chứng minh trạng thái chấp nhận tách khỏi kết quả áp dụng. | Mốc 1 và phạm vi quyền PM của mốc 2. Chốt liên kết phương án, nguồn nhận diện PM, yêu cầu lưu, dữ liệu thay đổi và thao tác lặp trong phạm vi cần thiết. |
-| 4 | **Dự báo bàn giao và giải thích** (US-01). Chốt nhãn cấp dự án, chân trời, nguồn dữ liệu, chỉ số và yếu tố giải thích rồi mới huấn luyện/đánh giá và đồng bộ output qua FastAPI → NestJS → UI. Gắn nhãn minh bạch nếu dùng dữ liệu tổng hợp. | Dữ liệu Project/Sprint/Task hiện có và quyết định AI/Data. Có thể chốt nhãn và đánh giá dữ liệu song song mốc 1–3. Kiểm chứng lại tích hợp theo contract đã duyệt. |
-| 5 | **Hoàn thiện chất lượng đề xuất** (US-02). Chốt điều kiện phù hợp, nguồn availability/workload, giải thích, tiêu chí xếp hạng và cách kiểm chứng. Giữ heuristic làm mốc so sánh, cân nhắc tối ưu hay ML khi tiêu chí và dữ liệu đủ căn cứ. | Dữ liệu HR mốc 2. Nếu nhóm yêu cầu tín hiệu rủi ro làm đầu vào, cần contract mốc 4; quan hệ bắt buộc này hiện là TBD. |
-| 6 | **Áp dụng phân bổ nếu được phê duyệt.** Nghiệm thu phân biệt Accept và Apply, cập nhật đúng phạm vi, có bảo toàn dữ liệu khi lỗi, lặp hoặc đồng thời. | Mốc 2–3 và quyết định riêng về mô hình phân bổ, điều kiện, thời điểm và phục hồi. Ghi nhận như phần có điều kiện trong roadmap. |
+| 4 | **006 — Apply Allocation.** Đã triển khai và kiểm chứng trên MariaDB clone, chờ review Gate 3. | 001–003 và D1–D4 đã duyệt. |
+| 5 | **005 — Resource Allocation Optimization** (US-02). 12 quyết định đã duyệt, Gate 2 đã duyệt kèm điều kiện. | Nguồn Employee/Skill, quyền và contract 001–003, quỹ giờ còn lại theo D1 của 006. Nhu cầu PM nhập đủ để tạo phương án độc lập với 004. |
+| 6 | **004 — AI Risk Prediction Enhancement** (US-01). Tạm hoãn, training chưa được duyệt. | Phê duyệt riêng về dữ liệu và huấn luyện trước khi thay baseline rủi ro. |
 | 7 | **Nghiệm thu MVP và bàn giao.** Chạy luồng PM trên môi trường dev từ Risk → Recommendation → What-if → Decision, ca âm phân quyền và cảnh báo thiếu dữ liệu, rà soát HR/DEV, bổ sung hướng dẫn vận hành. | Mốc 1–5 và mốc 6 nếu áp dụng được phê duyệt cho bản bàn giao. Chapter 6–9 lưu kết quả theo từng lớp và AC. |
 
 **What-if Simulation là milestone chức năng đầu tiên.** Người phụ trách

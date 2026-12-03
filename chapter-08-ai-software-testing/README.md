@@ -368,3 +368,27 @@ test double. Bằng chứng khóa, DDL và giao dịch đến từ MariaDB thậ
 Runtime HTTP trên clone đạt **70 lượt**. Kịch bản dùng trigger, lỗi kết
 nối và proxy chỉ trong bộ test. Database dev gốc chưa migration.
 Các lớp trên bao phủ AT-01–15 và SC-001–004.
+
+### Kiểm chứng Resource Allocation Optimization 005 (2026-12-03)
+
+Nhánh `codex/005-resource-allocation-optimization`, baseline `9d786469`.
+Lượt Final Review đạt **286/286** gồm 179 Backend unit, 50 Backend HTTP E2E,
+47 Frontend và 10 AI Service. Bảo toàn cả 201 test baseline. Build và lint
+Backend/Frontend đạt. [Lệnh tái lập](../specs/005-resource-allocation-optimization/quickstart.md).
+
+| Kịch bản | Bằng chứng |
+| --- | --- |
+| AT-01/02 | B01–B03 và 64 ca theo seed khớp oracle cùng vector đồng hạng. B02 đạt 10 giờ, hai baseline 8 giờ. Ca giờ exact, đảo thứ tự, nhiều Skill, không ứng viên, quỹ null/0/âm và ngưỡng payload đều được kiểm. |
+| AT-03/04 | Clone xác nhận không ghi dữ liệu khi optimize, kể cả timeout; hai worker CPU-bound bị dừng, GET health vẫn đáp ứng và lượt thử lại thành công. |
+| AT-05 | HTTP E2E kiểm ownership thay đổi trong lượt tính, Origin và quyền trước khi đọc ứng viên. Clone kiểm PM chủ Project, PM ngoài Project, HR, DEV và dữ liệu liên Project. |
+| AT-06/07 | Clone kiểm What-if mới → ACCEPT → Apply, quỹ từ Project khác, stale 003/006, mất phản hồi rồi đối chiếu GET, replay 200/201 và hai PM tranh quỹ 201/409. |
+
+Kiểm tĩnh 31 route và 12 bảng. MariaDB 10.4.32 trên schema riêng
+`rms_ai_pm005_8839eef8_clone` xác nhận 12 bảng và 100 lượt HTTP bằng kịch bản.
+Chrome kiểm 1280/390 px, từ chia giờ tới What-if → ACCEPT → Apply → GET
+đối chiếu → xác nhận nhu cầu và tính lại. Fixture trình duyệt trả một phản
+hồi `NOT_APPLIED` trước kết quả `APPLIED` thật, kiểm bản nháp vẫn khóa và
+chỉ giảm giờ một lần. Ảnh ở
+`.local/pm-optimization005/optimization-1280.png` và
+`.local/pm-optimization005/optimization-390.png`.
+[Kết quả đo và điều kiện môi trường](../specs/005-resource-allocation-optimization/benchmark-results.md).
