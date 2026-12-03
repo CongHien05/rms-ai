@@ -25,6 +25,8 @@ import {
   type ProjectRiskAssessment,
 } from './project-risk.service.js';
 import { ProjectsService, type ProjectResponse } from './projects.service.js';
+import { ProjectResourceOptimizationService } from './optimization/project-resource-optimization.service.js';
+import { ResourceOptimizationDto } from './optimization/resource-optimization.dto.js';
 
 @Controller('projects')
 export class ProjectsController {
@@ -33,6 +35,7 @@ export class ProjectsController {
     private readonly projectRiskService: ProjectRiskService,
     private readonly projectResourceRecommendationService: ProjectResourceRecommendationService,
     private readonly projectSimulationService: ProjectSimulationService,
+    private readonly projectResourceOptimizationService: ProjectResourceOptimizationService,
   ) {}
 
   @Roles('PM')
@@ -77,6 +80,17 @@ export class ProjectsController {
   ): Promise<ProjectResourceRecommendations> {
     await this.projectsService.requireOwned(projectId, account.accountId);
     return this.projectResourceRecommendationService.recommend(projectId, body);
+  }
+
+  @Roles('PM')
+  @Post(':projectId/resource-optimizations')
+  @HttpCode(200)
+  optimizeResources(
+    @CurrentAccount() account: Principal,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Body() body: ResourceOptimizationDto,
+  ) {
+    return this.projectResourceOptimizationService.optimize(projectId, account.accountId, body);
   }
 
   @Roles('PM')

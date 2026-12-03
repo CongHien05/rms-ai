@@ -20,7 +20,7 @@ export function isAllocation(value: unknown, projectId: string, decisionId: stri
 export type ApplyState =
   | { status: 'pending' | 'available' }
   | { status: 'applied'; allocation: Allocation }
-  | { status: 'failed' | 'unconfirmed' | 'retryable'; message: string }
+  | { status: 'failed' | 'unconfirmed' | 'not_observed' | 'retryable'; message: string }
 
 const unknown: ApplyState = { status: 'unconfirmed', message: 'Chưa xác nhận được kết quả. Hãy đối chiếu với máy chủ.' }
 
@@ -65,7 +65,7 @@ export class AllocationRequest {
       if (res.ok && isAllocation(body, this.projectId, this.decisionId)) {
         emit({ status: 'applied', allocation: body })
       } else if (method === 'GET' && res.ok && body?.status === 'NOT_APPLIED' && body.decisionId === this.decisionId) {
-        emit({ status: 'retryable', message: 'Tại thời điểm đối chiếu chưa ghi nhận phân bổ. Có thể thử lại cùng quyết định.' })
+        emit({ status: 'not_observed', message: 'Tại thời điểm đối chiếu chưa ghi nhận phân bổ. Có thể thử lại cùng quyết định.' })
       } else if (res.status === 503 && body?.code === 'APPLICATION_RETRYABLE' && method === 'POST') {
         emit({ status: 'retryable', message: 'Chưa ghi phân bổ. Có thể thử lại cùng quyết định.' })
       } else if (method === 'POST' && res.status >= 400 && res.status < 500) {

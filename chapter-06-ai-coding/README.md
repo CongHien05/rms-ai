@@ -237,3 +237,18 @@ riêng trên ACCEPT đủ điều kiện, đọc đối chiếu và lịch sử 
 Nguồn giờ exact dùng chung cho HR, Recommendation, What-if, Decision
 và Apply. Chỉ phân bổ đã commit mới làm giảm giờ còn lại.
 [Tasks](../specs/006-apply-allocation/tasks.md).
+
+
+### Resource Allocation Optimization 005 (2026-12-03)
+
+PM hiện phụ trách có thể tính phương án cho nhiều Skill trong một tuần.
+NestJS dùng Dinic và BigInt trên quỹ giờ D1, kiểm chứng luồng và lát cắt, rồi
+đưa từng gợi ý qua What-if, PM Decision và Apply hiện hành. Worker dừng thật
+khi hết hạn 2 giây. Contract thêm một route chỉ đọc và giữ schema 12 bảng.
+
+Người phụ trách duyệt chia nhu cầu, mục tiêu tổng giờ và hai điều kiện Gate 2.
+Codex triển khai solver, API, UI, đối soát sau Apply và bộ kiểm thử. Maximum
+Flow giải bài toán phân bổ giờ. Dự báo synthetic 004 tiếp tục là luồng riêng.
+[Thiết kế](../specs/005-resource-allocation-optimization/research.md) ·
+[Contract](../specs/005-resource-allocation-optimization/contracts/resource-optimization-api.md) ·
+[Kết quả đo](../specs/005-resource-allocation-optimization/benchmark-results.md).

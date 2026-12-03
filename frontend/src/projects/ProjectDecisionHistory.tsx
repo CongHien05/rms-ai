@@ -4,6 +4,7 @@ import { formatCalendarDate } from '../layout/formatCalendarDate'
 import { isDecisionRecord, type DecisionRecord } from './decisionRequest'
 import { displayExactHours } from '../layout/exactHours'
 import { ProjectAllocationControls } from './ProjectAllocationControls'
+import type { Allocation } from './allocationRequest'
 
 const pageSize = 20
 const dateTime = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
@@ -13,7 +14,7 @@ type State = { status: 'loading' | 'error' } | {
   status: 'ready'; items: DecisionRecord[]; hasMore: boolean;
 }
 
-export function ProjectDecisionHistory({ projectId, onApplied }: { projectId: string; onApplied: () => void }) {
+export function ProjectDecisionHistory({ projectId, onApplied }: { projectId: string; onApplied: (allocation: Allocation) => void }) {
   const [page, setPage] = useState(0)
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<State>({ status: 'loading' })

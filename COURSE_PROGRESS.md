@@ -138,9 +138,13 @@ chứng đã ghi nhận.
 - Ưu tiên Apply Allocation 006 sau 003 theo quyết định người phụ trách.
   006 dùng phương án đã chấp nhận từ 003, dữ liệu giờ trống theo tuần từ
   luồng 001 và quyền Project từ 002. Hai mốc 004 và 005 không chặn 006.
-- Giữ mã 004 cho AI Risk Prediction Enhancement. Tạm hoãn để người phụ trách
-  trực tiếp chọn dataset và huấn luyện. Giữ mã 005 cho Resource Optimization
-  và xếp sau 006. Thứ tự giữa 004 và 005 sẽ được xác nhận sau.
+- Thứ tự hiện tại là **006 → 005 → 004**, giữ nguyên mã milestone. 005
+  Resource Allocation Optimization đạt nghiệm thu trên clone và Final Review.
+  Release Ready, chờ quyền thực hiện các thao tác Git. [Đặc tả 005](specs/005-resource-allocation-optimization/spec.md) ·
+  [Minh chứng](chapter-08-ai-software-testing/README.md#kiểm-chứng-resource-allocation-optimization-005-2026-12-03).
+- 004 AI Risk Prediction Enhancement tạm hoãn sau Dataset Feasibility,
+  Methodology Review và Time-to-Completion Review. Đang chờ duyệt dataset,
+  training chưa được duyệt.
 - 006 hoàn tất hồ sơ Gate 2 theo D1–D4 đã duyệt. Kiểm thử triển khai và
   nghiệm thu MariaDB clone thuộc lượt sau.
   [Đặc tả 006](specs/006-apply-allocation/spec.md) · [Kế hoạch](specs/006-apply-allocation/plan.md).

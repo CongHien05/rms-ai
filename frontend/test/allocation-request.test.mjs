@@ -56,3 +56,16 @@ test('keeps outcome unconfirmed when reconciliation cannot read the decision', a
   await request.run('GET', state => states.push(state.status))
   assert.deepEqual(states, ['pending', 'unconfirmed'])
 })
+
+test('distinguishes a point-in-time absence from a confirmed failed Apply', async () => {
+  const responses = [Response.json({ code: 'APPLICATION_UNCONFIRMED' }, { status: 503 }),
+    Response.json({ decisionId, status: 'NOT_APPLIED', latestFailure: null }),
+    Response.json(allocation)]
+  const request = new AllocationRequest(projectId, decisionId, async () => responses.shift())
+  const states = []
+  const emit = state => states.push(state.status)
+  await request.run('POST', emit)
+  await request.run('GET', emit)
+  await request.run('GET', emit)
+  assert.deepEqual(states, ['pending', 'unconfirmed', 'pending', 'not_observed', 'pending', 'applied'])
+})
