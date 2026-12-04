@@ -15,6 +15,18 @@ const scored = {
   eligibleTaskCount: 1,
   openTasksMissingDeadline: 0,
 };
+const explanation = {
+  intercept: 0.17176573870114065,
+  logit: -1.0267118229935226,
+  contributions: [
+    { featureName: 'eligible_task_count', featureValue: 1, contribution: 0.38775679253811374 },
+    { featureName: 'blocked_task_count', featureValue: 1, contribution: 1.5982452756635226 },
+    { featureName: 'todo_task_count', featureValue: 0, contribution: 0 },
+    { featureName: 'due_within_two_days_count', featureValue: 0, contribution: 0 },
+    { featureName: 'mean_days_to_due', featureValue: 7, contribution: -3.1844796298962996 },
+  ],
+};
+const scoredWithExplanation = { ...scored, probability: 0.2637220822888594, explanation };
 
 describe('RiskClient', () => {
   const client = new RiskClient();
@@ -98,6 +110,88 @@ describe('RiskClient', () => {
     await expect(client.predict(request)).rejects.toMatchObject({
       status: 504,
     });
+  });
+
+  it('can score a fresh request after timing out while reading the previous body', async () => {
+    const controller = new AbortController();
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(controller.signal);
+    const delayed = new Response();
+    vi.spyOn(delayed, 'json').mockImplementation(async () => {
+      controller.abort();
+      throw controller.signal.reason;
+    });
+    const fetch = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(delayed)
+      .mockResolvedValueOnce(Response.json(scored));
+    await expect(client.predict(request)).rejects.toMatchObject({ status: 504 });
+    await expect(client.predict(request)).resolves.toEqual(scored);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('forwards verified signed explanation terms and removes unrelated fields', async () => {
+    const enriched = {
+      ...explanation,
+      extras: 'not a contract field',
+      contributions: explanation.contributions.map(term => ({ ...term, extra: true })),
+    };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ ...scoredWithExplanation, explanation: enriched }));
+    const blocked = { ...request, tasks: [{ status: TaskStatus.BLOCKED, dueDate: '2026-11-25' }] };
+    await expect(client.predict(blocked)).resolves.toEqual(scoredWithExplanation);
+  });
+
+  it('keeps a valid explanation for 10,000 eligible tasks from Python inference', async () => {
+    const eligibleTaskCount = 10_000;
+    const largeScore = {
+      ...scored,
+      probability: 1,
+      eligibleTaskCount,
+      explanation: {
+        intercept: explanation.intercept,
+        logit: 17679.817976170063,
+        contributions: [
+          { featureName: 'eligible_task_count', featureValue: eligibleTaskCount, contribution: 3877.5679253811372 },
+          { featureName: 'blocked_task_count', featureValue: 0, contribution: 0 },
+          { featureName: 'todo_task_count', featureValue: eligibleTaskCount, contribution: 10400.511236595587 },
+          { featureName: 'due_within_two_days_count', featureValue: eligibleTaskCount, contribution: 3402.02197411605 },
+          { featureName: 'mean_days_to_due', featureValue: 1, contribution: -0.45492566141375707 },
+        ],
+      },
+    };
+    const tasks = Array.from({ length: eligibleTaskCount }, () => ({
+      status: TaskStatus.TODO, dueDate: '2026-11-19',
+    }));
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(largeScore));
+    await expect(client.predict({ ...request, tasks })).resolves.toEqual(largeScore);
+  });
+
+  it.each([
+    null,
+    { ...explanation, logit: 1 },
+    { ...explanation, intercept: 'invalid' },
+    { ...explanation, contributions: explanation.contributions.slice(1) },
+    { ...explanation, contributions: [...explanation.contributions].reverse() },
+    { ...explanation, contributions: [{ ...explanation.contributions[0], featureValue: -1 }, ...explanation.contributions.slice(1)] },
+    { ...explanation, contributions: [{ ...explanation.contributions[0], contribution: Infinity }, ...explanation.contributions.slice(1)] },
+  ])('keeps the core score if explanation is invalid %#', async (invalid) => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ ...scoredWithExplanation, explanation: invalid }));
+    await expect(client.predict(request)).resolves.toEqual({ ...scored, probability: 0.2637220822888594 });
+  });
+
+  it('omits explanation if the model version or probability cannot be verified', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ ...scoredWithExplanation, modelVersion: 'new-model' }))
+      .mockResolvedValueOnce(Response.json({ ...scoredWithExplanation, probability: 0.4 }));
+    await expect(client.predict(request)).resolves.toEqual({ ...scored, probability: 0.2637220822888594, modelVersion: 'new-model' });
+    await expect(client.predict(request)).resolves.toEqual({ ...scored, probability: 0.4 });
+  });
+
+  it('omits explanation when the result is unscored', async () => {
+    const unscored = {
+      ...scored, status: 'missing_deadlines', probability: null, modelVersion: null,
+      eligibleTaskCount: 0, openTasksMissingDeadline: 1,
+    };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ ...unscored, explanation }));
+    await expect(client.predict(request)).resolves.toEqual(unscored);
   });
 
   it('fails closed with a missing key or an HTTP remote endpoint', async () => {
