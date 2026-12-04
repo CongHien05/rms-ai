@@ -3,9 +3,10 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, getRepositoryToken } from '@nestjs/typeorm';
 import { App } from 'supertest/types';
+import request from 'supertest';
 import { configureApp } from '../src/app-config.js';
 import { AuthSession } from '../src/auth/auth-session.entity.js';
-import { baselineRequest, configureAuthTestEnv, createAuthFixture, pmId } from './auth-test-fixtures.js';
+import { baselineRequest, configureAuthTestEnv, createAuthFixture, devId, fixtureCookie, hrId, pmId, secondPmId, testOrigin } from './auth-test-fixtures.js';
 import { AppModule } from './../src/app.module.js';
 import { EmployeeSkill } from './../src/employee-skills/employee-skill.entity.js';
 import { getAvailabilityWeek } from './../src/employees/availability-week.js';
@@ -536,6 +537,61 @@ describe('Backend foundations (e2e)', () => {
         .post(`/projects/${randomUUID()}/risk-assessments`)
         .expect(404);
       expect(predict).toHaveBeenCalledOnce();
+    } finally {
+      predict.mockRestore();
+    }
+  });
+
+  it('returns an optional verified risk explanation through the PM endpoint', async () => {
+    const projectId = randomUUID();
+    const sprintId = randomUUID();
+    const taskId = randomUUID();
+    projects.set(projectId, { id: projectId, name: 'Risk Project', pmAccountId: pmId } as Project);
+    sprints.set(sprintId, { id: sprintId, projectId } as Sprint);
+    tasks.set(taskId, { id: taskId, sprintId, dueDate: '2026-11-25', status: TaskStatus.BLOCKED } as Task);
+    const core = {
+      projectId, status: 'scored', probability: 0.2637220822888594, modelVersion: 'synthetic-logreg-v1',
+      eligibleTaskCount: 1, openTasksMissingDeadline: 0,
+    };
+    const explanation = {
+      intercept: 0.17176573870114065, logit: -1.0267118229935226,
+      contributions: [
+        { featureName: 'eligible_task_count', featureValue: 1, contribution: 0.38775679253811374 },
+        { featureName: 'blocked_task_count', featureValue: 1, contribution: 1.5982452756635226 },
+        { featureName: 'todo_task_count', featureValue: 0, contribution: 0 },
+        { featureName: 'due_within_two_days_count', featureValue: 0, contribution: 0 },
+        { featureName: 'mean_days_to_due', featureValue: 7, contribution: -3.1844796298962996 },
+      ],
+    };
+    const predict = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ ...core, explanation }))
+      .mockResolvedValueOnce(Response.json(core));
+    try {
+      const path = `/projects/${projectId}/risk-assessments`;
+      const newResponse = await baselineRequest(app).post(path).expect(200);
+      expect(newResponse.body).toMatchObject({ ...core, explanation });
+      const oldResponse = await baselineRequest(app).post(path).expect(200);
+      expect(oldResponse.body).toMatchObject(core);
+      expect(oldResponse.body).not.toHaveProperty('explanation');
+    } finally {
+      predict.mockRestore();
+    }
+  });
+
+  it('rejects unauthorized risk requests before calling the AI service', async () => {
+    const projectId = randomUUID();
+    projects.set(projectId, { id: projectId, name: 'Risk Project', pmAccountId: pmId } as Project);
+    const predict = vi.spyOn(globalThis, 'fetch');
+    try {
+      const agent = request(app.getHttpServer());
+      const path = `/projects/${projectId}/risk-assessments`;
+      await agent.post(path).set('Origin', testOrigin).expect(401);
+      for (const account of [secondPmId, hrId, devId]) {
+        await agent.post(path).set('Origin', testOrigin).set('Cookie', fixtureCookie(account)).expect(403);
+      }
+      await agent.post(path).set('Origin', 'http://127.0.0.1:5199')
+        .set('Cookie', fixtureCookie(pmId)).expect(403);
+      expect(predict).not.toHaveBeenCalled();
     } finally {
       predict.mockRestore();
     }

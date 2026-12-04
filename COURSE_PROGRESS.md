@@ -142,9 +142,19 @@ chứng đã ghi nhận.
   Resource Allocation Optimization đạt nghiệm thu trên clone và Final Review.
   Release Ready, chờ quyền thực hiện các thao tác Git. [Đặc tả 005](specs/005-resource-allocation-optimization/spec.md) ·
   [Minh chứng](chapter-08-ai-software-testing/README.md#kiểm-chứng-resource-allocation-optimization-005-2026-12-03).
-- 004 AI Risk Prediction Enhancement tạm hoãn sau Dataset Feasibility,
-  Methodology Review và Time-to-Completion Review. Đang chờ duyệt dataset,
-  training chưa được duyệt.
+- 004 AI Risk Prediction Enhancement đã tới Decision Gate ngày 2026-12-04.
+  Kết quả **NO-GO cho real-data training**. Phạm vi **PROPOSED DEMO** và
+  D1–D3 chờ duyệt trước Gate 2. [Báo cáo Decision Gate](chapter-05-ai-for-software-design-architecture/docs/milestone-004-final-dataset-decision-gate.md).
+- 004 có hồ sơ thiết kế Gate 2 để review. Technical Lead đã duyệt kết quả
+  feasibility và hướng synthetic **GO WITH CONDITIONS**. D1–D3 chờ chốt,
+  D4 giải thích điểm mô hình là đề xuất riêng. [Hồ sơ Gate 2](specs/004-ai-risk-prediction-enhancement/spec.md).
+- 004 đạt **GATE 3 PASS — FULL SCOPE** theo D1–D3 đã duyệt và D4 mở sau khi
+  Phase A đạt. Đủ 13/13 tác vụ, 304 ca tự động và nghiệm thu runtime trên
+  DB thử nghiệm. [Kiểm chứng Gate 3](chapter-08-ai-software-testing/README.md#kiểm-chứng-gate-3-ai-risk-prediction-enhancement-004-2026-12-04).
+- 004 đạt **FINAL REVIEW PASS — RELEASE READY** với 311/311 test, xác minh
+  lại Chrome–NestJS–MariaDB–FastAPI và SHA-256 của ba artifact. Chờ người
+  phụ trách duyệt thao tác release. AC-US-01-01 về bàn giao Project còn mở.
+  [Bằng chứng Final Review](chapter-08-ai-software-testing/README.md#final-review-ai-risk-prediction-enhancement-004-2026-12-04).
 - 006 hoàn tất hồ sơ Gate 2 theo D1–D4 đã duyệt. Kiểm thử triển khai và
   nghiệm thu MariaDB clone thuộc lượt sau.
   [Đặc tả 006](specs/006-apply-allocation/spec.md) · [Kế hoạch](specs/006-apply-allocation/plan.md).

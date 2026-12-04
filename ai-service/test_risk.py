@@ -1,6 +1,7 @@
 import json
 import unittest
 from datetime import date, timedelta
+from math import exp
 from unittest.mock import patch
 
 from fastapi import HTTPException
@@ -9,10 +10,10 @@ from pydantic import ValidationError
 from main import predict_risk, verify_risk_service
 from risk import (
     ARTIFACT_DIR, FEATURE_NAMES, MODEL_VERSION, Assessment, TaskSnapshot,
-    features_for, predict,
+    features_for, load_model, model_probability, predict, score_model,
 )
 from synthetic import TaskHistory, generate_samples, make_sample
-from train import split_samples
+from train import describe, metrics, split_samples
 
 D = date(2026, 11, 18)
 
@@ -66,6 +67,17 @@ class RiskTest(unittest.TestCase):
                 predict_risk(assessment(TaskSnapshot(status="TODO", dueDate=D + timedelta(days=1))))
         self.assertEqual(error.exception.status_code, 503)
 
+    def test_model_errors_direct_operators_to_the_fixed_artifact(self):
+        request = assessment(TaskSnapshot(status="TODO", dueDate=D + timedelta(days=1)))
+        for problem in (FileNotFoundError, ValueError):
+            with self.subTest(problem=problem), patch("risk.load_model", side_effect=problem):
+                with self.assertRaises(HTTPException) as error:
+                    predict_risk(request)
+                self.assertEqual(error.exception.status_code, 503)
+                self.assertIn("Restore the approved model artifact", error.exception.detail)
+                self.assertIn("checksum", error.exception.detail)
+        self.assertEqual(predict_risk(request).status, "scored")
+
     def test_service_key_fails_closed_and_rejects_missing_invalid_or_duplicate_header(self):
         key = 'A' * 43
         with patch.dict('os.environ', {'RISK_SERVICE_TOKEN': ''}):
@@ -117,6 +129,66 @@ class RiskTest(unittest.TestCase):
         self.assertTrue({row.project_id for row in train}.isdisjoint(
             row.project_id for row in test
         ))
+
+    def test_saved_model_reproduces_synthetic_holdout_metrics(self):
+        report = json.loads((ARTIFACT_DIR / "metrics.json").read_text(encoding="utf-8"))
+        samples, skipped = generate_samples()
+        training, holdout = split_samples(samples)
+        intercept, weights = load_model()
+        predicted = [int(model_probability(row.features, intercept, weights) > 0.5)
+                     for row in holdout]
+        labels = [row.label for row in holdout]
+        majority = int(sum(row.label for row in training) * 2 > len(training))
+        self.assertTrue(report["syntheticOnly"])
+        self.assertEqual(skipped, report["snapshotsWithoutScorableTasks"])
+        self.assertEqual(describe(samples), report["scorable"])
+        self.assertEqual(describe(training), report["train"])
+        self.assertEqual(describe(holdout), report["test"])
+        self.assertEqual(metrics(labels, predicted), report["logisticRegression"])
+        self.assertEqual({"predictedClass": majority, **metrics(labels, [majority] * len(holdout))},
+                         report["mostFrequentBaseline"])
+
+    def test_explanation_uses_all_artifact_terms_from_the_scored_snapshot(self):
+        artifact = json.loads((ARTIFACT_DIR / "model.json").read_text(encoding="utf-8"))
+        result = predict(assessment(TaskSnapshot(status="BLOCKED", dueDate=D + timedelta(days=7))))
+        explanation = result.model_dump()["explanation"]
+        self.assertEqual(explanation["intercept"], artifact["intercept"])
+        self.assertEqual([row["featureName"] for row in explanation["contributions"]],
+                         artifact["featureNames"])
+        self.assertEqual([row["featureValue"] for row in explanation["contributions"]],
+                         [1, 1, 0, 0, 7])
+        terms = [row["contribution"] for row in explanation["contributions"]]
+        self.assertEqual(terms, [value * weight for value, weight in
+                                 zip([1, 1, 0, 0, 7], artifact["coefficients"], strict=True)])
+        self.assertEqual(explanation["logit"], artifact["intercept"] + sum(terms))
+        odds = exp(explanation["logit"])
+        self.assertEqual(result.probability, odds / (1 + odds))
+        self.assertEqual(result.probability, 0.2637220822888594)
+
+    def test_unscored_response_keeps_core_nulls_without_explanation(self):
+        for request in (assessment(), assessment(TaskSnapshot(status="TODO"))):
+            with self.subTest(request=request):
+                response = predict(request).model_dump(exclude_unset=True)
+                self.assertNotIn("explanation", response)
+                self.assertIsNone(response["probability"])
+                self.assertIsNone(response["modelVersion"])
+
+    def test_explanation_scoring_preserves_every_synthetic_prediction(self):
+        intercept, weights = load_model()
+        samples, _ = generate_samples()
+        for sample in samples:
+            baseline_logit = intercept + sum(
+                value * weight for value, weight in zip(sample.features, weights, strict=True)
+            )
+            if baseline_logit >= 0:
+                baseline_probability = 1 / (1 + exp(-baseline_logit))
+            else:
+                odds = exp(baseline_logit)
+                baseline_probability = odds / (1 + odds)
+            terms, logit, probability = score_model(sample.features, intercept, weights)
+            self.assertEqual(intercept + sum(terms), baseline_logit)
+            self.assertEqual(logit, baseline_logit)
+            self.assertEqual(probability, baseline_probability)
 
 
 if __name__ == "__main__":

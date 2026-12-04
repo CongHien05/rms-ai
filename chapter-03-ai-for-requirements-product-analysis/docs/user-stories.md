@@ -347,6 +347,16 @@ duyệt của 001, 003 và 006 tiếp tục chi phối từng What-if, Decision 
 
 **Gate 2 — APPROVED WITH CONDITIONS.** 32 KiB/request, 30 nhu cầu, 500 Employee, 15.000 cạnh, 2 worker/instance và 1 lượt/PM. Hạn solver 2.000 ms, p95 solver ≤500 ms và p95 HTTP ≤1.500 ms. Giữ giờ exact ở 005 và chặn What-if nếu giờ cần hoặc giờ gợi ý không round-trip nguyên vẹn qua 001. Hiện lý do và mở luồng Recommendation/What-if hiện hành.
 
+### Quyết định phạm vi AI Risk Prediction Enhancement 004 (2026-12-04)
+
+Technical Lead review Dataset Feasibility **PASS**, huấn luyện trên dữ liệu thật
+**NO-GO**, dùng hướng synthetic cho MVP kỳ thi **GO WITH CONDITIONS**. Việc tìm
+dataset mới dừng trong phạm vi kỳ thi. Đánh giá trễ hạn Task và trễ bàn giao
+Project có mục tiêu riêng. US-01 và AC-US-01-01 vẫn theo yêu cầu bàn giao Project.
+Người phụ trách duyệt D1–D3 cho Synthetic MVP ở mức **PROPOSED DEMO**.
+D4 về giải thích điểm mô hình được duyệt có điều kiện sau nghiệm thu Phase A.
+[Hồ sơ Gate 2](../../specs/004-ai-risk-prediction-enhancement/spec.md#quyết-định-phê-duyệt).
+
 ## 5. Ma trận truy vết
 
 | User Story | Nhu cầu người dùng | Bước MVP | Nguồn PRD | Mức ưu tiên | Trạng thái yêu cầu |

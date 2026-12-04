@@ -1,15 +1,6 @@
 import { apiFetch } from '../auth/session.ts'
 import { useEffect, useRef, useState } from 'react'
-
-type RiskAssessment = {
-  projectId: string
-  assessmentDate: string
-  eligibleTaskCount: number
-  openTasksMissingDeadline: number
-} & (
-  | { status: 'scored'; probability: number; modelVersion: string }
-  | { status: 'missing_deadlines' | 'no_tasks_due_in_window'; probability: null; modelVersion: null }
-)
+import { parseRiskAssessment, type RiskAssessment } from './riskAssessmentResponse.ts'
 
 type State =
   | { status: 'idle' | 'loading' | 'error' }
@@ -37,8 +28,8 @@ export function ProjectRiskAssessment({ projectId }: { readonly projectId: strin
         signal: request.signal,
       })
       if (!response.ok) throw new Error('Risk assessment failed.')
-      const assessment: RiskAssessment = await response.json()
-      if (assessment.projectId !== projectId) throw new Error('Project mismatch.')
+      const assessment = parseRiskAssessment(await response.json(), projectId)
+      if (!assessment) throw new Error('Invalid risk assessment.')
       if (!request.signal.aborted) {
         setState({ status: 'ready', assessment })
       }
@@ -75,7 +66,7 @@ export function ProjectRiskAssessment({ projectId }: { readonly projectId: strin
         >
           <div className="project-risk-panel__header">
             <h2 id="project-risk-title" className="project-risk-panel__title">
-              Nguy cơ có công việc quá hạn trong 7 ngày tới
+              Nguy cơ công việc trễ hạn trong 7 ngày tới
             </h2>
             <button
               type="button"
@@ -89,7 +80,13 @@ export function ProjectRiskAssessment({ projectId }: { readonly projectId: strin
           </div>
 
           <p className="muted">
-            Mô hình demo được huấn luyện bằng dữ liệu giả lập.
+            Ước lượng có ít nhất một công việc đang mở, đến hạn từ D+1 đến D+7,
+            chưa hoàn thành vào cuối ngày đến hạn. D là ngày đánh giá theo giờ Việt Nam.
+          </p>
+          <p className="muted">
+            <strong>PROPOSED DEMO.</strong> Mô hình huấn luyện bằng dữ liệu tổng hợp,
+            chưa được kiểm chứng hoặc hiệu chuẩn trên dữ liệu thật.
+            Rủi ro bàn giao dự án là một chỉ số riêng.
           </p>
 
           {state.status === 'loading' && (
@@ -117,7 +114,7 @@ export function ProjectRiskAssessment({ projectId }: { readonly projectId: strin
             <div role="status" className="project-risk-panel__content">
               <div className="project-risk-grid">
                 <div className="project-risk-item">
-                  <span className="project-risk-item__label">Thời điểm đánh giá (giờ Việt Nam)</span>
+                  <span className="project-risk-item__label">Ngày đánh giá (giờ Việt Nam)</span>
                   <span className="project-risk-item__value">
                     <time dateTime={assessment.assessmentDate}>{assessment.assessmentDate}</time>
                   </span>
@@ -126,7 +123,7 @@ export function ProjectRiskAssessment({ projectId }: { readonly projectId: strin
                 {assessment.status === 'scored' && (
                   <>
                     <div className="project-risk-item">
-                      <span className="project-risk-item__label">Xác suất có công việc quá hạn</span>
+                      <span className="project-risk-item__label">Xác suất mô hình ước lượng</span>
                       <span className="project-risk-item__value">
                         <strong>{percent.format(assessment.probability)}</strong>
                       </span>
@@ -158,6 +155,19 @@ export function ProjectRiskAssessment({ projectId }: { readonly projectId: strin
                   </div>
                 )}
               </div>
+              {assessment.status === 'scored' && assessment.factors.length > 0 && (
+                <section aria-label="Yếu tố ảnh hưởng đến điểm mô hình">
+                  <dl>
+                    {assessment.factors.map(factor => (
+                      <div key={factor.label}>
+                        <dt><strong>{factor.contribution > 0 ? 'Tăng điểm mô hình' : 'Giảm điểm mô hình'}</strong></dt>
+                        <dd>{factor.label} ({factor.value})</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="muted">Các yếu tố phản ánh cách mô hình tính điểm trên dữ liệu đầu vào.</p>
+                </section>
+              )}
             </div>
           )}
         </section>

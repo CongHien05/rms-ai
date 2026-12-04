@@ -182,7 +182,7 @@ soát sau 006 và trước 004. Trạng thái theo dõi tại [chỉ mục tiế
 | 3 | **Quyết định PM cho đúng phương án** (US-04). Nghiệm thu Chấp nhận, Từ chối, thiếu quyết định và quyền PM. Nêu rõ cách ghi nhận được duyệt và chứng minh trạng thái chấp nhận tách khỏi kết quả áp dụng. | Mốc 1 và phạm vi quyền PM của mốc 2. Chốt liên kết phương án, nguồn nhận diện PM, yêu cầu lưu, dữ liệu thay đổi và thao tác lặp trong phạm vi cần thiết. |
 | 4 | **006 — Apply Allocation.** Đã triển khai và kiểm chứng trên MariaDB clone, chờ review Gate 3. | 001–003 và D1–D4 đã duyệt. |
 | 5 | **005 — Resource Allocation Optimization** (US-02). 12 quyết định đã duyệt, Gate 2 đã duyệt kèm điều kiện. | Nguồn Employee/Skill, quyền và contract 001–003, quỹ giờ còn lại theo D1 của 006. Nhu cầu PM nhập đủ để tạo phương án độc lập với 004. |
-| 6 | **004 — AI Risk Prediction Enhancement** (US-01). Tạm hoãn, training chưa được duyệt. | Phê duyệt riêng về dữ liệu và huấn luyện trước khi thay baseline rủi ro. |
+| 6 | **004 — AI Risk Prediction Enhancement** (US-01). PROPOSED DEMO synthetic đạt Final Review với D4. AC-US-01-01 về bàn giao Project còn mở. | Chờ duyệt thao tác release. Real-data training NO-GO trong MVP. [Bằng chứng](../../chapter-08-ai-software-testing/README.md#final-review-ai-risk-prediction-enhancement-004-2026-12-04). |
 | 7 | **Nghiệm thu MVP và bàn giao.** Chạy luồng PM trên môi trường dev từ Risk → Recommendation → What-if → Decision, ca âm phân quyền và cảnh báo thiếu dữ liệu, rà soát HR/DEV, bổ sung hướng dẫn vận hành. | Mốc 1–5 và mốc 6 nếu áp dụng được phê duyệt cho bản bàn giao. Chapter 6–9 lưu kết quả theo từng lớp và AC. |
 
 **What-if Simulation là milestone chức năng đầu tiên.** Người phụ trách

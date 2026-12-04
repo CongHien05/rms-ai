@@ -37,6 +37,18 @@ class Assessment(BaseModel):
     tasks: list[TaskSnapshot]
 
 
+class FeatureContribution(BaseModel):
+    featureName: str
+    featureValue: float
+    contribution: float
+
+
+class RiskExplanation(BaseModel):
+    intercept: float
+    logit: float
+    contributions: list[FeatureContribution]
+
+
 class Prediction(BaseModel):
     projectId: str
     status: Literal["scored", "missing_deadlines", "no_tasks_due_in_window"]
@@ -44,6 +56,7 @@ class Prediction(BaseModel):
     modelVersion: str | None = None
     eligibleTaskCount: int
     openTasksMissingDeadline: int
+    explanation: RiskExplanation | None = None
 
 
 def is_eligible(task: TaskSnapshot, assessed_on: date) -> bool:
@@ -93,12 +106,19 @@ def load_model() -> tuple[float, tuple[float, ...]]:
     return intercept, weights
 
 
+def score_model(
+    features: list[float], intercept: float, weights: tuple[float, ...],
+) -> tuple[tuple[float, ...], float, float]:
+    contributions = tuple(value * weight for value, weight in zip(features, weights, strict=True))
+    logit = intercept + sum(contributions)
+    odds = exp(-abs(logit))
+    probability = 1 / (1 + odds) if logit >= 0 else odds / (1 + odds)
+    return contributions, logit, probability
+
+
 def model_probability(features: list[float], intercept: float, weights: tuple[float, ...]) -> float:
-    logit = intercept + sum(value * weight for value, weight in zip(features, weights, strict=True))
-    if logit >= 0:
-        return 1 / (1 + exp(-logit))
-    odds = exp(logit)
-    return odds / (1 + odds)
+    _, _, probability = score_model(features, intercept, weights)
+    return probability
 
 
 def predict(assessment: Assessment) -> Prediction:
@@ -108,14 +128,26 @@ def predict(assessment: Assessment) -> Prediction:
         "eligibleTaskCount": eligible,
         "openTasksMissingDeadline": missing,
     }
-    if missing:
-        return Prediction(status="missing_deadlines", **result)
     if features is None:
-        return Prediction(status="no_tasks_due_in_window", **result)
+        return Prediction(
+            status="missing_deadlines" if missing else "no_tasks_due_in_window",
+            probability=None,
+            modelVersion=None,
+            **result,
+        )
     intercept, weights = load_model()
+    contributions, logit, probability = score_model(features, intercept, weights)
     return Prediction(
         status="scored",
-        probability=model_probability(features, intercept, weights),
+        probability=probability,
         modelVersion=MODEL_VERSION,
+        explanation=RiskExplanation(
+            intercept=intercept,
+            logit=logit,
+            contributions=[
+                FeatureContribution(featureName=name, featureValue=value, contribution=contribution)
+                for name, value, contribution in zip(FEATURE_NAMES, features, contributions, strict=True)
+            ],
+        ),
         **result,
     )

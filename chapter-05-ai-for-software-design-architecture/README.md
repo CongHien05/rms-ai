@@ -151,3 +151,41 @@ trước trả kết quả. Mỗi gợi ý đủ điều kiện chuyển sang Wh
 chuyển giờ exact không round-trip. Giữ D1–D4 và các bảng hiện hành.
 [Thiết kế thuật toán](../specs/005-resource-allocation-optimization/research.md) ·
 [Kiểm thử](../chapter-08-ai-software-testing/README.md#kiểm-chứng-resource-allocation-optimization-005-2026-12-03).
+
+### Milestone 004 — Final Dataset Feasibility (2026-12-04)
+
+Người phụ trách giao rà soát tối đa 5 nguồn thực và dừng tại Decision Gate.
+Codex kiểm tra schema, mẫu dữ liệu, bằng chứng nghiên cứu đã lưu và chạy lại
+các ca Risk trên baseline `7ddfb09`. Kết quả **NO-GO cho real-data training**.
+Phạm vi `synthetic-logreg-v1` **PROPOSED DEMO** và D1–D3 chờ người phụ trách
+duyệt trước Gate 2. [Báo cáo Decision Gate](docs/milestone-004-final-dataset-decision-gate.md).
+
+### Milestone 004 — Hồ sơ Gate 2 (2026-12-04)
+
+Technical Lead review feasibility **PASS**, huấn luyện thật **NO-GO**, hướng
+synthetic **GO WITH CONDITIONS**. Codex lập spec, plan, tasks, contract và
+checklist để review D1–D4. Probe chỉ đọc khớp 1.734/1.734 xác suất của model,
+tái lập metric trên 424 mẫu synthetic. Các suite baseline đạt 179 unit
+Backend, 50 HTTP E2E Backend, 47 Frontend và 10 AI Service. Nghiệm thu browser
+với DB dev/clone và FastAPI thật thuộc lượt sau phê duyệt. [Đặc tả](../specs/004-ai-risk-prediction-enhancement/spec.md) ·
+[Nghiên cứu D4](../specs/004-ai-risk-prediction-enhancement/research.md) ·
+[Checklist](../specs/004-ai-risk-prediction-enhancement/checklists/acceptance.md).
+
+### Milestone 004 — Triển khai Gate 3 (2026-12-04)
+
+Người phụ trách duyệt D1–D3 và duyệt có điều kiện D4. Codex triển khai Phase A
+trên baseline `7ddfb09`, xác minh artifact và nghiệm thu Chrome–Vite–NestJS–
+MariaDB–FastAPI. Phase A đạt 9/9 tác vụ trước khi mở Phase B. D4 đạt 4/4,
+giữ điểm và thêm explanation tùy chọn cho `scored`. Kiểm tra cả ba tổ hợp
+phiên bản đã đạt. Gate 3 PASS — FULL SCOPE, chờ Technical Lead review
+diff và bằng chứng trước release. [Minh chứng](../chapter-08-ai-software-testing/README.md#kiểm-chứng-gate-3-ai-risk-prediction-enhancement-004-2026-12-04).
+
+### Milestone 004 — Final Review (2026-12-04)
+
+Codex đối chiếu FR/AC với mã nguồn và chạy lại toàn bộ bộ test. Chốt hai sửa
+đổi ở ranh giới response trong phạm vi D4 đã duyệt. Frontend xác thực core
+và có thể hiện điểm hợp lệ khi explanation sai. NestJS và Frontend dùng phép
+cộng bù sai số như Python cho kiểm tra logit. Wire contract và model đã
+duyệt được giữ nguyên. **FINAL REVIEW PASS — RELEASE READY**. Chờ người
+phụ trách duyệt thao tác release.
+[Ma trận và bằng chứng](../chapter-08-ai-software-testing/README.md#final-review-ai-risk-prediction-enhancement-004-2026-12-04).

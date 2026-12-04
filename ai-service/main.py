@@ -32,12 +32,15 @@ def verify_risk_service(
         raise HTTPException(status_code=401, detail="Risk service authentication required.")
 
 
-@app.post("/risk/predict", response_model=Prediction, dependencies=[Depends(verify_risk_service)])
+@app.post(
+    "/risk/predict", response_model=Prediction, response_model_exclude_unset=True,
+    dependencies=[Depends(verify_risk_service)],
+)
 def predict_risk(assessment: Assessment) -> Prediction:
     try:
         return predict(assessment)
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise HTTPException(
             status_code=503,
-            detail="Risk model unavailable. Run python train.py before scoring.",
+            detail="Risk model unavailable. Restore the approved model artifact, verify its checksum, and restart the service.",
         ) from error

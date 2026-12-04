@@ -18,24 +18,78 @@ type RiskCounts = {
   openTasksMissingDeadline: number;
 };
 
-export type RiskPrediction = RiskCounts &
-  (
-    | { status: 'scored'; probability: number; modelVersion: string }
-    | {
-        status: 'missing_deadlines' | 'no_tasks_due_in_window';
-        probability: null;
-        modelVersion: null;
-      }
-  );
+const riskFeatureNames = [
+  'eligible_task_count',
+  'blocked_task_count',
+  'todo_task_count',
+  'due_within_two_days_count',
+  'mean_days_to_due',
+] as const;
+
+type RiskExplanation = {
+  intercept: number;
+  logit: number;
+  contributions: {
+    featureName: (typeof riskFeatureNames)[number];
+    featureValue: number;
+    contribution: number;
+  }[];
+};
+
+type ScoredRisk = { status: 'scored'; probability: number; modelVersion: string };
+type UnscoredRisk = {
+  status: 'missing_deadlines' | 'no_tasks_due_in_window';
+  probability: null;
+  modelVersion: null;
+};
+
+export type RiskPrediction = RiskCounts & (ScoredRisk & { explanation?: RiskExplanation } | UnscoredRisk);
 
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function parseExplanation(value: unknown, probability: number): RiskExplanation | undefined {
+  if (!value || typeof value !== 'object') return;
+  const { intercept, logit, contributions } = value as Record<string, unknown>;
+  if (!isFiniteNumber(intercept) || !isFiniteNumber(logit) ||
+      !Array.isArray(contributions) || contributions.length !== riskFeatureNames.length) return;
+
+  const terms: RiskExplanation['contributions'] = [];
+  let total = 0;
+  let correction = 0;
+  for (const [index, featureName] of riskFeatureNames.entries()) {
+    const entry: unknown = contributions[index];
+    if (!entry || typeof entry !== 'object') return;
+    const term = entry as Record<string, unknown>;
+    if (term.featureName !== featureName || !isFiniteNumber(term.featureValue) ||
+        term.featureValue < 0 || !isFiniteNumber(term.contribution)) return;
+    terms.push({ featureName, featureValue: term.featureValue, contribution: term.contribution });
+
+    // Use compensated summation to match Python 3.12 sum(float) at larger logits.
+    const next = total + term.contribution;
+    correction += Math.abs(total) >= Math.abs(term.contribution)
+      ? (total - next) + term.contribution
+      : (term.contribution - next) + total;
+    total = next;
+  }
+
+  const calculatedLogit = intercept + (total + correction);
+  const odds = Math.exp(-Math.abs(logit));
+  const calculatedProbability = (logit >= 0 ? 1 : odds) / (1 + odds);
+  if (!Number.isFinite(calculatedLogit) || Math.abs(calculatedLogit - logit) > 1e-12 ||
+      Math.abs(calculatedProbability - probability) > 1e-12) return;
+  return { intercept, logit, contributions: terms };
+}
+
 function isPrediction(
   value: unknown,
   request: RiskRequest,
-): value is RiskPrediction {
+): value is RiskCounts & (ScoredRisk & { explanation?: unknown } | UnscoredRisk) {
   if (!value || typeof value !== 'object') return false;
   const response = value as Record<string, unknown>;
   const {
@@ -56,8 +110,7 @@ function isPrediction(
     return (
       eligibleTaskCount > 0 &&
       openTasksMissingDeadline === 0 &&
-      typeof probability === 'number' &&
-      Number.isFinite(probability) &&
+      isFiniteNumber(probability) &&
       probability >= 0 &&
       probability <= 1 &&
       typeof modelVersion === 'string' &&
@@ -121,11 +174,15 @@ export class RiskClient {
       payload;
     const counts = { projectId, eligibleTaskCount, openTasksMissingDeadline };
     if (status === 'scored') {
+      const explanation = payload.modelVersion === 'synthetic-logreg-v1'
+        ? parseExplanation(payload.explanation, payload.probability)
+        : undefined;
       return {
         ...counts,
         status,
         probability: payload.probability,
         modelVersion: payload.modelVersion,
+        ...(explanation ? { explanation } : {}),
       };
     }
     return { ...counts, status, probability: null, modelVersion: null };

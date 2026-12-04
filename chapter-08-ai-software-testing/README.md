@@ -392,3 +392,113 @@ chỉ giảm giờ một lần. Ảnh ở
 `.local/pm-optimization005/optimization-1280.png` và
 `.local/pm-optimization005/optimization-390.png`.
 [Kết quả đo và điều kiện môi trường](../specs/005-resource-allocation-optimization/benchmark-results.md).
+
+### Kiểm chứng Gate 3 AI Risk Prediction Enhancement 004 (2026-12-04)
+
+Technical Lead review Gate 2 PASS. Người phụ trách duyệt D1–D3 và duyệt có
+điều kiện D4. Codex thực hiện theo [đặc tả](../specs/004-ai-risk-prediction-enhancement/spec.md)
+trên baseline `7ddfb09`, nhánh `codex/004-ai-risk-prediction-enhancement`.
+
+**Phase A PASS (9/9 tác vụ).** Windows, Python 3.12.9, Node 24.14.1, Chrome
+158.0.8127.108, MariaDB 10.4.32 trên DB thử nghiệm riêng
+`rms_ai_risk004_62a40076` với đủ 8 migration. Chạy
+`.local/risk004-gate3/runtime.mjs` từ `backend/`, lưu `evidence-mvp.json`
+và ảnh `risk-mvp-scored.png` trong cùng thư mục local đã ignore.
+
+- Baseline 286 ca. Phase A đạt **290/290** gồm 180 Backend unit, 51 Backend
+  HTTP E2E dùng repository/AI test double, 47 Frontend và 12 AI Service.
+  Backend/Frontend build và lint đạt. Timeout/invalid core và model lỗi
+  được kiểm bằng test double. Bộ test giữ nguyên 286 ca cũ.
+- Browser đăng nhập PM qua Vite, NestJS đọc MariaDB thật, FastAPI trả
+  `synthetic-logreg-v1` với `0.2637220822888594` cho BLOCKED D+7. Browser hiện
+  `26,37%`, đúng ngày Việt Nam và nguồn synthetic. Biên đếm đúng 2, UI phân
+  biệt thiếu hạn và cửa sổ rỗng. Dừng FastAPI trả 503, bỏ điểm cũ, khởi động
+  lại và thử lại thành công. Đổi Project giữ đúng ngữ cảnh.
+- AT-08: PM khác, HR, DEV và Origin sai trả 403; thiếu/hết phiên trả 401;
+  UUID sai trả 400; Project không tồn tại trả 404. Các ca bị chặn không tạo
+  lượt inference mới. FastAPI thật từ chối key thiếu/sai/lặp và field
+  outcome ngoài schema.
+- AT-09: hash và count trước/sau khớp **4/4** bảng, gồm 6 Project, 11 Task,
+  1 `project_allocations` và 1 `application_results`. Trước khoảng đo chỉ đọc,
+  fixture riêng trên cùng DB đã chạy 002 Auth, 005 Optimization, 001 What-if,
+  003 ACCEPT và 006 Apply + replay.
+- Ba SHA-256 artifact khớp baseline. Suy luận cố định tái lập 424 mẫu holdout,
+  F1 `0.8007736943907157`, ma trận `[[114,47],[56,207]]`.
+  [Checksum và kịch bản](../specs/004-ai-risk-prediction-enhancement/quickstart.md).
+
+**Điều kiện mở Phase B đã đạt.** D4 có thể triển khai trong ba lớp Risk hiện
+có, dùng cùng artifact và fixture, kiểm tương thích qua response tùy chọn.
+
+**Phase B PASS (4/4 tác vụ).** D4 dùng cùng tích, intercept và sigmoid với
+score. Python kiểm 1.734/1.734 snapshot giữ như công thức baseline. Fixture
+BLOCKED D+7 có đóng góp `+0.38775679253811374`, `+1.5982452756635226`, hai
+đóng góp `0` và `-3.1844796298962996`. Logit `-1.0267118229935226` giữ
+probability `0.2637220822888594` qua FastAPI, NestJS và browser. Ca biên đạt
+logit `1.5478811228530622` và probability `0.8246074894303672`. UI chọn một
+yếu tố tăng và một yếu tố giảm điểm, bỏ yếu tố bằng 0 khỏi tóm tắt.
+
+| Phạm vi | Gate 3 cuối |
+| --- | --- |
+| AI Service | 15/15 unit. FastAPI thật kiểm `scored`, thiếu hạn, cửa sổ rỗng, schema, service key và inference sau khi khởi động lại. Hai trạng thái không chấm điểm giữ core `null` và vắng `explanation`. |
+| Backend | 190/190 unit, 52/52 HTTP E2E với repository/upstream test double. NestJS runtime trả 502 và 504 khi dùng upstream HTTP double cho JSON sai và body treo. Cổng quyền runtime chạy với phiên và DB thật, 0 lần gọi AI ở các ca bị chặn. |
+| Frontend và tương thích | 47/47 test. Chrome trên DB thử nghiệm `rms_ai_risk004_cc6980d1` khớp UI/JSON. Đạt ba cấu hình thử: FastAPI baseline với Backend/UI mới, Risk Client baseline trong NestJS test runtime với FastAPI/UI mới, và component UI baseline từ Git với FastAPI/Backend mới. |
+| DB và hồi quy | 4/4 hash và count khớp trước/sau, cùng số dòng như Phase A. Runtime fixture riêng kiểm lại 001/002/003/005/006, kể cả Apply replay. Tổng **304/304** test tự động, bảo toàn 286 baseline. Build/lint Backend/Frontend đạt. |
+| Artifact | SHA-256 của `model.json`, `input-schema.json`, `metrics.json` khớp baseline. [Giá trị SHA-256](../specs/004-ai-risk-prediction-enhancement/quickstart.md#1-artifact-và-điểm-tham-chiếu). |
+
+Minh chứng lần cuối lưu ở `.local/risk004-gate3/evidence-d4.json` và
+`.local/risk004-gate3/risk-d4-scored.png`. Technical Lead cần review phần
+hiển thị D4, tương thích và kết quả DB trước release. AC-US-01-01 về dự báo
+bàn giao Project còn mở. Hiệu năng và calibration trên dữ liệu thật nằm ngoài
+bằng chứng nghiệm thu 004. **GATE 3 PASS — FULL SCOPE**.
+
+### Final Review AI Risk Prediction Enhancement 004 (2026-12-04)
+
+Review độc lập trên `7ddfb09abe7f0f242255a61a6ef12a3647bf2e18`.
+Sửa hai ca tái hiện được. Frontend từ chối core sai (gồm xác suất ngoài
+`[0,1]` hoặc Project ID sai) và vẫn dùng điểm hợp lệ khi explanation thiếu
+hoặc sai. NestJS và Frontend dùng tổng có bù sai số để kiểm tra logit từ
+Python, giữ ngưỡng so sánh tuyệt đối `1e-12`. Fixture FastAPI thật với
+10.000 Task đủ điều kiện trả logit `17679.817976170063` và probability `1`.
+
+| Truy vết | Bằng chứng Final Review |
+| --- | --- |
+| FR-001 và AC-004-01, AT-01/05 | Chrome hiển thị xác suất `26,37%` cho BLOCKED D+7, nguồn synthetic, ngày Việt Nam và phạm vi Task. |
+| FR-002 và AC-004-02, AT-06/07/10 | Runtime dừng FastAPI nhận 503, bỏ điểm cũ, khởi động lại và retry thành công. NestJS HTTP dùng upstream double để tái hiện JSON sai 502 và body treo 504. |
+| AC-004-03, AT-02–05 | Fixture biên D/D+1/D+7/D+8 và DONE. UI và HTTP phân biệt thiếu hạn và cửa sổ rỗng. |
+| AC-004-04/05, AT-01/05/08–11 | Phiên và DB thật kiểm PM có quyền, PM khác/HR/DEV 403, thiếu/hết phiên 401, Origin 403, UUID 400, Project không tồn tại 404. Các ca bị chặn gọi AI 0 lần. Fixture riêng kiểm 001/002/003/005/006 và Apply replay. Hồi quy tự động giữ toàn bộ 286 ca baseline. |
+| FR-003 và AC-004-06–08, AT-12–14 | 1.734/1.734 lượt so sánh số học; duy trì thứ tự feature, dấu và xác suất. Chrome hiển thị yếu tố tăng/giảm, bỏ đóng góp 0 và kiểm cả ba cấu hình cũ/mới. Dùng response double ở lớp browser để xác minh điểm hợp lệ khi explanation sai, và trạng thái lỗi có retry khi xác suất hoặc Project ID sai. |
+
+**311/311 test tự động** gồm 191 Backend unit, 52 Backend HTTP E2E với
+repository/upstream double, 53 Frontend và 15 AI Service. Cả Backend và
+Frontend đạt build/lint. Metric tái lập từ artifact cố định trên 424 mẫu
+holdout synthetic có F1 `0.8007736943907157`. SHA-256 của cả ba artifact
+khớp baseline. [Giá trị SHA-256](../specs/004-ai-risk-prediction-enhancement/quickstart.md#1-artifact-và-điểm-tham-chiếu).
+
+Chrome 158.0.8127.108 chạy với Vite, NestJS, FastAPI và schema
+`rms_ai_risk004_90878d68` trên MariaDB 10.4.32 (8 migration). Ca BLOCKED D+7
+qua NestJS giữ logit `-1.0267118229935226` và probability
+`0.2637220822888594`. Khoảng đo riêng cho các lượt Risk có SHA-256 và số dòng
+khớp 4/4 bảng giữa trước và sau. Hồi quy riêng có thao tác ghi để tạo fixture
+trước khi bắt đầu khoảng đo Risk.
+
+| Bảng | Số dòng trước/sau | SHA-256 trước/sau |
+| --- | --- | --- |
+| `projects` | 6 / 6 | `7b7b80064d2fae60111c3cf2977ea6954c03e58ed305c81dc2bbbfca5394fdde` |
+| `tasks` | 11 / 11 | `5832d677e0b9829fa9d90fc0eddfd4ac0a04c955362abf686bc9c47ca2f9608a` |
+| `project_allocations` | 1 / 1 | `cb73e074dd9bd7c21595bc0c285e0eda7cdc7484d785c4305b1fa03323b125ff` |
+| `application_results` | 1 / 1 | `131bf01497d292b8d33a1b0a6f27246aa7f2b24f202b88913ca5a2f3965e2813` |
+
+Bằng chứng local được Git ignore ở `.local/risk004-gate3/evidence-final-review.json`
+và `.local/risk004-gate3/risk-final-review.png`. AC-US-01-01 về bàn giao
+Project còn mở. Hiệu năng, calibration và quan hệ nhân quả trên dữ liệu thật
+chưa được xác minh. **FINAL REVIEW PASS — RELEASE READY**.
+
+#### Danh sách tệp của Milestone 004
+
+| Phạm vi | Tệp trong diff hoặc mới |
+| --- | --- |
+| AI Service (4) | [README](../ai-service/README.md) · [main.py](../ai-service/main.py) · [risk.py](../ai-service/risk.py) · [test_risk.py](../ai-service/test_risk.py) |
+| Backend (3) | [risk-client.ts](../backend/src/projects/risk-client.ts) · [risk-client.spec.ts](../backend/src/projects/risk-client.spec.ts) · [app.e2e-spec.ts](../backend/test/app.e2e-spec.ts) |
+| Frontend (4) | [package.json](../frontend/package.json) · [ProjectRiskAssessment.tsx](../frontend/src/projects/ProjectRiskAssessment.tsx) · [riskAssessmentResponse.ts](../frontend/src/projects/riskAssessmentResponse.ts) · [risk-assessment-response.test.mjs](../frontend/test/risk-assessment-response.test.mjs) |
+| Tài liệu dự án (6) | [COURSE_PROGRESS](../COURSE_PROGRESS.md) · [User Stories](../chapter-03-ai-for-requirements-product-analysis/docs/user-stories.md) · [Chapter 5](../chapter-05-ai-for-software-design-architecture/README.md) · [Decision Gate](../chapter-05-ai-for-software-design-architecture/docs/milestone-004-final-dataset-decision-gate.md) · [Chapter 8](README.md) · [Audit roadmap](../chapter-09-ai-technical-documentation/docs/spec-kit-adoption-audit.md) |
+| Spec Kit 004 (9) | [spec](../specs/004-ai-risk-prediction-enhancement/spec.md) · [plan](../specs/004-ai-risk-prediction-enhancement/plan.md) · [tasks](../specs/004-ai-risk-prediction-enhancement/tasks.md) · [data model](../specs/004-ai-risk-prediction-enhancement/data-model.md) · [research](../specs/004-ai-risk-prediction-enhancement/research.md) · [quickstart](../specs/004-ai-risk-prediction-enhancement/quickstart.md) · [contract](../specs/004-ai-risk-prediction-enhancement/contracts/risk-assessment-api.md) · [checklist yêu cầu](../specs/004-ai-risk-prediction-enhancement/checklists/requirements.md) · [checklist nghiệm thu](../specs/004-ai-risk-prediction-enhancement/checklists/acceptance.md) |
