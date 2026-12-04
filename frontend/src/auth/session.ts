@@ -19,6 +19,11 @@ export function requestedProjectView(hash: string) {
   return match ? { name: 'project-detail' as const, projectId: match[1].toLowerCase() } : null
 }
 
+export function requestedPmWorkspace(hash: string) {
+  if (hash === '#prototype') return { name: 'operations-overview' as const }
+  return requestedProjectView(hash) ?? { name: 'projects' as const }
+}
+
 export function createSession(transport?: typeof fetch) {
   let state: State = { status: 'checking' }
   let busy = false

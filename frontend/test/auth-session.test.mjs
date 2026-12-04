@@ -66,3 +66,14 @@ test('accepts only known internal PM deep links', () => {
   assert.equal(requestedProjectView('#//other.invalid'), null)
   assert.equal(requestedProjectView('#project/bad-id'), null)
 })
+
+test('PM workspace defaults to live projects and enters the prototype only by its own route', async () => {
+  const { requestedPmWorkspace } = await import('../src/auth/session.ts')
+  assert.deepEqual(requestedPmWorkspace(''), { name: 'projects' })
+  assert.deepEqual(requestedPmWorkspace('#project/bad-id'), { name: 'projects' })
+  assert.deepEqual(requestedPmWorkspace('#prototype'), { name: 'operations-overview' })
+  assert.deepEqual(requestedPmWorkspace('#prototype/decisions'), { name: 'projects' })
+  assert.deepEqual(requestedPmWorkspace('#project/12345678-1234-4321-8765-123456789ABC'), {
+    name: 'project-detail', projectId: '12345678-1234-4321-8765-123456789abc',
+  })
+})

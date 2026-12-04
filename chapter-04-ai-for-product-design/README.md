@@ -1,5 +1,9 @@
 # Chapter 4 — AI trong Thiết kế Sản phẩm
 
+## Điều hướng MVP 007
+
+PM mặc định mở Dự án thật. Bản minh họa có lối vào riêng và ghi rõ lựa chọn chỉ hiển thị trong phiên. Chrome kiểm đường Project, back/forward, reload và đối chiếu prototype bằng network/SQL. Giữ lịch sử wireframe và quyết định Human Design Review ở các mục phía dưới. [Kiểm chứng 007](../chapter-08-ai-software-testing/README.md#milestone-007--kiểm-chứng-gate-3).
+
 ## 1. Mục tiêu theo đề cương
 
 Sử dụng AI để hỗ trợ xây dựng luồng người dùng, UI độ trung thực thấp, các trạng

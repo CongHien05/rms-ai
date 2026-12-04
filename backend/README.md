@@ -25,6 +25,10 @@
 
 Repository khởi tạo TypeScript với framework [Nest](https://github.com/nestjs/nest).
 
+## Chạy MVP demo 007
+
+Dùng Node 24 LTS từ 24.15.0 và `npm ci --engine-strict`. Runbook Windows dùng MariaDB loopback, `.env.demo`, 8 migration và `seed:mvp:local` trên schema riêng. Các mục NestJS và vận hành bên dưới bổ sung thông tin kỹ thuật. [Runbook Windows](../specs/007-mvp-finalization/quickstart.md) · [Hợp đồng CLI](../specs/007-mvp-finalization/contracts/demo-seed-cli.md).
+
 ## Thiết lập dự án
 
 ```bash

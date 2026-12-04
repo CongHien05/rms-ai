@@ -133,7 +133,7 @@ chứng đã ghi nhận.
   kiểm thử và trạng thái review Gate 3 được ghi riêng tại
   [Chapter 9](chapter-09-ai-technical-documentation/README.md#bàn-giao-gate-3-pm-decision-workflow-003-2026-11-26).
 
-## Thứ tự triển khai milestone kế tiếp
+## Thứ tự triển khai và các gate 004–006 (lịch sử)
 
 - Ưu tiên Apply Allocation 006 sau 003 theo quyết định người phụ trách.
   006 dùng phương án đã chấp nhận từ 003, dữ liệu giờ trống theo tuần từ
@@ -161,6 +161,31 @@ chứng đã ghi nhận.
 - 006 đã triển khai Apply Allocation và kiểm chứng trên MariaDB clone.
   [Bàn giao Gate 3](chapter-09-ai-technical-documentation/README.md#bàn-giao-gate-3-apply-allocation-006-2026-11-27)
   chờ người phụ trách duyệt.
+
+## Milestone 007 — Product Audit và Gate 1 (2026-12-04)
+
+- 001–006 đã merge vào `main`. Gate 1 của 007 kiểm baseline `f259bc7`,
+  chạy lại 311 ca và xác minh luồng cùng một Project trên Chrome, NestJS,
+  MariaDB và FastAPI. Đã đối chiếu PM, HR và DEV với yêu cầu, hợp đồng
+  và tài liệu Chapter 3–9.
+- **GATE 1 READY — MVP FINALIZATION**. Chờ Technical Lead chốt D1–D4 về
+  đường vào demo thật, fixture cô lập, các AC còn mở và gói minh chứng học
+  phần. AC-US-01-01 về bàn giao Project vẫn mở.
+  [Báo cáo Product Audit](chapter-09-ai-technical-documentation/docs/milestone-007-product-audit.md).
+
+## Milestone 007 — Gate 2 và triển khai Gate 3
+
+- Technical Lead duyệt Gate 2. Phạm vi khóa ở điều hướng Project thật, seed
+  demo cô lập, Windows fresh checkout và tài liệu học phần hiện hành.
+  [Đặc tả](specs/007-mvp-finalization/spec.md) ·
+  [Tác vụ](specs/007-mvp-finalization/tasks.md).
+- Đã kiểm luồng Project PM và fixture demo trên Chrome, NestJS, MariaDB và
+  FastAPI thật. AC-US-01-01 vẫn mở, AC-US-05-02 partial, AC-US-06-02 chưa
+  triển khai. [Bằng chứng Gate 3](chapter-08-ai-software-testing/README.md#milestone-007--kiểm-chứng-gate-3).
+- **GATE 3 PASS — FULL SCOPE**. Hoàn tất 14/14 tác vụ, 4 P0 và 2 P1.
+  Regression đạt 317/317, browser kiểm lại từ ứng viên sạch trên schema riêng.
+  P2 giữ deferred. Chờ Technical Lead Final Review.
+  [Kịch bản bảo vệ](specs/007-mvp-finalization/demo-rehearsal.md).
 
 ## Mốc trước tích hợp PM (lịch sử)
 

@@ -1,5 +1,9 @@
 # Chapter 7 — Tái cấu trúc & Review Mã nguồn cùng AI
 
+## Vòng hiệu chỉnh 007
+
+Product Audit phát hiện PM có thể vào luồng minh họa từ menu mặc định và chưa có fixture demo ba vai trò. Tách điểm vào, thêm CLI có preflight/rollback và bổ sung ca kiểm hành vi. Vòng hiệu chỉnh có kiểm compile, test và chạy Chrome sau thay đổi. PRD và các giới hạn còn mở được ghi ở ma trận. [Backlog](../chapter-09-ai-technical-documentation/docs/milestone-007-product-audit.md#7-backlog-p0p1p2) · [Kiểm chứng](../chapter-08-ai-software-testing/README.md#milestone-007--kiểm-chứng-gate-3).
+
 ## 1. Mục tiêu theo đề cương
 
 Sử dụng AI để hỗ trợ phát hiện vấn đề chất lượng, dấu hiệu bất thường trong mã,

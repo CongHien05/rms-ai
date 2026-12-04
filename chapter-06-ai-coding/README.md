@@ -1,5 +1,9 @@
 # Chapter 6 — AI Lập trình
 
+## Phạm vi code 007
+
+Technical Lead duyệt D1–D4. Codex triển khai điều hướng PM và CLI seed local theo đặc tả, bổ sung test cho các hành vi thay đổi. Review giữ nguyên các API và migration nghiệp vụ. [Tác vụ và ca kiểm](../specs/007-mvp-finalization/tasks.md) · [CLI demo](../specs/007-mvp-finalization/contracts/demo-seed-cli.md).
+
 ## 1. Mục tiêu theo đề cương
 
 Áp dụng AI vào sinh mã, hoàn thiện mã, gỡ lỗi, lập trình cặp với AI và quy trình

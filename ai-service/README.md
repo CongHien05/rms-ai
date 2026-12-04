@@ -1,5 +1,7 @@
 # Baseline trễ hạn Task — PROPOSED DEMO
 
+Để kiểm luồng RMS-AI MVP qua FastAPI, NestJS, Vite và MariaDB dev/demo, dùng [runbook 007](../specs/007-mvp-finalization/quickstart.md). Phạm vi nghiên cứu trên dữ liệu thật và calibration thuộc Post-MVP.
+
 Mô hình ước lượng liệu có ít nhất một Task đang mở tại D, đến hạn từ D+1 đến
 D+7 (gồm hai đầu), vẫn ở trạng thái khác `DONE` vào cuối ngày đến hạn. Rủi ro
 bàn giao Project là một chỉ số riêng. Xác suất trên màn PM chưa được kiểm

@@ -1,5 +1,9 @@
 # Chapter 5 — AI trong Thiết kế & Kiến trúc Phần mềm
 
+## Kiến trúc MVP 007
+
+Addendum 007 đối chiếu 12 entity, 8 migration, API/RBAC, database ERD, component, Risk → Apply sequence và cấu trúc có căn cứ từ mã nguồn. UML B1 bên dưới giữ vai trò bằng chứng thiết kế tại baseline cũ. [Kiến trúc hiện trạng 007](docs/mvp-architecture-007.md).
+
 ## 1. Mục tiêu theo đề cương
 
 Sử dụng AI để hỗ trợ thiết kế kiến trúc, mẫu kiến trúc, mô hình hóa hệ thống/UML,

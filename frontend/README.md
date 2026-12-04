@@ -8,6 +8,10 @@ Hiện có hai plugin chính thức:
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) sử dụng [Oxc](https://oxc.rs).
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) sử dụng [SWC](https://swc.rs/).
 
+## Chạy RMS-AI
+
+Dùng Node 24 LTS từ 24.15.0, cài bằng `npm ci --engine-strict` và khởi động Vite sau Backend. PM đăng nhập vào danh sách Project thật; bản minh họa có điểm vào phụ. Proxy `/api` dùng `BACKEND_URL` hoặc loopback 3000. Chạy `npm test`, `npm run build` và `npm run lint`. [Runbook Windows](../specs/007-mvp-finalization/quickstart.md).
+
 ## React Compiler
 
 React Compiler chưa được bật trong cấu hình này vì ảnh hưởng đến hiệu năng phát
