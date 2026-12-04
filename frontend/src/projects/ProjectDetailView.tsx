@@ -876,17 +876,24 @@ export function ProjectDetailView({ projectId, onBack }: Props) {
           }} />
       </div>}
       {project?.id === projectId && <>
-        <button type="button" className="button button--secondary" aria-expanded={historyProject === projectId}
-          onClick={() => setHistoryProject(value => value === projectId ? null : projectId)}>
-          {historyProject === projectId ? 'Ẩn lịch sử quyết định' : 'Xem lịch sử quyết định'}
-        </button>
-        {historyProject === projectId && <ProjectDecisionHistory key={`${projectId}:${historyRevision}`} projectId={projectId}
-          onApplied={allocationConfirmed} />}
-        <button type="button" className="button button--secondary" aria-expanded={showAllocations}
-          onClick={() => setShowAllocations(value => !value)}>
-          {showAllocations ? 'Ẩn lịch sử áp dụng' : 'Xem lịch sử áp dụng'}
-        </button>
-        {showAllocations && <ProjectAllocationHistory key={`${projectId}:${allocationRevision}`} projectId={projectId} />}
+        <div className="action-group project-history-actions" role="group" aria-label="Lịch sử dự án">
+          <button type="button" className="button button--secondary" aria-expanded={historyProject === projectId}
+            aria-controls={historyProject === projectId ? 'project-decision-history' : undefined}
+            onClick={() => setHistoryProject(value => value === projectId ? null : projectId)}>
+            {historyProject === projectId ? 'Ẩn lịch sử quyết định' : 'Xem lịch sử quyết định'}
+          </button>
+          <button type="button" className="button button--secondary" aria-expanded={showAllocations}
+            aria-controls={showAllocations ? 'project-allocation-history' : undefined}
+            onClick={() => setShowAllocations(value => !value)}>
+            {showAllocations ? 'Ẩn lịch sử áp dụng' : 'Xem lịch sử áp dụng'}
+          </button>
+        </div>
+        {historyProject === projectId && <div id="project-decision-history">
+          <ProjectDecisionHistory key={`${projectId}:${historyRevision}`} projectId={projectId} onApplied={allocationConfirmed} />
+        </div>}
+        {showAllocations && <div id="project-allocation-history">
+          <ProjectAllocationHistory key={`${projectId}:${allocationRevision}`} projectId={projectId} />
+        </div>}
       </>}
       {sprintNotice && <p role="status" className="feedback-panel feedback-panel--success">{sprintNotice}</p>}
       {loading && <p role="status" className="feedback-panel">Đang tải dữ liệu dự án…</p>}

@@ -1,5 +1,70 @@
 # Chapter 8 — AI trong Kiểm thử Phần mềm
 
+## Milestone 007 — Kiểm chứng Gate 3
+
+### Phase A — Bốn P0
+
+Trên bản giải nén từ baseline cộng diff 007, Windows x64 cài
+`npm ci --engine-strict` bằng Node 24.22.3/npm 11.11.0 và Python 3.12 trong
+venv mới. Backend và Frontend build được, pip check đạt. Lượt chạy cài npm
+từ cache và cài Python từ requirements; NestJS, FastAPI và Vite chạy bằng
+các entry point thật. MariaDB 10.4.32 dùng user có quyền riêng trên schema
+`rms_ai_demo_007_90183051` và áp dụng 8 migration từ rỗng.
+
+- Seed trả `created` cho 4 account, 4 Project/Sprint/Task, 2 Employee,
+  3 Skill và 2 link. Lần chạy lại, kể cả sau Apply, trả `unchanged`.
+  Gọi sai đích bị từ chối. Trigger kiểm thử trên schema cô lập gây lỗi
+  INSERT Task, snapshot xác nhận 7 bảng fixture vẫn rỗng sau rollback.
+- Chrome 158 kiểm PM vào danh sách thật, chuyển Project, back/forward và reload.
+  Prototype phát 0 request nghiệp vụ và giữ nguyên fingerprint 5 bảng.
+- Trên cùng Project, Recommendation rồi What-if/REJECT giữ quỹ.
+  Optimization → What-if → ACCEPT → Apply ghi đúng một Allocation.
+  Apply cho REJECT trả 409. Replay trả 200, lịch sử giữ sau reload.
+  HR thấy 20 giờ khai báo, 2 đã dùng, 18 còn lại. DEV xem hồ sơ/Skill và
+  thấy thông báo chưa có Work context.
+- Chrome kiểm query Project trái quyền, các trạng thái Risk thiếu hạn/cửa sổ
+  rỗng và recovery sau dừng FastAPI thật. Ảnh và log `phase-a.json` lưu
+  trong `.local/mvp007/`. Điểm số và XAI được tính từ FastAPI và so với UI.
+
+[Ma trận AT](../specs/007-mvp-finalization/plan.md#ma-trận-fr-ac-và-kiểm-thử) · [Runbook](../specs/007-mvp-finalization/quickstart.md).
+
+### Phase B — Hai P1
+
+- **007-05** Gom hai nút History thành một nhóm trên Project. Chrome xác
+  nhận hai `aria-controls` trỏ đúng vùng mở, tab/role hiện hành giữ nguyên.
+  Ở 390 px, chiều rộng trang đo được 375 px. Ảnh desktop và mobile lưu trong
+  `.local/mvp007/11-pm-history-after-reload.png` và
+  `.local/mvp007/11b-pm-history-mobile.png`.
+- **007-06** Ghi phiên bản package từ Phase A. Cài venv Phase C từ nguyên
+  requirements với constraints `pip freeze` của Phase A để tái lập, rồi chạy
+  pip check, 15 AI unit và ca scored thật. Không chỉnh lockfile hoặc requirements.
+
+### Phase C — Ứng viên cuối
+
+Windows x64, bản giải nén baseline với các tệp ứng viên 007 được chồng vào
+trước khi cài. Node 24.22.3/npm 11.11.0, Python 3.12.9,
+FastAPI 0.165.1, Uvicorn 0.55.0, scikit-learn 1.8.0.
+Chrome 158 và MariaDB 10.4.32. Schema mới `rms_ai_demo_007_8a00d09c`,
+8 migration, tài khoản DB giới hạn riêng schema. D = 2026-12-04, tuần
+= 2026-11-30 theo giờ Việt Nam. Lượt chạy có 64 API response trên Chrome,
+18 lượt HTTP trực tiếp và 5 lượt gọi FastAPI.
+
+| Phạm vi | Kết quả |
+| --- | --- |
+| Backend unit, HTTP E2E | 191 → **196** unit, **52** HTTP E2E giữ nguyên số ca. Suite E2E có test doubles. |
+| Frontend, AI | 53 → **54** Frontend, **15** AI giữ nguyên số ca. Python unittest kiểm model và XAI từ artifact. |
+| Tổng | 311 baseline → **317/317**, gồm 5 ca seed và 1 ca điều hướng thêm mới. Build hai ứng dụng đạt trên bản sao riêng. Lint script chuẩn đạt ở workspace có nội dung code khớp ứng viên; bản sao nằm dưới `.local` chịu ignore của repository ngoài. |
+| Auth/RBAC thật | PM khác, HR, DEV với Project ngoài quyền và Origin sai trả 403. Phiên hết hạn/logout trả 401. DEV yêu cầu hồ sơ qua tham số Employee ID trả 400. |
+| DB và replay | Project/Task giữ nguyên counts và SHA qua lúc đọc/chấm/mô phỏng và Apply. 2 Decision (ACCEPT, REJECT), đúng 1 Allocation và 2 Application Result (thành công, lần thử Apply trái REJECT). Replay Apply 200 với cùng ID. Seed lại sau Apply trả `unchanged`. |
+| Browser và AI thật | Prototype 0 request nghiệp vụ và 5 bảng đo không đổi. Cùng Project chấm Risk/XAI, kiểm Recommendation/Optimization, What-if, ACCEPT/REJECT, Apply/reload. Kết quả ca D+7 là probability 0.2637220822888594 và logit -1.0267118229935226. Hai trạng thái không chấm, FastAPI dừng/restart, stale sau Apply và double-submit đều được kiểm. |
+| Role sau Apply | HR đọc số giờ khai báo/đã áp dụng/còn lại lần lượt 20/2/18. DEV chỉ đọc hồ sơ và Skills, Work context chưa có. |
+| Model và kiểm tra tĩnh | Bộ model, schema và metric giữ nguyên SHA-256. Chạy diff/whitespace, đối chiếu link và tệp ngoài Git. [Ba checksum](../specs/004-ai-risk-prediction-enhancement/quickstart.md#1-artifact-và-điểm-tham-chiếu). |
+
+Log `.local/mvp007/phase-c.json` và 17 ảnh trong cùng thư mục. Bốn P0 và
+hai P1 đạt, P2 hoãn. [Checklist](../specs/007-mvp-finalization/checklists/acceptance.md)
+· [Kịch bản demo](../specs/007-mvp-finalization/demo-rehearsal.md).
+**GATE 3 PASS — FULL SCOPE**, chờ Technical Lead Final Review.
+
 ## 1. Mục tiêu theo đề cương
 
 Sử dụng AI để hỗ trợ thiết kế ca kiểm thử, kiểm thử đơn vị, kiểm thử tích hợp,

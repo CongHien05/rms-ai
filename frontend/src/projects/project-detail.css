@@ -1,4 +1,5 @@
 .project-detail-topbar { align-items: center; }
+.project-history-actions { margin-block: 12px; }
 .project-detail-actions { justify-content: flex-end; }
 .project-recommendations { display: grid; gap: 10px; margin-bottom: 12px; }
 .project-recommendations > :is(p, .section-heading) { margin: 0; }

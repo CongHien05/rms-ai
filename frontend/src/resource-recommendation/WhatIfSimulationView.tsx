@@ -59,19 +59,19 @@ export function WhatIfSimulationView({ project, candidate, onBack, onShowDecisio
       {hasResult && (
         <section className="decision-section" aria-labelledby="decision-title">
           <h2 id="decision-title">Quyết định của PM</h2>
-          <p className="muted">Lựa chọn chỉ được ghi nhận trong phiên demo. Điều kiện áp dụng phân bổ vẫn là TBD.</p>
+          <p className="muted">Lựa chọn chỉ hiển thị trong phiên minh họa. Dữ liệu dự án và phân bổ thật giữ nguyên.</p>
           {!hasDecision ? (
             <div className="action-group decision-actions">
               <button type="button" className="button button--primary" onClick={() => setDecisionStatus('accepted')}>
-                Chấp nhận phương án
+                Minh họa chấp nhận
               </button>
               <button type="button" className="button button--secondary" onClick={() => setDecisionStatus('rejected')}>
-                Từ chối phương án
+                Minh họa từ chối
               </button>
             </div>
           ) : (
             <p className={`decision-status status-badge${decisionStatus === 'accepted' ? ' status-badge--success' : ''}`} role="status">
-              {decisionStatus === 'accepted' ? 'Đã chấp nhận trong bản mẫu' : 'Đã từ chối trong bản mẫu'}
+              {decisionStatus === 'accepted' ? 'Lựa chọn minh họa trong phiên này: Chấp nhận' : 'Lựa chọn minh họa trong phiên này: Từ chối'}
             </p>
           )}
         </section>

@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import './App.css'
 import { AuthLayout, LoginView } from './auth/LoginView'
-import { requestedProjectView, session, type Role } from './auth/session'
+import { requestedPmWorkspace, session, type Role } from './auth/session'
 import { DevWorkspaceView } from './dev-workspace/DevWorkspaceViews'
 import { EmployeesView } from './employees/EmployeesView'
 import { HrOverview, HrSkillsView } from './hr-workspace/HrWorkspaceViews'
@@ -34,7 +34,7 @@ type PmView =
       readonly stage: 'simulation' | 'decision'
     }
 
-type PmSection = 'overview' | 'projects' | 'risk'
+type PmSection = 'projects'
 type HrSection = 'hr-overview' | 'employees' | 'skills'
 type DevSection = 'dev-overview' | 'dev-skills' | 'dev-work'
 
@@ -44,9 +44,7 @@ type AppState =
   | { readonly mode: 'workspace'; readonly role: 'DEV'; readonly view: DevSection }
 
 const pmNavigation: readonly NavigationItem<PmSection>[] = [
-  { label: 'Tổng quan', section: 'overview' },
   { label: 'Dự án', section: 'projects' },
-  { label: 'Trung tâm rủi ro', section: 'risk' },
 ]
 
 const hrNavigation: readonly NavigationItem<HrSection>[] = [
@@ -61,14 +59,10 @@ const devNavigation: readonly NavigationItem<DevSection>[] = [
   { label: 'Công việc', section: 'dev-work' },
 ]
 
-const activePmSectionByView: Record<PmView['name'], PmSection> = {
-  'operations-overview': 'overview',
-  projects: 'projects',
-  'project-detail': 'projects',
-  'risk-overview': 'risk',
-  'risk-detail': 'risk',
-  'resource-recommendation': 'risk',
-  'what-if': 'risk',
+function pmHash(view: PmView) {
+  if (view.name === 'projects') return '#projects'
+  if (view.name === 'project-detail') return `#project/${view.projectId}`
+  return '#prototype'
 }
 
 function getContextualStep(view: PmView): DecisionFlowStep | null {
@@ -126,7 +120,7 @@ function App() {
 
 function Workspace({ role }: { role: Role }) {
   const [appState, setAppState] = useState<AppState>(() => {
-    if (role === 'PM') return { mode: 'workspace', role, view: requestedProjectView(window.location.hash) ?? { name: 'operations-overview' } }
+    if (role === 'PM') return { mode: 'workspace', role, view: requestedPmWorkspace(window.location.hash) }
     return role === 'HR'
       ? { mode: 'workspace', role, view: 'hr-overview' }
       : { mode: 'workspace', role, view: 'dev-overview' }
@@ -135,9 +129,12 @@ function Workspace({ role }: { role: Role }) {
   useEffect(() => {
     if (role !== 'PM') return
     function handleHash() {
-      const view = requestedProjectView(window.location.hash)
-      if (view) setAppState({ mode: 'workspace', role: 'PM', view })
+      const view = requestedPmWorkspace(window.location.hash)
+      const hash = pmHash(view)
+      if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
+      setAppState({ mode: 'workspace', role: 'PM', view })
     }
+    handleHash()
     window.addEventListener('hashchange', handleHash)
     window.addEventListener('popstate', handleHash)
     return () => {
@@ -202,25 +199,13 @@ function renderPmWorkspace(
   onLogout: () => void,
 ) {
   function setPmView(nextView: PmView) {
-    let hash = window.location.pathname
-    if (nextView.name === 'projects') hash = '#projects'
-    else if (nextView.name === 'project-detail') hash = `#project/${nextView.projectId}`
-    window.history.replaceState(null, '', hash)
+    const hash = pmHash(nextView)
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash)
     setAppState({ mode: 'workspace', role: 'PM', view: nextView })
   }
 
   function handleSelectProject(projectId: string) {
     setPmView({ name: 'risk-detail', projectId })
-  }
-
-  function handleGlobalNavigation(section: PmSection) {
-    const nextView: Record<PmSection, PmView> = {
-      overview: { name: 'operations-overview' },
-      projects: { name: 'projects' },
-      risk: { name: 'risk-overview' },
-    }
-
-    setPmView(nextView[section])
   }
 
   const selectedProjectId = 'projectId' in view ? view.projectId : null
@@ -244,7 +229,10 @@ function renderPmWorkspace(
     )
   } else if (view.name === 'projects') {
     content = (
-      <ProjectsView onOpenProject={(id) => setPmView({ name: 'project-detail', projectId: id })} />
+      <>
+        <ProjectsView onOpenProject={(id) => setPmView({ name: 'project-detail', projectId: id })} />
+        <p><a href="#prototype">Mở bản minh họa</a></p>
+      </>
     )
   } else if (view.name === 'project-detail') {
     content = (
@@ -350,13 +338,17 @@ function renderPmWorkspace(
       workspaceTitle="Không gian quyết định"
       role="PM"
       navigationItems={pmNavigation}
-      activeSection={activePmSectionByView[view.name]}
+      activeSection={view.name === 'projects' || view.name === 'project-detail' ? 'projects' : null}
       contextualStep={getContextualStep(view)}
-      onNavigate={handleGlobalNavigation}
+      onNavigate={() => setPmView({ name: 'projects' })}
       onLogout={onLogout}
     >
       {view.name !== 'projects' && view.name !== 'project-detail' && (
-        <p className="scope-note">Dữ liệu minh họa · Tách biệt với dự án thật</p>
+        <div className="action-group">
+          <span className="scope-note">Bản minh họa · Chỉ thao tác trên dữ liệu mẫu</span>
+          <button type="button" className="button button--secondary button--sm"
+            onClick={() => setPmView({ name: 'projects' })}>Về dự án thật</button>
+        </div>
       )}
       {content}
     </AppShell>

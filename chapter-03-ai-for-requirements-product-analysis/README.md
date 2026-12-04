@@ -1,5 +1,9 @@
 # Chapter 3 — AI trong Phân tích Yêu cầu & Sản phẩm
 
+## Trạng thái MVP 007
+
+Bảng truy vết hiện hành nối từng nhóm AC tới phạm vi đã triển khai và bằng chứng. AC-US-01-01 còn mở, AC-US-05-02 partial, AC-US-06-02 chưa triển khai. PRD và AC gốc vẫn là nguồn yêu cầu. [Ma trận 007](docs/mvp-traceability-007.md).
+
 ## 1. Mục tiêu theo đề cương
 
 Sử dụng AI để hỗ trợ làm rõ bài toán, phạm vi MVP, nhu cầu người dùng, User

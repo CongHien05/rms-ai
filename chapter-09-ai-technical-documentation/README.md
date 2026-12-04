@@ -1,5 +1,19 @@
 # Chapter 9 — AI trong việc sinh tài liệu kỹ thuật
 
+## Bàn giao MVP 007
+
+Technical Lead duyệt Gate 2, người phụ trách cho phép triển khai D1–D4.
+Hybrid SDD đi từ Product Audit và quyết định phạm vi, tới đặc tả/plan/tasks,
+triển khai P0 và nghiệm thu ứng viên. Codex đối chiếu nội dung tài liệu với
+source và chạy thử. Technical Lead review phạm vi và bằng chứng trước release.
+
+[Product Audit](docs/milestone-007-product-audit.md) · [Đặc tả và quyết định](../specs/007-mvp-finalization/spec.md) · [Kiến trúc hiện hành](../chapter-05-ai-for-software-design-architecture/docs/mvp-architecture-007.md) · [Runbook Windows](../specs/007-mvp-finalization/quickstart.md) · [Kịch bản bảo vệ](../specs/007-mvp-finalization/demo-rehearsal.md) · [Kiểm chứng Gate 3](../chapter-08-ai-software-testing/README.md#milestone-007--kiểm-chứng-gate-3).
+
+**GATE 3 PASS — FULL SCOPE**. Technical Lead review ứng viên, evidence và
+giới hạn đã khóa. Hướng dẫn rehearsal dùng tài khoản local và dữ liệu tương
+đối theo ngày, log/ảnh được giữ ngoài Git. AC-US-01-01 còn mở,
+AC-US-05-02 partial và AC-US-06-02 chưa triển khai.
+
 ## 1. Mục tiêu theo đề cương
 
 Sử dụng AI để hỗ trợ tài liệu kỹ thuật, README, chuyển giao kiến thức và tài liệu
@@ -226,3 +240,15 @@ Người phụ trách duyệt Gate 2. Codex kiểm hồi quy và nghiệm thu tr
 clone/Chrome đã chạy lại. Giữ cả số đo đạt và số đo vượt ngưỡng khi có tải
 đồng thời. Chưa benchmark production. Maximum Flow tính đề xuất theo giờ;
 Risk Prediction 004 chờ duyệt dataset. Chờ quyền commit, push, tạo PR và merge.
+
+### Product Audit và Gate 1 Milestone 007 (2026-12-04)
+
+Người phụ trách giao kiểm toán sản phẩm ở baseline 001–006 đã merge. Codex
+đối chiếu PRD, User Stories, Acceptance Criteria và Chapter 3–9, cài bản
+baseline sạch, chạy 311 ca hồi quy, kiểm luồng PM–HR–DEV trên Chrome và
+MariaDB với FastAPI thật. Bằng chứng phân biệt Project runtime, nhánh
+prototype và giới hạn synthetic.
+
+**GATE 1 READY — MVP FINALIZATION**. Technical Lead cần khóa đường demo,
+fixture cô lập, disposition các AC còn mở và gói minh chứng học phần trước
+khi lập spec, plan và tasks. [Báo cáo Product Audit](docs/milestone-007-product-audit.md).

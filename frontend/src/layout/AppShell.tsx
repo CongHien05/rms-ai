@@ -13,7 +13,7 @@ type AppShellProps<Section extends string> = {
   workspaceTitle: string
   role: PrototypeRole
   navigationItems: readonly NavigationItem<Section>[]
-  activeSection: Section
+  activeSection: Section | null
   contextualStep: DecisionFlowStep | null
   children: ReactNode
   onNavigate: (section: Section) => void
