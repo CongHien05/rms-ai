@@ -1,33 +1,35 @@
-# RMS-AI — Hướng dẫn khởi động, trải nghiệm và bảo vệ
+# RMS-AI 011 — Hướng dẫn khởi động và trải nghiệm
 
-Release hiện hành `f1028ec6b613240cf6fd286263b3a528703a6637`. Milestone 001–010 đã phát hành, Feature & UI Freeze đang có hiệu lực. Showcase dùng dữ liệu tổng hợp trong instance MariaDB riêng. [Truy vết hiện hành](../../chapter-03-ai-for-requirements-product-analysis/docs/mvp-traceability-current.md) · [Bàn giao 010](milestone-010-release-and-freeze.md).
+Showcase dùng dữ liệu tổng hợp trên instance MariaDB riêng. 011 thêm Portfolio và lịch sử Risk cho PM. Các bước HR, Apply, Assignment và DEV tiếp tục dùng workflow 010. [Truy vết hiện hành](../../chapter-03-ai-for-requirements-product-analysis/docs/mvp-traceability-current.md) · [Release notes 011](milestone-011-release-notes.md).
 
 ## Khởi động Windows
 
-1. Mở thư mục `rms-ai` trong VS Code. Chạy `.local/product-readiness/START-RMS-AI-SHOWCASE.bat` bằng File Explorer hoặc từ terminal VS Code. Khi thấy `RMS-AI ready`, mở [RMS-AI](http://127.0.0.1:5211) bằng Chrome. Bộ chạy trên máy này dùng trực tiếp MariaDB của XAMPP, FastAPI, NestJS và Vite trên loopback. Có thể giữ XAMPP MySQL đang chạy trên cổng thường dùng vì showcase có datadir và cổng riêng.
-2. Mở `.local/product-readiness/accounts.local.md` để lấy tài khoản PM, HR và hai DEV. Tệp này chỉ dùng local và được cập nhật mỗi lần dựng showcase mới. Dùng profile hoặc cửa sổ riêng cho từng phiên, hoặc đăng xuất trước khi đổi vai trò. Đặt viewport 1366×768 khi tập dượt desktop.
-3. Giữ tiến trình chạy giữa các lần reload. Khi cần dừng, chạy `.local/product-readiness/STOP-SHOWCASE.bat`. Khi quay lại từ đầu, đổi ngày demo hoặc đổi tuần, chạy `RESET-SHOWCASE.bat` trong cùng thư mục, đọc lại mật khẩu và đăng nhập mới. Reset tạo schema mới và tính lại hạn Task, tuần Availability theo `Asia/Ho_Chi_Minh`. Các schema showcase trước vẫn được giữ, database đang sử dụng của người phụ trách được tách riêng khỏi launcher.
+1. Dùng Node 24 LTS từ 24.15.0, Python 3.12, Chrome và MariaDB. Cài dependency từ lockfile với `npm ci --engine-strict` trong `backend/` và `frontend/`. Tạo venv và cài `ai-service/requirements.txt`, rồi chạy `npm run build` trong `backend/`.
+2. Chuẩn bị instance MariaDB loopback có datadir/cổng riêng và schema showcase mới dạng `rms_ai_showcase_008_*`. Cấp tài khoản DB riêng cho schema. Dùng tệp cấu hình local ngoài Git theo `backend/.env.example`, đặt `DB_*`, `AUTH_MODE=local`, Origin thực của Vite, địa chỉ FastAPI và các token/khóa hiện hành. Đặt `SHOWCASE_PM_PASSWORD`, `SHOWCASE_OTHER_PM_PASSWORD`, `SHOWCASE_HR_PASSWORD`, `SHOWCASE_DEV_PASSWORD` trong cấu hình seed local. Đối chiếu `SELECT DATABASE(), @@port, @@datadir, VERSION()` trước khi chạy migration. [Cấu hình mẫu](../../backend/.env.example) · [Guard môi trường](../../specs/011-ai-risk-intelligence/quickstart.md#1-chuẩn-bị-ứng-viên-và-môi-trường).
+3. Từ `backend/`, chạy migration và seed trên cấu hình showcase đã xác minh. Ví dụ PowerShell bên dưới giả sử đã đặt `$rmsShowcaseEnv` trỏ đến tệp cấu hình local và `$rmsShowcaseSchema` là tên schema khớp `DB_DATABASE` trong tệp đó. Kiểm migration ledger có 10 dòng và `risk_assessments` rỗng trước lượt demo đầu.
 
-| Thành phần | Môi trường local |
-| --- | --- |
-| Vite / NestJS / FastAPI | `127.0.0.1:5211` / `:3041` / `:8041`. Vite proxy `/api` đến NestJS. |
-| XAMPP MariaDB | `127.0.0.1:33341`, datadir `.local/mvp010/gate3-product-readiness/db-chrome`, chín migration. |
-| Node / Python / VS Code | Node 24 LTS từ 24.15.0 và Python 3.12. Launcher hiện dùng Node local tại `.local/rms-demo-node/node.exe`, Python trong `ai-service/.venv` và bản build NestJS trong `backend/dist`. |
-| Cấu hình | Launcher cấp biến `DB_*`, `AUTH_*`, `BACKEND_URL`, `AI_SERVICE_URL`, token Risk và khóa What-if riêng cho tiến trình. Credentials lưu local. |
+   ```powershell
+   node --env-file="$rmsShowcaseEnv" node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js --transaction each
+   node --env-file="$rmsShowcaseEnv" dist/database/seed-showcase.js --schema "$rmsShowcaseSchema"
+   node --env-file="$rmsShowcaseEnv" dist/main.js
+   ```
 
-Launcher `.local/` dành cho máy Windows đã bàn giao. Với checkout mới, dùng hướng dẫn runtime Gate 3 để tự dựng showcase cô lập. Nếu máy bàn giao thiếu dependency, dùng `npm ci --engine-strict` ở `backend` và `frontend` với Node 24.15+, `npm run build` ở `backend`, và cài `ai-service/requirements.txt` vào venv Python 3.12 tại `ai-service/.venv`. Nếu cổng bận, xem `.local/product-readiness/supervisor.stderr.log` để xác định tiến trình đang dùng cổng. [Runtime Gate 3 và lệnh tái lập](../../specs/010-task-assignment-closed-loop/quickstart.md).
+4. Trong terminal FastAPI, nạp cùng `RISK_SERVICE_TOKEN` và chạy Uvicorn trên cổng đã cấu hình ở Backend. Trong terminal `frontend/`, đặt `BACKEND_URL` trỏ đến NestJS rồi chạy Vite với Origin khớp `AUTH_FRONTEND_ORIGIN`. Mở URL Vite trong Chrome và đăng nhập bằng tài khoản showcase. Khi cần làm lại từ đầu, tạo schema showcase mới để tính hạn Task và tuần Availability theo giờ Việt Nam. [FastAPI](../../ai-service/README.md) · [Runner tái lập](../../specs/011-ai-risk-intelligence/quickstart.md#5-runner-và-kết-quả-gate-3).
+
+Launcher `.local/product-readiness/` và datadir cổng 33341 thuộc phiên bàn giao 010. Nghiệm thu 011 dùng ba datadir riêng dưới `.local/mvp011/gate3/`. [Bàn giao 010](milestone-010-release-and-freeze.md) · [Bằng chứng 011](milestone-011-risk-intelligence-gate3.md).
 
 ## Kịch bản walkthrough
 
-1. **Kiểm tra sẵn dữ liệu.** PM mở `Demo 010 — Phân bổ và công việc đã lưu`, xem Lịch sử quyết định/Apply và người phụ trách trong Sprint & Task. DEV 2 có một Allocation và một Task đã giao tại Project này. DEV chính có thể dùng màn hình này để đối chiếu cách ly. Các Project khác hỗ trợ xem danh sách, tìm kiếm, chuyển Sprint, hồ sơ Skill và bản minh họa.
-2. **HR.** Trong Nhân sự, tìm Employee liên kết DEV chính ghi tại `.local/product-readiness/state.json` (`dev`), cập nhật Availability tuần hiện tại. Chọn mức 12 giờ để dễ đối chiếu. HR có thể tạo Employee, tạo Skill và gắn Skill. Với vòng lặp nhanh, dùng Skill `Tích hợp demo 010` đã gắn riêng cho DEV chính. Reload để xác nhận dữ liệu đã lưu.
-3. **PM Risk ban đầu.** Mở `Demo 010 — Vòng lặp HR–PM–DEV`. Sprint có hai Task mở. Task A đang làm, hạn D+2, Task B chưa làm, hạn D+7. Chấm Risk và xem XAI. Ghi nhận xác suất thực từ FastAPI và tiến độ 0/2.
-4. **PM nguồn lực và quyết định.** Dùng Recommendation rồi Optimization với Skill `Tích hợp demo 010`, tuần hiện tại, nhu cầu 2 giờ. Chọn Employee của DEV chính để chạy What-if. Có thể REJECT một mô phỏng riêng để minh họa, rồi mở lại phương án và ACCEPT. Đối chiếu trước/sau khi bấm Apply trong Lịch sử. Assignment chỉ mở cho nhân sự đủ điều kiện đã Apply trên đúng Project/tuần.
-5. **PM phân công và DEV thực hiện.** Giao Task A cho Employee của DEV chính. DEV chính xem Allocation và Công việc của tôi, chọn `Hoàn thành` cho Task A. Reload để xác nhận. DEV 2 vẫn chỉ thấy Assignment của mình ở Project đã lưu.
-6. **PM đánh giá lại.** Quay về phiên PM, bấm `Làm mới tiến độ` để thấy 1/2. Tab Risk ghi kết quả lần trước và thời điểm đánh giá. Bấm `Đánh giá lại` và đối chiếu snapshot mới, XAI và xác suất thật. Con số thay đổi theo snapshot Task synthetic. Việc phân công không làm thay đổi quỹ giờ và không là đầu vào trực tiếp của Risk.
+1. **Chuẩn bị Project.** Chọn Project thuộc PM và Sprint demo có hai Task mở. Đặt A `IN_PROGRESS` hạn D+2, B `TODO` hạn D+7 theo ngày Việt Nam. Giữ một Project chưa đánh giá để kiểm trạng thái rỗng. Dùng hai tài khoản PM riêng để kiểm scope.
+2. **HR cập nhật nguồn lực.** Chọn Employee đã liên kết DEV chính, kiểm Skill cần dùng và cập nhật Availability tuần hiện tại. Reload để xác nhận dữ liệu.
+3. **PM lưu lượt Risk đầu.** Từ Tổng quan, đối chiếu Project/Sprint/Task và mẫu số tiến độ rồi mở tab Rủi ro AI của Project. Chạy đánh giá và mở Lịch sử đánh giá Risk. Kiểm ngày chụp, kết quả và XAI ở Chi tiết. Điểm lấy từ FastAPI đang chạy trên snapshot demo.
+4. **PM mô phỏng, Apply và giao Task.** Chạy Recommendation hoặc Optimization theo Skill và tuần hiện tại, chọn Employee, chạy What-if và ACCEPT. Apply là thao tác riêng. Sau khi Apply, giao A cho Employee đủ điều kiện. Bước Assignment giữ nguyên quỹ giờ.
+5. **DEV hoàn thành Task.** Dùng phiên DEV được giao và chuyển A sang `DONE` trong Công việc của tôi. Reload để kiểm thay đổi. DEV khác chỉ thấy công việc của mình.
+6. **PM kiểm độ mới và lưu lượt thứ hai.** Mở lại Tổng quan. Project cho thấy `1/2` Task hoàn thành và nhãn **Cần đánh giá lại**. Đọc `asOf` trước khi mở lại Risk. Chủ động chấm lượt thứ hai, chọn hai lượt cùng model để xem delta theo điểm phần trăm, feature, XAI và biểu đồ xu hướng. Reload và đăng nhập lại để kiểm hai lượt vẫn có trong lịch sử.
+7. **Kiểm trạng thái khác.** Mở Project chưa đánh giá. Trên Project thử riêng, chấm với Task mở thiếu hạn hoặc không có Task mở đến hạn để xem `unscored`. Các trạng thái này không có xác suất. Kiểm PM khác chỉ đọc được các Project của họ.
 
 ## Phạm vi và hồ sơ bằng chứng
 
-Availability hiện hỗ trợ một slot tuần hiện tại. HR rename/unlink tiếp tục hoãn. Dự báo bàn giao toàn Project còn OPEN, huấn luyện và hiệu chỉnh bằng dữ liệu thật thuộc Post-MVP. PM chủ động đánh giá lại Risk sau khi làm mới tiến độ.
+`synthetic-logreg-v1` chấm tín hiệu trễ hạn Task D+1–D+7 trong phạm vi **PROPOSED DEMO**. So sánh chỉ mô tả biến động của snapshot và điểm mô hình. Dự báo bàn giao toàn Project vẫn **OPEN**, scheduled inference và Availability nhiều tuần chưa có. PM tải lại để kiểm tra lại freshness và chủ động khởi chạy lượt mới khi cần.
 
-Chỉ mục evidence local nằm ở `.local/product-readiness/evidence/README.md`, gồm ảnh trước V4 và V4, các lượt Chrome mới, kết quả migration/concurrency và hồi quy release. Tài khoản và cấu hình runtime nằm ngoài thư mục evidence. [Kiểm chứng release 010](../../chapter-08-ai-software-testing/README.md#milestone-010--kiểm-chứng-gate-3).
+Nghiệm thu có 18 ảnh ở 1366×768 và 390 px, lưu local tại `.local/mvp011/gate3/evidence/chrome/`. Kết quả MariaDB, kiểm tương thích và manifest SHA-256 nằm cùng thư mục evidence. [Kiểm chứng 011](../../chapter-08-ai-software-testing/README.md#milestone-011--kiểm-chứng-gate-3) · [Checklist 20 AT](../../specs/011-ai-risk-intelligence/checklists/acceptance.md).

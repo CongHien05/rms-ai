@@ -1022,7 +1022,7 @@ export function ProjectDetailView({ projectId, onBack, initialTab = 'overview', 
         </div>
 
         <div role="tabpanel" id="project-panel-risk" aria-labelledby="project-tab-risk" tabIndex={0} hidden={tab !== 'risk'}>
-          <ProjectRiskAssessment key={projectId} projectId={projectId} taskDataVersion={taskDataVersion}
+          <ProjectRiskAssessment key={projectId} projectId={projectId} taskDataVersion={taskDataVersion} visible={tab === 'risk'}
             onOpenResources={() => openTab('resources', true)} />
         </div>
 

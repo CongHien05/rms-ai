@@ -1,5 +1,25 @@
 # Chapter 9 — AI trong việc sinh tài liệu kỹ thuật
 
+## Bàn giao release 011
+
+Technical Lead chấp thuận có điều kiện. Codex rà diff, tài liệu và evidence Gate 3, xác minh hồi quy 357/357 khớp ứng viên, chạy lại build/lint và đồng bộ tài liệu hiện hành. [Final Review và release notes](docs/milestone-011-release-notes.md) · [Walkthrough 011](docs/product-walkthrough.md).
+
+## Bàn giao Gate 3 Milestone 011
+
+**GATE 3 PASS — AI RISK INTELLIGENCE COMPLETE** · 06/12/2026. Sau khi Technical Lead duyệt Gate 2, người phụ trách xác nhận triển khai P0. Codex hoàn tất persistence, history/detail/comparison/trend và danh mục PM theo V4. 16 task, 13 FR/AC, 20 AT và hồi quy 357/357 đạt. Migration/rollback, SQL, concurrency và Chrome/FastAPI đã kiểm trên môi trường cô lập. Chờ Technical Lead Final Review. [Báo cáo Gate 3](docs/milestone-011-risk-intelligence-gate3.md) · [Minh chứng Chapter 8](../chapter-08-ai-software-testing/README.md#milestone-011--kiểm-chứng-gate-3).
+
+## Bàn giao Gate 2 Milestone 011
+
+**GATE 2 READY — AI RISK INTELLIGENCE** · 06/12/2026. Technical Lead review Gate 1 **APPROVED WITH SCOPE ADJUSTMENT** và người phụ trách cho phép lập đặc tả. Codex đối chiếu D011-01–D011-06, đưa trend theo Project vào P0, thiết kế lưu canonical snapshot và dùng một bảng assessment bất biến. Hồ sơ có 13 FR/AC, 20 AT, 16 tác vụ P0 và ước lượng 10–14 ngày công. Hồi quy chạy lại đạt 347/347 trên `1f532f3`. Technical Lead review hồ sơ trước Gate 3. [Đặc tả](../specs/011-ai-risk-intelligence/spec.md) · [Kế hoạch](../specs/011-ai-risk-intelligence/plan.md) · [Nghiệm thu](../specs/011-ai-risk-intelligence/checklists/acceptance.md).
+
+## Bàn giao Gate 1 Milestone 011
+
+**GATE 1 READY — AI RISK INTELLIGENCE & PORTFOLIO DASHBOARD** · 06/12/2026.
+Người phụ trách mở lại Feature Freeze riêng cho 011 và giao Codex audit
+lịch sử Risk, so sánh snapshot và dashboard PM. Codex đối chiếu mã nguồn,
+yêu cầu và bằng chứng 010, chạy lại 347/347 test trên baseline `1f532f3`.
+Technical Lead review D011-01–D011-06 trước Gate 2. [Báo cáo Gate 1](docs/milestone-011-risk-intelligence-audit.md).
+
 ## Bàn giao trải nghiệm và bảo vệ
 
 Release 010 đã merge và xác minh. Hồ sơ hiện hành có hướng dẫn launcher Windows, khôi phục showcase riêng, kịch bản ba vai trò và chỉ mục evidence local. [Startup và walkthrough](docs/product-walkthrough.md) · [Truy vết hiện hành](../chapter-03-ai-for-requirements-product-analysis/docs/mvp-traceability-current.md).

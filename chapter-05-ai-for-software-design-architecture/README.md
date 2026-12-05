@@ -2,7 +2,7 @@
 
 ## Kiến trúc MVP 007
 
-Addendum 007 đối chiếu 12 entity, 8 migration, API/RBAC, database ERD, component, Risk → Apply sequence và cấu trúc có căn cứ từ mã nguồn. UML B1 bên dưới giữ vai trò bằng chứng thiết kế tại baseline cũ. [Kiến trúc hiện trạng 007](docs/mvp-architecture-007.md).
+Release 011 thêm lưu trữ Risk, cách tính freshness và dashboard chỉ đọc. Addendum 007 và UML B1 ghi nhận cấu trúc tại các baseline lịch sử. [Kiến trúc và ERD 011](docs/risk-intelligence-architecture-011.md) · [Kiến trúc hiện trạng 007](docs/mvp-architecture-007.md).
 
 ## 1. Mục tiêu theo đề cương
 

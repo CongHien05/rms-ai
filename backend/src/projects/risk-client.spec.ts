@@ -115,17 +115,21 @@ describe('RiskClient', () => {
   it('can score a fresh request after timing out while reading the previous body', async () => {
     const controller = new AbortController();
     vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(controller.signal);
-    const delayed = new Response();
-    vi.spyOn(delayed, 'json').mockImplementation(async () => {
+    const delayed = new Response(new ReadableStream({ pull(stream) {
       controller.abort();
-      throw controller.signal.reason;
-    });
+      stream.error(controller.signal.reason);
+    } }));
     const fetch = vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(delayed)
       .mockResolvedValueOnce(Response.json(scored));
     await expect(client.predict(request)).rejects.toMatchObject({ status: 504 });
     await expect(client.predict(request)).resolves.toEqual(scored);
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects an otherwise valid response exceeding the persisted Risk body limit', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ ...scored, padding: 'x'.repeat(65536) }));
+    await expect(client.predict(request)).rejects.toMatchObject({ status: 502 });
   });
 
   it('forwards verified signed explanation terms and removes unrelated fields', async () => {

@@ -85,6 +85,10 @@ PM -> dùng ngữ cảnh dự án và nguồn lực -> Risk -> Recommendation
 
 Luồng này không khẳng định rằng PM Chấp nhận sẽ tự động thay đổi phân bổ hoặc DEV lập tức nhận assignment mới.
 
+## Milestone 011 sau release 010
+
+PM chủ Project cần theo dõi các lượt đánh giá Risk đã lưu, đọc giải thích, so sánh các lượt tương thích và xem xu hướng theo từng Project. Workspace PM tổng hợp Project, Sprint, Task, tiến độ và Risk gần nhất từ dữ liệu nghiệp vụ thuộc quyền PM. Hệ thống phản ánh độ mới khi dữ liệu Task, ngày đánh giá hoặc phiên bản model thay đổi. PM tiếp tục chủ động yêu cầu đánh giá. Risk vẫn có nghĩa là tín hiệu trễ hạn Task trong cửa sổ D+1–D+7 ở phạm vi **PROPOSED DEMO** của 004. `AC-US-01-01` về bàn giao toàn Project tiếp tục **OPEN**. [Decision Log 011](user-stories.md#quyết-định-phạm-vi-milestone-011) · [Acceptance Criteria 011](acceptance-criteria.md#tiêu-chí-nguồn-milestone-011).
+
 ## Ngoài phạm vi
 
 Các nội dung sau chưa được quyết định trong PRD v0.1. Chúng có thể được phân tích hoặc thiết kế ở các cột mốc sau nếu nhóm phê duyệt và nếu thật sự cần cho MVP:

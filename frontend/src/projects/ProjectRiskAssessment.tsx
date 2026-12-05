@@ -3,10 +3,14 @@ import { useEffect, useRef, useState } from 'react'
 import { formatCalendarDate } from '../layout/formatCalendarDate'
 import { Icon } from '../layout/Icon'
 import { parseRiskAssessment, type RiskAssessment } from './riskAssessmentResponse.ts'
+import { freshnessLabels, readRiskPage, reasonLabel, record, riskTime } from './riskHistory.ts'
+import { useRiskRead } from './useRiskRead.ts'
+import { ProjectRiskHistory } from './ProjectRiskHistory.tsx'
+import { pendingRiskKey, storeRiskKey } from './riskRequestIntent.ts'
 
 type State =
-  | { status: 'idle' | 'loading' | 'error' }
-  | { status: 'ready'; assessment: RiskAssessment; taskDataVersion: number; receivedAt: Date }
+  | { status: 'idle' | 'loading' | 'error' | 'unknown' | 'incompatible' | 'input-limit' }
+  | { status: 'ready'; assessment: RiskAssessment; taskDataVersion: number; receivedAt: Date; id: string | null }
 
 const percent = new Intl.NumberFormat('vi-VN', { style: 'percent', maximumFractionDigits: 2 })
 
@@ -14,70 +18,117 @@ const signed = new Intl.NumberFormat('vi-VN', { signDisplay: 'exceptZero', maxim
 
 const receivedTime = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'medium' })
 
-export function ProjectRiskAssessment({ projectId, taskDataVersion, onOpenResources }: {
-  readonly projectId: string; readonly taskDataVersion: number; onOpenResources: () => void;
+export function ProjectRiskAssessment({ projectId, taskDataVersion, visible, onOpenResources }: {
+  readonly projectId: string; readonly taskDataVersion: number; readonly visible: boolean; onOpenResources: () => void;
 }) {
-  const [state, setState] = useState<State>({ status: 'idle' })
+  const [state, setState] = useState<State>(() => ({ status: pendingRiskKey(projectId) ? 'unknown' : 'idle' }))
   const active = useRef<AbortController | null>(null)
+  const pendingKey = useRef<string | null>(null)
+  const [reload, setReload] = useState(0)
+  const path = `/api/projects/${projectId}/risk-assessments`
+  const revision = taskDataVersion + reload
+  const { result, loading } = useRiskRead(visible ? path : null, revision)
+  const history = result?.status === 'ready' && record(result.body)?.latest !== undefined
+    ? readRiskPage(result.body, projectId) : null
 
   useEffect(() => () => active.current?.abort(), [])
 
-  async function assess() {
+  async function assess(retry = false) {
     if (active.current) return
     const request = new AbortController()
     active.current = request
     setState({ status: 'loading' })
+    pendingKey.current = (retry && (pendingKey.current ?? pendingRiskKey(projectId))) || crypto.randomUUID()
+    storeRiskKey(projectId, pendingKey.current)
 
     try {
-      const response = await apiFetch(`/api/projects/${projectId}/risk-assessments`, {
+      const response = await apiFetch(path, {
         method: 'POST',
-        signal: request.signal,
+        headers: { 'Idempotency-Key': pendingKey.current },
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(15_000)]),
       })
-      if (!response.ok) throw new Error('Risk assessment failed.')
-      const result = parseRiskAssessment(await response.json(), projectId)
+      const body: unknown = await response.json()
+      if (!response.ok) {
+        if (!request.signal.aborted) {
+          const code = record(body)?.code
+          setState({ status: code === 'RISK_OUTCOME_UNKNOWN' ? 'unknown' : code === 'RISK_INPUT_LIMIT' ? 'input-limit' :
+            code === 'RISK_REQUEST_INCOMPATIBLE' ? 'incompatible' : 'error' })
+        }
+        return
+      }
+      const result = parseRiskAssessment(body, projectId)
       if (!result) throw new Error('Invalid risk assessment.')
-      if (!request.signal.aborted) setState({ status: 'ready', assessment: result, taskDataVersion, receivedAt: new Date() })
+      if (!request.signal.aborted) {
+        const id = record(body)?.assessmentId
+        setState({ status: 'ready', assessment: result, taskDataVersion, receivedAt: new Date(), id: typeof id === 'string' ? id : null })
+        pendingKey.current = null
+        storeRiskKey(projectId, null)
+        setReload(value => value + 1)
+      }
     } catch {
-      if (!request.signal.aborted) setState({ status: 'error' })
+      if (!request.signal.aborted) setState({ status: 'unknown' })
     } finally {
       active.current = null
     }
   }
 
-  const assessment = state.status === 'ready' ? state.assessment : null
+  const latest = history?.latest
+  const assessment = latest
+    ? (state.status === 'ready' && state.id === latest.id ? state.assessment : latest.assessment)
+    : state.status === 'ready' && !state.id ? state.assessment : null
   const scored = assessment?.status === 'scored' ? assessment : null
   const contributions = scored?.contributions ?? []
   const changed = contributions.filter(factor => factor.contribution !== 0)
   const neutral = contributions.filter(factor => factor.contribution === 0)
   const maxContribution = Math.ceil(Math.max(0, ...changed.map(factor => Math.abs(factor.contribution))))
 
-  return (
+  return <div className="risk-intelligence-stack">
     <section className="panel project-risk-panel" id="project-risk-panel" aria-labelledby="project-risk-title">
       <div className="project-risk-panel__header">
         <div>
           <h2 id="project-risk-title">Nguy cơ công việc trễ hạn</h2>
           <p className="muted">Ước lượng khả năng có ít nhất một Task mở đến hạn D+1–D+7 và chưa xong vào cuối ngày hạn.</p>
         </div>
-        <button className="button button--primary" type="button" disabled={state.status === 'loading'} onClick={() => void assess()}>
+        <button className="button button--primary" type="button" disabled={state.status === 'loading' || state.status === 'unknown'} onClick={() => void assess()}>
           <Icon name="pulse" size={16} /> {state.status === 'loading' ? 'Đang đánh giá…' : assessment ? 'Đánh giá lại' : 'Đánh giá rủi ro'}
         </button>
       </div>
 
       <p className="risk-disclaimer"><strong>PROPOSED DEMO.</strong> Mô hình dùng dữ liệu tổng hợp. Kết quả trễ hạn Task chưa được kiểm chứng hoặc hiệu chuẩn trên dữ liệu thật. Rủi ro bàn giao dự án là chỉ số riêng.</p>
 
-      {state.status === 'idle' && <p className="empty-copy">Chưa có kết quả đánh giá cho phiên xem này.</p>}
+      {loading && <p role="status">Đang tải lượt đánh giá gần nhất…</p>}
+      {state.status === 'idle' && !loading && !assessment && (history || result?.status === 'unavailable') && <p className="empty-copy">
+        {result?.status === 'unavailable' ? 'Chưa có kết quả đánh giá cho phiên xem này.' : 'Chưa có lượt đánh giá đã lưu.'}</p>}
       {state.status === 'loading' && <p role="status">Đang đánh giá rủi ro…</p>}
-      {state.status === 'error' && (
+      {state.status === 'input-limit' && <p className="feedback-panel feedback-panel--error" role="alert">
+        Dữ liệu công việc của dự án vượt giới hạn của một lượt đánh giá.</p>}
+      {(state.status === 'error' || state.status === 'unknown' || state.status === 'incompatible') && (
         <div className="feedback-panel feedback-panel--error">
-          <p role="alert">Dịch vụ đánh giá rủi ro chưa trả kết quả. Vui lòng thử lại.</p>
-          <button className="button button--secondary button--sm" type="button" onClick={() => void assess()}>Thử lại</button>
+          <p role="alert">{state.status === 'unknown' ? 'Chưa xác nhận được lượt đánh giá. Hãy đối chiếu bằng cách thử lại.' :
+            state.status === 'incompatible' ? 'Yêu cầu trước dùng hợp đồng khác. Hãy bắt đầu lượt đánh giá mới.' :
+              'Chưa có kết quả mới đã lưu. Vui lòng thử lại.'}</p>
+          <button className="button button--secondary button--sm" type="button"
+            onClick={() => void assess(state.status !== 'incompatible')}>Thử lại</button>
         </div>
       )}
+      {!loading && result?.status === 'unavailable' && <p className="muted">Lịch sử đánh giá chưa khả dụng ở phiên bản này.</p>}
+      {!loading && (result?.status === 'error' || (result?.status === 'ready' && !history)) &&
+        <div className="feedback-panel feedback-panel--error"><p role="alert">Không tải được lịch sử đánh giá.</p>
+          <button className="button button--secondary button--sm" type="button" onClick={() => setReload(value => value + 1)}>Thử tải lại</button></div>}
 
       {assessment && (
         <div className="project-risk-panel__content">
           <div className="project-risk-summary" role="status">
-            {state.status === 'ready' && <p className="muted">
+            {latest && history?.freshness && <div>
+              <p><strong>{history.freshness.status === 'needs_reassessment' && 'Kết quả lần đánh giá trước · '}
+                {freshnessLabels[history.freshness.status]}</strong> · Chụp lúc{' '}
+                <time dateTime={latest.capturedAt}>{riskTime.format(new Date(latest.capturedAt))}</time> (giờ Việt Nam)</p>
+              <p className="muted">{history.freshness.reasons.map(reasonLabel).join(' · ')}{history.freshness.reasons.length ? ' · ' : ''}
+                Kiểm tra lúc {riskTime.format(new Date(history.asOf))}</p>
+              <button className="button button--quiet button--sm" type="button" disabled={loading}
+                onClick={() => setReload(value => value + 1)}>Tải lại lịch sử</button>
+            </div>}
+            {!latest && state.status === 'ready' && <p className="muted">
               {state.taskDataVersion === taskDataVersion ? 'Kết quả tại lượt đánh giá' : 'Kết quả lần đánh giá trước'} · nhận lúc{' '}
               <time dateTime={state.receivedAt.toISOString()}>{receivedTime.format(state.receivedAt)}</time> (giờ Việt Nam).
             </p>}
@@ -136,5 +187,6 @@ export function ProjectRiskAssessment({ projectId, taskDataVersion, onOpenResour
         </div>
       )}
     </section>
-  )
+    {history && <ProjectRiskHistory projectId={projectId} first={history} revision={revision} visible={visible} />}
+  </div>
 }

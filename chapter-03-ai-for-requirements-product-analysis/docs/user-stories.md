@@ -369,6 +369,25 @@ Technical Lead duyệt Gate 1 có điều kiện. Người phụ trách xác nh�
 | D010-04 | Assignment không thay đổi Allocation/Availability. PM làm mới tiến độ rồi chủ động chạy Risk trên snapshot Task mới. Giữ mô hình, artifact và feature schema, phân biệt lần đánh giá trước. | US-01/04/07, AC-US-01-02, AC-US-04-04/05 |
 | D010-05 | Mọi Task writer dùng một hợp đồng kiểm quyền, revision và cập nhật theo cột. Đồng bộ các caller của PM PATCH khi đưa revision vào hợp đồng. | US-06/07, Constitution III/IV/XI |
 
+### Quyết định phạm vi Milestone 011
+
+Technical Lead review Gate 1 **APPROVED WITH SCOPE ADJUSTMENT**. Người phụ trách cho phép lập hồ sơ Gate 2 theo phạm vi dưới đây. Cột quyết định ghi nội dung brief đã xác nhận; cột đối chiếu ghi phần thay đổi và lựa chọn kỹ thuật để review. [Báo cáo Gate 1](../../chapter-09-ai-technical-documentation/docs/milestone-011-risk-intelligence-audit.md#11-công-sức-và-quyết-định-cần-duyệt) · [Lập luận thiết kế Gate 2](../../specs/011-ai-risk-intelligence/research.md).
+
+| ID | Quyết định phạm vi từ brief Gate 2 | Đối chiếu Gate 1 và điểm cần review |
+| --- | --- | --- |
+| D011-01 | P0 gồm persistence, history, detail/XAI, so sánh, freshness, portfolio và trend từng Project. P1/deferred theo brief. | Trend chuyển từ P1 lên P0. `AC-US-01-01` vẫn OPEN. Không mở 012. |
+| D011-02 | Assessment bất biến, giữ canonical snapshot và fingerprint, trường nghiệp vụ tối thiểu, XAI hợp lệ và provenance. Lỗi và fixture cũ không thành lịch sử. | Thay đề xuất hash-only bằng chính payload canonical đã gửi. Automatic retention deferred, vì vậy bỏ mốc 180 ngày, purge và marker hết hạn khỏi P0. Giới hạn dung lượng và FK là lựa chọn thiết kế chờ review. |
+| D011-03 | Xét ngày Việt Nam, dữ liệu đầu vào và model hiện hành; tách phù hợp, cần đánh giá lại, không xác định được và chưa đánh giá. Latest theo mốc snapshot. Chỉ so sánh chỉ số tương thích. | Làm rõ trạng thái đọc lỗi và so sánh model/schema. Quy tắc hash, tie-breaker, A→B→A và nguồn nhận diện model là lựa chọn thiết kế chờ review. |
+| D011-04 | Chống ghi trùng/replay ở mức phù hợp P0, mô tả retry và đồng thời; kết thúc transaction trước FastAPI; giữ tương thích Risk endpoint 004/010. | Đề xuất thay ledger/lease Gate 1 bằng khóa duy nhất trên row assessment đã commit. Giữ timeout 004, caller cũ và semantics outcome unknown. Cách xử lý xung đột và rollout chờ review. |
+| D011-05 | Tổng quan PM V4 dùng dữ liệu thật, tổng theo owner, tiến độ DONE, latest và trạng thái Risk; không có risk tier, không tự inference. Trend trong Project. | Bỏ xếp hạng Top 10 theo lý do của Gate 1. Trang đầu lịch sử cấp dữ liệu cho trend, zero Task hiển thị mẫu số 0 và tỷ lệ trống. Các mặc định UI/aggregation chờ review. |
+| D011-06 | Bắt buộc đủ ma trận nghiệm thu, clone 010, MariaDB/FastAPI/Chrome thật, hồi quy 347 và kịch bản closed-loop 010. | Mở rộng ma trận cho canonical snapshot, trend và unscored ở portfolio. Test đã lập kế hoạch, chờ Gate 3 được phép triển khai và nghiệm thu. |
+
+| User Story | Nhu cầu bổ sung | Truy vết |
+| --- | --- | --- |
+| US-011-01 | Là PM owner, tôi muốn lượt đánh giá thực tế được lưu với thời điểm và nguồn dữ liệu để biết kết quả còn phù hợp hay cần chạy lại. | US-01, AC-US-011-01, D011-02/03/04. |
+| US-011-02 | Là PM owner, tôi muốn xem lại, giải thích và so sánh kết quả theo Project để theo dõi biến động điểm đã lưu. | US-01, AC-US-011-02, D011-01/03. |
+| US-011-03 | Là PM, tôi muốn thấy tiến độ và trạng thái Risk trên các Project mình sở hữu để chọn Project cần xử lý. | US-07, AC-US-011-03, D011-05. |
+
 ## 5. Ma trận truy vết
 
 | User Story | Nhu cầu người dùng | Bước MVP | Nguồn PRD | Mức ưu tiên | Trạng thái yêu cầu |

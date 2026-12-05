@@ -5,6 +5,7 @@ import { Icon } from '../layout/Icon'
 import { Pagination } from '../layout/Pagination'
 import { usePagination } from '../layout/usePagination'
 import { matchesProjectName, type ProjectTab } from './projectNavigation'
+import { PortfolioOverview } from './PortfolioOverview'
 import './projects.css'
 
 type Project = { id: string; name: string }
@@ -27,6 +28,7 @@ export function ProjectsView({ onOpenProject, onOpenDirectory, overview }: Props
   const [formError, setFormError] = useState('')
   const [notice, setNotice] = useState('')
   const [showCreate, setShowCreate] = useState(false)
+  const [portfolioRevision, setPortfolioRevision] = useState(0)
   const submitting = useRef(false)
   const request = useRef<AbortController | null>(null)
   const matchingProjects = projects.filter(project => matchesProjectName(project.name, query))
@@ -62,6 +64,7 @@ export function ProjectsView({ onOpenProject, onOpenDirectory, overview }: Props
   function refresh() {
     setLoading(true)
     setLoadError('')
+    if (overview) setPortfolioRevision(value => value + 1)
     return load()
   }
 
@@ -115,6 +118,7 @@ export function ProjectsView({ onOpenProject, onOpenDirectory, overview }: Props
           </button>}
         </>
       } />
+      {overview && <PortfolioOverview revision={portfolioRevision} onOpenRisk={id => onOpenProject(id, 'risk')} />}
       {!overview && showCreate && (
         <form className="panel project-create" onSubmit={create} noValidate>
           <label htmlFor="project-name">Tên dự án</label>

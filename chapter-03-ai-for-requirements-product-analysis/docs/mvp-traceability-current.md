@@ -1,10 +1,13 @@
-# Truy vết yêu cầu hiện hành — RMS-AI release 010
+# Truy vết yêu cầu hiện hành — RMS-AI release 011
 
-Baseline `f1028ec6b613240cf6fd286263b3a528703a6637`, Milestone 001–010 đã phát hành, Feature & UI Freeze có hiệu lực. Đây là đối chiếu theo các lát cắt đã nghiệm thu. Nguồn yêu cầu và quyết định được giữ trong [PRD](PRD.md), [User Stories](user-stories.md) và [Acceptance Criteria](acceptance-criteria.md). [Ảnh chụp lịch sử 007](mvp-traceability-007.md).
+Release 011 kế thừa baseline `1f532f361fc3505e9c2df6d3502634da7317bb9b` của 010. Bảng dưới đối chiếu các lát cắt đã nghiệm thu. Nguồn yêu cầu và quyết định nằm trong PRD, User Stories và Acceptance Criteria. [PRD](PRD.md) · [User Stories](user-stories.md) · [Acceptance Criteria](acceptance-criteria.md) · [Ảnh chụp lịch sử 007](mvp-traceability-007.md).
 
 | Nhóm yêu cầu | Phạm vi sản phẩm hiện hành | Truy vết và bằng chứng |
 | --- | --- | --- |
-| US-01, AC-US-01-01 | **OPEN** cho dự báo bàn giao toàn Project. Risk hiện chấm tín hiệu trễ hạn Task mở D+1…D+7, có XAI và các trạng thái thiếu dữ liệu/lỗi. PM có thể đánh giá lại trên snapshot mới. Chưa có cập nhật Risk tự động. | [004](../../specs/004-ai-risk-prediction-enhancement/spec.md) · [010](../../specs/010-task-assignment-closed-loop/spec.md) |
+| US-01, AC-US-01-01 | **OPEN** cho dự báo bàn giao toàn Project. `synthetic-logreg-v1` chấm tín hiệu trễ hạn Task mở D+1…D+7, có XAI và trạng thái chưa chấm điểm khi thiếu hạn hoặc rỗng cửa sổ. PM chủ động đánh giá lại. | [004](../../specs/004-ai-risk-prediction-enhancement/spec.md) · [011](../../specs/011-ai-risk-intelligence/spec.md) |
+| US-011-01, AC-US-011-01 | **ĐẠT**. Chỉ lưu assessment hợp lệ với canonical snapshot, SHA-256, model/schema identity và kết quả. Freshness xét ngày Việt Nam, input và profile model tại `asOf`. Replay cùng key đối chiếu bản ghi đã commit. | [Risk API](../../specs/011-ai-risk-intelligence/contracts/risk-assessment-api.md) · [Snapshot và freshness](../../specs/011-ai-risk-intelligence/contracts/snapshot-freshness.md) |
+| US-011-02, AC-US-011-02 | **ĐẠT**. PM owner đọc lịch sử có phân trang, chi tiết, XAI, comparison và trend. Delta score chỉ cho lượt tương thích. Trend ngắt qua unscored hoặc model/schema không tương thích. | [20 AT](../../specs/011-ai-risk-intelligence/checklists/acceptance.md) |
+| US-011-03, AC-US-011-03 | **ĐẠT**. Portfolio tổng hợp Project/Sprint/Task theo PM, hiển thị `DONE / tổng Task`, latest assessment và các trạng thái freshness. Mở dashboard chỉ đọc dữ liệu. | [Portfolio API](../../specs/011-ai-risk-intelligence/contracts/portfolio-api.md) |
 | US-02 | Recommendation theo Skill/tuần/giờ, Optimization dùng quỹ theo tuần để tính mức đáp ứng. | [005](../../specs/005-resource-allocation-optimization/spec.md) |
 | US-03 | What-if tính cho một phương án, bảo toàn dữ liệu thật, xử lý snapshot cũ theo contract. | [001](../../specs/001-what-if-simulation/spec.md) |
 | US-04 | PM owner lưu ACCEPT/REJECT, sau đó Apply có điều kiện. Có đối chiếu lịch sử và chống tạo Allocation trùng. | [003](../../specs/003-pm-decision-workflow/spec.md) · [006](../../specs/006-apply-allocation/spec.md) |
@@ -14,4 +17,4 @@ Baseline `f1028ec6b613240cf6fd286263b3a528703a6637`, Milestone 001–010 đã ph
 | AC-US-06-04, TBD-12 | **ĐẠT trong 010** cho `status` của Task hiện được giao và theo ma trận chuyển trạng thái. Các quyền ghi DEV khác chưa được duyệt. | [Ma trận DEV](../../specs/010-task-assignment-closed-loop/contracts/status-transitions.md) |
 | US-07, Project/Sprint/Task | Auth/RBAC theo 002. PM có workspace nghiệp vụ thật và lối vào bản minh họa. PM owner tạo Project/Sprint/Task, cập nhật kế hoạch và quản lý một assignee theo eligibility. V4 áp dụng trên workspace hiện hành. | [007](../../specs/007-mvp-finalization/spec.md) · [008](../../specs/008-professional-ui-ux/spec.md) · [010](../../specs/010-task-assignment-closed-loop/contracts/task-workflow-api.md) |
 
-Availability nhiều tuần chưa hỗ trợ. Huấn luyện/hiệu chỉnh mô hình bằng dữ liệu thật thuộc Post-MVP. Các cải tiến ngoài lát cắt nghiệm thu vẫn theo Decision Log. [Kiểm chứng 010](../../chapter-08-ai-software-testing/README.md#milestone-010--kiểm-chứng-gate-3).
+Availability nhiều tuần và scheduled inference chưa hỗ trợ. Biến động Risk mô tả hai snapshot và điểm mô hình. Huấn luyện/hiệu chỉnh mô hình bằng dữ liệu thật thuộc Post-MVP. [Kiểm chứng 011](../../chapter-08-ai-software-testing/README.md#milestone-011--kiểm-chứng-gate-3) · [Kiểm chứng 010](../../chapter-08-ai-software-testing/README.md#milestone-010--kiểm-chứng-gate-3).

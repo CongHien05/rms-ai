@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { assessmentDateInVietnam } from '../../dist/projects/project-risk.service.js';
 import { RiskClient } from '../../dist/projects/risk-client.js';
 import { waitFor, withRuntime } from './hr-dev-workspace-runtime.mjs';
 import { withChrome } from './showcase-chrome.mjs';
 import { dateOffset, fingerprint, protectedTables, taskRuntime } from './task-workflow-runtime.mjs';
 
-await withRuntime('chrome', async runtime => withChrome(runtime, async browser => {
+export function runTaskWorkflowChrome(options = taskRuntime('chrome'), extension) {
+  return withRuntime('chrome', async runtime => withChrome(runtime, async browser => {
   const { app, backendRoot, db, devId, evidence, http } = runtime;
   const { send, evaluate, visible, click, by, field, login, logout, pair, network, exceptions, mainPage, newPage, selectPage } = browser;
   const day = assessmentDateInVietnam(new Date());
@@ -24,9 +26,9 @@ await withRuntime('chrome', async runtime => withChrome(runtime, async browser =
   const predict = riskClient.predict.bind(riskClient);
   const inferences = [];
   let hold;
-  riskClient.predict = async snapshot => {
-    const result = await predict(snapshot);
-    inferences.push({ snapshot, result });
+  riskClient.predict = async (snapshot, body) => {
+    const result = await predict(snapshot, body);
+    inferences.push({ snapshot, result, ...(extension ? { body } : {}) });
     if (hold) await hold.promise;
     return result;
   };
@@ -59,6 +61,7 @@ await withRuntime('chrome', async runtime => withChrome(runtime, async browser =
   await tab('risk');
   await click('Đánh giá rủi ro');
   await visible('#project-risk-panel .risk-score');
+  await extension?.afterFirst?.({ runtime, browser, project, projectTitle, inferences });
   await pair('pm-risk-truoc', '#project-risk-panel');
   await tab('resources');
   await click('Đề xuất nhân sự');
@@ -101,6 +104,7 @@ await withRuntime('chrome', async runtime => withChrome(runtime, async browser =
   await click('Lưu phân công');
   await visible('.task-table', employee.displayName);
   await visible('main', 'Đã lưu người phụ trách.');
+  await extension?.afterAssignment?.({ runtime, project });
 
   await newPage();
   await login('dev-other');
@@ -150,8 +154,9 @@ await withRuntime('chrome', async runtime => withChrome(runtime, async browser =
   await tab('risk');
   await visible('#project-risk-panel', 'Kết quả lần đánh giá trước');
   assert.equal(inferences.length, assessedBeforeRefresh);
+  await extension?.beforeSecond?.({ runtime, browser, project, projectTitle, inferences });
   await click('Đánh giá lại');
-  await visible('#project-risk-panel', 'Kết quả tại lượt đánh giá');
+  await visible('#project-risk-panel', extension ? 'Phù hợp tại thời điểm kiểm tra' : 'Kết quả tại lượt đánh giá');
   await pair('pm-risk-sau', '#project-risk-panel');
   assert.equal(assessmentDateInVietnam(new Date()), day);
   assert.equal(inferences.length, 2);
@@ -173,6 +178,12 @@ await withRuntime('chrome', async runtime => withChrome(runtime, async browser =
   const displayed = await evaluate(() => document.querySelector('.risk-score strong').textContent);
   const format = new Intl.NumberFormat('vi-VN', { style: 'percent', maximumFractionDigits: 2 });
   assert.equal(displayed, format.format(inferences[1].result.probability));
+
+  if (extension) {
+    await extension.finish({ runtime, browser, project, projectTitle, inferences, path, task: a, day, before });
+    assert.deepEqual(exceptions, []);
+    return;
+  }
 
   hold = Promise.withResolvers();
   try {
@@ -203,4 +214,7 @@ await withRuntime('chrome', async runtime => withChrome(runtime, async browser =
     protectedDataUnchanged: before, oldRiskAfterRefresh: true, lateRiskMarkedOld: true,
     uiStates: { pmConflictNoAutoRetry: true, devConflictNoAutoRetry: true, loading: true, errorRecovery: true, keyboard: true },
     inferences: inferences.slice(0, 2), unscoredRegression: ['missing_deadlines', 'no_tasks_due_in_window'] };
-}), taskRuntime('chrome'));
+  }), options);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await runTaskWorkflowChrome();

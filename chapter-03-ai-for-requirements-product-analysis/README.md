@@ -1,6 +1,6 @@
 # Chapter 3 — AI trong Phân tích Yêu cầu & Sản phẩm
 
-Đối chiếu sản phẩm đã phát hành theo [ma trận yêu cầu hiện hành 010](docs/mvp-traceability-current.md). Các mốc dưới đây lưu quyết định và kết quả theo thời điểm review.
+Các mốc dưới đây lưu quyết định và kết quả theo thời điểm review. Kết quả 011 bổ sung truy vết từ US-011-01–03 đến bằng chứng nghiệm thu. [Ma trận yêu cầu hiện hành 011](docs/mvp-traceability-current.md).
 
 ## Quyết định Gate 2 Milestone 010
 

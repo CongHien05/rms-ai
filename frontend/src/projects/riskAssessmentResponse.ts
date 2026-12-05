@@ -11,7 +11,7 @@ export type RiskAssessment = {
 )
 
 const featureNumber = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 })
-const featureLabels = {
+export const featureLabels = {
   eligible_task_count: 'Số công việc mở đến hạn trong cửa sổ',
   blocked_task_count: 'Số công việc đang bị chặn',
   todo_task_count: 'Số công việc chưa làm',
