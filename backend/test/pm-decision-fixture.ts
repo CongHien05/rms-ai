@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { QueryFailedError } from 'typeorm';
 import { EmployeeSkill } from '../src/employee-skills/employee-skill.entity.js';
 import { Employee } from '../src/employees/employee.entity.js';
+import { EmployeeAvailability } from '../src/employees/employee-availability.entity.js';
 import { issueDecisionEvidence } from '../src/projects/decision-context.js';
 import { PMDecision, type DecisionChoice } from '../src/projects/decisions/pm-decision.entity.js';
 import { openAuthApp } from './auth-http-fixture.js';
@@ -13,7 +14,8 @@ export async function pmDecisionFixture() {
   const projectId = randomUUID();
   const otherProject = randomUUID();
   const unmapped = randomUUID();
-  const employee = { id: randomUUID(), availabilityWeekStart: '2026-11-16', availableHours: 3 };
+  const employee = { id: randomUUID() };
+  const declaration = { employeeId: employee.id, weekStart: '2026-11-16', declaredHoursExact: '3e0', revision: 1 };
   const skillId = randomUUID();
   const source = { linked: true, failInsert: false, failHistory: false, mockUniqueRace: false };
   const rows: Omit<PMDecision, 'project' | 'pmAccount'>[] = [];
@@ -47,6 +49,8 @@ export async function pmDecisionFixture() {
   const app = await openAuthApp(false, (entity) => {
     if (entity === PMDecision) return repository;
     if (entity === Employee) return { findOne: async () => ({ ...employee }) };
+    if (entity === EmployeeAvailability) return { findOneBy: async ({ weekStart }: { weekStart: string }) =>
+      weekStart === declaration.weekStart ? declaration : null };
     if (entity === EmployeeSkill) return { findOne: async () => source.linked ? { employeeId: employee.id, skillId } : null };
     return undefined;
   });
@@ -65,5 +69,5 @@ export async function pmDecisionFixture() {
   const read = (actor = pmId, id = projectId, query = '') =>
     app.client.get(path(id) + query).set('Cookie', fixtureCookie(actor));
   const decide = (decision: DecisionChoice = 'ACCEPT') => ({ ...evidence(), decision });
-  return { ...app, rows, employee, source, evidence, send, read, decide, path, projectId, otherProject, unmapped };
+  return { ...app, rows, employee, declaration, source, evidence, send, read, decide, path, projectId, otherProject, unmapped };
 }

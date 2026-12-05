@@ -5,6 +5,7 @@ import { AddPMDecisions1791250000000 } from './migrations/1791250000000-add-pm-d
 import { AddApplyAllocation1791260000000 } from './migrations/1791260000000-add-apply-allocation.js';
 import { AddTaskAssignment1791270000000 } from './migrations/1791270000000-add-task-assignment.js';
 import { AddRiskAssessments1791280000000 } from './migrations/1791280000000-add-risk-assessments.js';
+import { AddWeeklyEmployeeAvailability1791290000000 } from './migrations/1791290000000-add-weekly-employee-availability.js';
 import { RiskAssessment } from '../projects/risk-assessment.entity.js';
 import { ApplicationResult } from '../projects/allocations/application-result.entity.js';
 import { ProjectAllocation } from '../projects/allocations/project-allocation.entity.js';
@@ -12,6 +13,7 @@ import { DecisionAvailabilityEvidence } from '../projects/decisions/decision-ava
 import { PMDecision } from '../projects/decisions/pm-decision.entity.js';
 import { EmployeeSkill } from '../employee-skills/employee-skill.entity.js';
 import { Employee } from '../employees/employee.entity.js';
+import { EmployeeAvailability } from '../employees/employee-availability.entity.js';
 import { Project } from '../projects/project.entity.js';
 import { Skill } from '../skills/skill.entity.js';
 import { Sprint } from '../sprints/sprint.entity.js';
@@ -53,7 +55,7 @@ describe('database configuration', () => {
       synchronize: false,
       migrationsRun: false,
       entities: [Project, Sprint, Task, Employee, Skill, EmployeeSkill, UserAccount, AuthSession, PMDecision,
-        DecisionAvailabilityEvidence, ProjectAllocation, ApplicationResult, RiskAssessment],
+        DecisionAvailabilityEvidence, ProjectAllocation, ApplicationResult, RiskAssessment, EmployeeAvailability],
       migrations: [
         CreateProjectSprintTaskFoundation1791120736172,
         CreateEmployeeSkillFoundation1791123398274,
@@ -65,7 +67,9 @@ describe('database configuration', () => {
         AddApplyAllocation1791260000000,
         AddTaskAssignment1791270000000,
         AddRiskAssessments1791280000000,
+        AddWeeklyEmployeeAvailability1791290000000,
       ],
+      migrationsTransactionMode: 'each',
     });
     expect(moduleOptions).not.toHaveProperty('autoLoadEntities');
     expect(createDataSourceOptions()).toEqual(moduleOptions);

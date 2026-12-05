@@ -10,11 +10,12 @@ import { UserAccount } from '../src/auth/user-account.entity.js';
 import { baselineRequest, configureAuthTestEnv, createAuthFixture, devId, fixtureCookie, hrId, pmId, secondPmId, testOrigin } from './auth-test-fixtures.js';
 import { AppModule } from './../src/app.module.js';
 import { EmployeeSkill } from './../src/employee-skills/employee-skill.entity.js';
-import { getAvailabilityWeek } from './../src/employees/availability-week.js';
+import { availabilityHorizon, getAvailabilityWeek, shiftAvailabilityDate } from './../src/employees/availability-week.js';
 import { decimalFromNumber, decimalText } from '../src/employees/decimal-hours.js';
 
 const exact = (n: number) => decimalText(decimalFromNumber(n));
 import { Employee } from './../src/employees/employee.entity.js';
+import { EmployeeAvailability } from '../src/employees/employee-availability.entity.js';
 import { assessmentDateInVietnam } from './../src/projects/project-risk.service.js';
 import { Project } from './../src/projects/project.entity.js';
 import { Skill } from './../src/skills/skill.entity.js';
@@ -31,16 +32,26 @@ function employeeSkillKey(employeeId: string, skillId: string): string {
   return `${employeeId}:${skillId}`;
 }
 
+type FixtureDeclaration = Pick<EmployeeAvailability, 'employeeId' | 'weekStart' | 'declaredHoursExact' | 'revision'>;
+
 describe('Backend foundations (e2e)', () => {
   let app: INestApplication<App>;
   let projects: Map<string, Project>;
   let sprints: Map<string, Sprint>;
   let tasks: Map<string, Task>;
   let employees: Map<string, Employee>;
+  let declarations: Map<string, FixtureDeclaration>;
   let skills: Map<string, Skill>;
   let employeeSkills: Map<string, EmployeeSkill>;
   let employeeRead: ReturnType<typeof vi.fn>;
   let resourceWrites: ReturnType<typeof vi.fn>[];
+
+  function setDeclaration(employeeId: string, weekStart: string | null, hours: number | null) {
+    for (const [key, value] of declarations) if (value.employeeId === employeeId) declarations.delete(key);
+    if (weekStart && hours !== null) declarations.set(`${employeeId}:${weekStart}`, {
+      employeeId, weekStart, declaredHoursExact: exact(hours), revision: 1,
+    });
+  }
 
   beforeEach(async () => {
     configureAuthTestEnv();
@@ -56,6 +67,7 @@ describe('Backend foundations (e2e)', () => {
     sprints = new Map();
     tasks = new Map();
     employees = new Map();
+    declarations = new Map();
     skills = new Map();
     employeeSkills = new Map();
 
@@ -139,14 +151,33 @@ describe('Backend foundations (e2e)', () => {
         employeeSkills: [...employeeSkills.values()].filter((link) => link.employeeId === id),
       } : null;
     });
+    const queryCapacity = (sql: string, parameters: (string | readonly string[])[]) => {
+      if (sql.includes('ROW_NUMBER()')) {
+        const [week, , ids] = parameters as [string, string, readonly string[]];
+        return ids.flatMap(employeeId => {
+          const rows = [...declarations.values()].filter(row => row.employeeId === employeeId)
+            .sort((a, b) => a.weekStart.localeCompare(b.weekStart));
+          return rows.findLast(row => row.weekStart <= week) ?? rows[0] ?? [];
+        });
+      }
+      const filtered = Array.isArray(parameters.at(-1));
+      const ids = filtered ? parameters.at(-1) as readonly string[] : [...employees.keys()];
+      const weeks = (filtered ? parameters.slice(0, -1) : parameters) as string[];
+      return weeks.flatMap(weekStart => ids.filter(id => employees.has(id)).map(id => {
+        const row = declarations.get(`${id}:${weekStart}`);
+        return { id, weekStart, declaredHoursExact: row?.declaredHoursExact ?? null, revision: row?.revision ?? null, hours: null };
+      }));
+    };
+    const availabilityRepository = {
+      insert: vi.fn((row: FixtureDeclaration) => declarations.set(`${row.employeeId}:${row.weekStart}`, row)),
+      update: vi.fn((key: Pick<FixtureDeclaration, 'employeeId' | 'weekStart'>, row: FixtureDeclaration) =>
+        declarations.set(`${key.employeeId}:${key.weekStart}`, { ...row, ...key })),
+    };
     const employeeRepository = {
       manager: {
         transaction: async (_isolation: string, work: (manager: unknown) => unknown) => work({
           getRepository: () => employeeRepository,
-          query: async (_sql: string, [_week, ids]: [string, readonly string[]]) => ids.flatMap(id => {
-            const row = employees.get(id);
-            return row ? [{ id, declaredWeek: row.availabilityWeekStart, declaredHours: row.availableHours, hours: null }] : [];
-          }),
+          query: queryCapacity,
         }),
       },
       create: vi.fn((input: Pick<Employee, 'displayName'>) => ({
@@ -232,7 +263,8 @@ describe('Backend foundations (e2e)', () => {
       ),
     };
 
-    resourceWrites = [projectRepository.save, employeeRepository.save, skillRepository.save, employeeSkillRepository.insert];
+    resourceWrites = [projectRepository.save, employeeRepository.save, skillRepository.save, employeeSkillRepository.insert,
+      availabilityRepository.insert, availabilityRepository.update];
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
@@ -241,12 +273,14 @@ describe('Backend foundations (e2e)', () => {
       .useValue({
         createQueryRunner: () => ({
           connect: async () => {}, startTransaction: async () => {}, commitTransaction: async () => {}, release: async () => {},
-          manager: { query(sql: string, [id]: [string?] = []) {
+          manager: { query(sql: string, parameters: (string | readonly string[])[] = []) {
+            const id = parameters[0] as string | undefined;
             if (sql.includes('FROM user_accounts')) return [id && auth.accounts.get(id)];
             if (sql.includes('FROM auth_sessions')) return [id && auth.sessions.get(id)];
             if (sql.includes('FROM projects')) return [id && projects.get(id)];
             if (sql.includes('AS completedAt')) return [{ completedAt: new Date().toISOString() }];
             if (sql.startsWith('INSERT INTO risk_assessments')) return { affectedRows: 1 };
+            if (sql.includes('FROM employees e')) return queryCapacity(sql, parameters);
             return [id && sprints.get(id)];
           }, getRepository(entity: unknown) {
             if (entity === Task) return { ...taskRepository, findOne: ({ where }: { where: Task }) => taskRepository.findOneBy(where) };
@@ -254,6 +288,7 @@ describe('Backend foundations (e2e)', () => {
             if (entity === Project) return { findOne: ({ where }: { where: Project }) => projectRepository.findOneBy(where) };
             if (entity === UserAccount) return { findOne: ({ where }: { where: UserAccount }) => auth.accounts.get(where.id) };
             if (entity === AuthSession) return { findOne: ({ where }: { where: AuthSession }) => auth.sessions.get(where.tokenDigest) };
+            if (entity === EmployeeAvailability) return availabilityRepository;
             return employeeRepository;
           } },
         }),
@@ -266,10 +301,7 @@ describe('Backend foundations (e2e)', () => {
               return input.length ? input.map(task => ({ ...task, taskId: task.id, projectId: scope, capturedAt }))
                 : [{ taskId: null, projectId: scope, capturedAt }];
             }
-            return typeof ids === 'string' ? [] : ids.flatMap(id => {
-              const row = employees.get(id);
-              return row ? [{ id, declaredWeek: row.availabilityWeekStart, declaredHours: row.availableHours, hours: null }] : [];
-            });
+            return typeof ids === 'string' ? [] : queryCapacity(sql, [scope, ids]);
           },
         },
         isInitialized: false,
@@ -655,23 +687,24 @@ describe('Backend foundations (e2e)', () => {
     const roster = [
       {
         displayName: 'Zero',
-        availabilityWeekStart: weekStart,
-        availableHours: 0,
+        declarationWeek: weekStart,
+        hours: 0,
       },
       {
         displayName: 'Missing',
-        availabilityWeekStart: null,
-        availableHours: null,
+        declarationWeek: null,
+        hours: null,
       },
       {
         displayName: 'Other week',
-        availabilityWeekStart: '2025-01-06',
-        availableHours: 4.5,
+        declarationWeek: '2025-01-06',
+        hours: 4.5,
       },
     ];
     for (const person of roster) {
       const id = randomUUID();
-      employees.set(id, { ...person, id } as Employee);
+      employees.set(id, { displayName: person.displayName, id } as Employee);
+      setDeclaration(id, person.declarationWeek, person.hours);
       employeeSkills.set(employeeSkillKey(id, skillId), {
         employeeId: id,
         skillId,
@@ -684,21 +717,23 @@ describe('Backend foundations (e2e)', () => {
     expect(result.body).toEqual({
       weekStart,
       weekEnd,
-      employees: [...employees.values()].map((person) => ({
-        id: person.id,
+      ...availabilityHorizon(weekStart), editable: true,
+      employees: roster.map((person, index) => ({
+        id: [...employees.keys()][index],
         displayName: person.displayName,
         skills: [{ id: skillId, name: 'TypeScript' }],
         capacity: {
-          weekStart, declaredHoursExact: person.availabilityWeekStart === weekStart ? '0' : null,
-          allocatedHoursExact: '0', remainingHoursExact: person.availabilityWeekStart === weekStart ? '0' : null,
-          status: person.availabilityWeekStart === weekStart ? 'EXHAUSTED' : 'MISSING',
+          weekStart, declaredHoursExact: person.declarationWeek === weekStart ? '0' : null,
+          allocatedHoursExact: '0', remainingHoursExact: person.declarationWeek === weekStart ? '0' : null,
+          status: person.declarationWeek === weekStart ? 'EXHAUSTED' : 'MISSING',
         },
+        revision: person.declarationWeek === weekStart ? 1 : null,
         availability:
-          person.availableHours === null
+          person.hours === null
             ? null
             : {
-                weekStart: person.availabilityWeekStart,
-                hours: person.availableHours,
+                weekStart: person.declarationWeek,
+                hours: person.hours,
               },
       })),
     });
@@ -708,7 +743,32 @@ describe('Backend foundations (e2e)', () => {
     await baselineRequest(app)
       .get('/employees/availability')
       .expect(200)
-      .expect({ ...getAvailabilityWeek(), employees: [] });
+      .expect({ ...getAvailabilityWeek(), ...availabilityHorizon(getAvailabilityWeek().weekStart), editable: true, employees: [] });
+  });
+
+  it('requires a revision for HR writes and reads the same declaration from the selected week and summary', async () => {
+    const week = getAvailabilityWeek().weekStart;
+    const next = shiftAvailabilityDate(week, 7);
+    const id = randomUUID();
+    employees.set(id, { id, displayName: 'Weekly HR fixture' } as Employee);
+    const path = `/employees/${id}/availability`;
+    const input = { weekStart: next, declaredHoursExact: '12e0', expectedDeclaredHoursExact: null };
+    const patch = (body: object) => request(app.getHttpServer()).patch(path).set('Origin', testOrigin).set('Cookie', fixtureCookie(hrId)).send(body);
+    expect((await patch(input).expect(428)).body.code).toBe('AVAILABILITY_REVISION_REQUIRED');
+    await patch({ ...input, expectedRevision: '1' }).expect(400);
+    expect((await patch({ ...input, expectedRevision: null }).expect(200)).body).toMatchObject({ revision: 1,
+      capacity: { weekStart: next, declaredHoursExact: '12e0', remainingHoursExact: '12e0' } });
+    expect((await patch({ ...input, expectedRevision: null }).expect(409)).body).toMatchObject({ code: 'AVAILABILITY_STALE', revision: 1 });
+    const read = (fragment: string) => baselineRequest(app).get(`/employees/availability${fragment}`);
+    const roster = await read(`?weekStart=${next}`).expect(200);
+    expect(roster.body.employees[0]).toMatchObject({ id, revision: 1, availability: { weekStart: next, hours: 12 } });
+    const current = await read('').expect(200);
+    expect(current.body.employees[0]).toMatchObject({ revision: null, capacity: { status: 'MISSING' } });
+    const summary = await read('/summary').expect(200);
+    expect(summary.body.weeks.map((item: { declaredHours: string }) => item.declaredHours)).toEqual(['0', '12', '0', '0']);
+    await read(`?weekStart=${next}&weekStart=${next}`).expect(400);
+    await read(`/summary?fromWeekStart=${next}`).expect(400);
+    await request(app.getHttpServer()).get('/employees/availability/summary').set('Cookie', fixtureCookie(pmId)).expect(403);
   });
 
   it('ranks individual resource recommendations, filters ineligible data, and leaves availability intact', async () => {
@@ -734,9 +794,8 @@ describe('Backend foundations (e2e)', () => {
       employees.set(id, {
         id,
         displayName: person.name,
-        availableHours: person.hours,
-        availabilityWeekStart: person.week,
       } as Employee);
+      setDeclaration(id, person.week, person.hours);
       employeeSkills.set(employeeSkillKey(id, person.skill), {
         employeeId: id,
         skillId: person.skill,
@@ -827,11 +886,12 @@ describe('Backend foundations (e2e)', () => {
     const skillId = randomUUID();
     const weekStart = '2026-11-16';
     const employee = {
-      id: employeeId, displayName: 'What-if candidate', availableHours: 12.5, availabilityWeekStart: weekStart,
+      id: employeeId, displayName: 'What-if candidate',
     } as Employee;
     projects.set(projectId, { id: projectId, name: 'What-if project', pmAccountId: pmId });
     skills.set(skillId, { id: skillId, name: 'TypeScript' });
     employees.set(employeeId, employee);
+    setDeclaration(employeeId, weekStart, 12.5);
     employeeSkills.set(employeeSkillKey(employeeId, skillId), { employeeId, skillId } as EmployeeSkill);
     return {
       route: `/projects/${projectId}`,
@@ -848,15 +908,14 @@ describe('Backend foundations (e2e)', () => {
     expect(recommendationContext).toMatch(/^v1\.[A-Za-z0-9_-]{43}$/);
     expect(candidate).toEqual({
       employeeId, displayName: fixture.employee.displayName,
-      availableHours: fixture.employee.availableHours, supportHours: Math.min(fixture.employee.availableHours!, requiredHours),
-      availableHoursExact: exact(fixture.employee.availableHours!),
-      supportHoursExact: exact(Math.min(fixture.employee.availableHours!, requiredHours)),
+      availableHours: 12.5, supportHours: Math.min(12.5, requiredHours),
+      availableHoursExact: exact(12.5), supportHoursExact: exact(Math.min(12.5, requiredHours)),
     });
     return { runId: randomUUID(), scenario: { skillId, weekStart, requiredHours, employeeId, recommendationContext, supportHours: 8 } };
   }
 
   function resourceSnapshot() {
-    return structuredClone([[...projects], [...employees], [...skills], [...employeeSkills]]);
+    return structuredClone([[...projects], [...employees], [...skills], [...employeeSkills], [...declarations]]);
   }
 
   function expectUnchanged(before: ReturnType<typeof resourceSnapshot>) {
@@ -949,16 +1008,14 @@ describe('Backend foundations (e2e)', () => {
       { hours: 12.5, week: '2026-11-09', status: 422, code: 'MISSING_AVAILABILITY' },
     ];
     for (const { hours, week, status, code } of cases) {
-      fixture.employee.availableHours = hours;
-      fixture.employee.availabilityWeekStart = week;
+      setDeclaration(fixture.employeeId, week, hours);
       const before = resourceSnapshot();
       const response = await baselineRequest(app).post(`${fixture.route}/simulations`).send(body).expect(status);
       expect(response.body.code).toBe(code);
       expect(response.body.expectedImpact).toBeUndefined();
       expectUnchanged(before);
     }
-    fixture.employee.availableHours = 4;
-    fixture.employee.availabilityWeekStart = fixture.weekStart;
+    setDeclaration(fixture.employeeId, fixture.weekStart, 4);
     const before = resourceSnapshot();
     const result = await baselineRequest(app).post(`${fixture.route}/simulations`)
       .send({ runId: randomUUID(), scenario: { ...body.scenario, supportHours: 4 } }).expect(200);
@@ -983,9 +1040,9 @@ describe('Backend foundations (e2e)', () => {
     const error = await baselineRequest(app).post(`${fixture.route}/simulations`).send(body).expect(503);
     expect(error.body.code).toBe('SIMULATION_UNAVAILABLE');
     expectUnchanged(before);
-    fixture.employee.availableHours = null;
+    setDeclaration(fixture.employeeId, fixture.weekStart, null);
     expect((await propose().expect(200)).body).toMatchObject({ outcome: 'unavailable', candidates: [] });
-    fixture.employee.availableHours = 0;
+    setDeclaration(fixture.employeeId, fixture.weekStart, 0);
     expect((await propose().expect(200)).body).toMatchObject({ outcome: 'no_suitable_candidate', candidates: [] });
   });
 

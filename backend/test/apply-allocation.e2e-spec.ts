@@ -31,10 +31,10 @@ it('checks Auth, Origin, Project and backend provenance before writing', async (
 it('distinguishes missing, zero and negative capacity without creating an allocation', async () => {
   const f = await allocationHttpFixture();
   try {
-    for (const [hours, code] of [
-      [null, 'AVAILABILITY_MISSING'], [0, 'INSUFFICIENT_AVAILABILITY'], [-0.1, 'AVAILABILITY_OVER_ALLOCATED'],
+    for (const [declaredHoursExact, allocatedHoursExact, code] of [
+      [null, null, 'AVAILABILITY_MISSING'], ['0', null, 'INSUFFICIENT_AVAILABILITY'], ['0', '1e-1', 'AVAILABILITY_OVER_ALLOCATED'],
     ] as const) {
-      Object.assign(f.employee, { availableHours: hours });
+      Object.assign(f.declaration, { declaredHoursExact, allocatedHoursExact });
       await f.send().expect(409).expect(({ body }) => expect(body.code).toBe(code));
     }
     expect(f.allocations).toHaveLength(0);

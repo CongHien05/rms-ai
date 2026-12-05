@@ -6,18 +6,25 @@ const week = '2026-11-23';
 
 describe('exact weekly remaining availability', () => {
   it('distinguishes missing, positive, exhausted and over-allocated', () => {
-    expect(readCapacity(week, null, null, ['1e-1'])).toMatchObject({
+    expect(readCapacity(week, null, ['1e-1'])).toMatchObject({
       status: 'MISSING', allocatedHoursExact: '1e-1', remainingHoursExact: null,
     });
-    expect(readCapacity(week, week, 0.3, ['1e-1', '2e-1'])).toMatchObject({
+    expect(readCapacity(week, '3e-1', ['1e-1', '2e-1'])).toMatchObject({
       status: 'EXHAUSTED', allocatedHoursExact: '3e-1', remainingHoursExact: '0',
     });
-    expect(readCapacity(week, week, 0.3, ['1e-1', '3e-1'])).toMatchObject({
+    expect(readCapacity(week, '3e-1', ['1e-1', '3e-1'])).toMatchObject({
       status: 'OVER_ALLOCATED', declaredHoursExact: '3e-1', remainingHoursExact: '-1e-1',
     });
-    expect(readCapacity(week, week, 1, ['1e-17'])).toMatchObject({
+    expect(readCapacity(week, '1e0', ['1e-17'])).toMatchObject({
       status: 'AVAILABLE', remainingHoursExact: '99999999999999999e-17',
     });
+  });
+
+  it('preserves legacy precision and treats zero as declared', () => {
+    expect(readCapacity(week, '301e-3', ['3e-1'])).toMatchObject({
+      status: 'AVAILABLE', declaredHoursExact: '301e-3', remainingHoursExact: '1e-3',
+    });
+    expect(readCapacity(week, '0', [])).toMatchObject({ status: 'EXHAUSTED', remainingHoursExact: '0' });
   });
 
   it('keeps DOUBLE boundaries and rejects malformed, oversized or unrepresentable inputs', () => {

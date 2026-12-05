@@ -1,6 +1,6 @@
-# Truy vết yêu cầu hiện hành — RMS-AI release 011
+# Truy vết yêu cầu hiện hành — RMS-AI 012
 
-Release 011 kế thừa baseline `1f532f361fc3505e9c2df6d3502634da7317bb9b` của 010. Bảng dưới đối chiếu các lát cắt đã nghiệm thu. Nguồn yêu cầu và quyết định nằm trong PRD, User Stories và Acceptance Criteria. [PRD](PRD.md) · [User Stories](user-stories.md) · [Acceptance Criteria](acceptance-criteria.md) · [Ảnh chụp lịch sử 007](mvp-traceability-007.md).
+Milestone 012 kế thừa baseline 011 `527a20eb294881a7bf48517cfa0eb9f8783397b1`. Nguồn yêu cầu và quyết định nằm trong PRD, User Stories và Acceptance Criteria. [PRD](PRD.md) · [User Stories](user-stories.md) · [Acceptance Criteria](acceptance-criteria.md) · [Ảnh chụp lịch sử 007](mvp-traceability-007.md).
 
 | Nhóm yêu cầu | Phạm vi sản phẩm hiện hành | Truy vết và bằng chứng |
 | --- | --- | --- |
@@ -8,6 +8,9 @@ Release 011 kế thừa baseline `1f532f361fc3505e9c2df6d3502634da7317bb9b` củ
 | US-011-01, AC-US-011-01 | **ĐẠT**. Chỉ lưu assessment hợp lệ với canonical snapshot, SHA-256, model/schema identity và kết quả. Freshness xét ngày Việt Nam, input và profile model tại `asOf`. Replay cùng key đối chiếu bản ghi đã commit. | [Risk API](../../specs/011-ai-risk-intelligence/contracts/risk-assessment-api.md) · [Snapshot và freshness](../../specs/011-ai-risk-intelligence/contracts/snapshot-freshness.md) |
 | US-011-02, AC-US-011-02 | **ĐẠT**. PM owner đọc lịch sử có phân trang, chi tiết, XAI, comparison và trend. Delta score chỉ cho lượt tương thích. Trend ngắt qua unscored hoặc model/schema không tương thích. | [20 AT](../../specs/011-ai-risk-intelligence/checklists/acceptance.md) |
 | US-011-03, AC-US-011-03 | **ĐẠT**. Portfolio tổng hợp Project/Sprint/Task theo PM, hiển thị `DONE / tổng Task`, latest assessment và các trạng thái freshness. Mở dashboard chỉ đọc dữ liệu. | [Portfolio API](../../specs/011-ai-risk-intelligence/contracts/portfolio-api.md) |
+| US-012-01, AC-012-01…08 | HR đọc declaration theo tuần, sửa trong W0…W+3, thấy tổng bốn tuần. Revision, floor exact và khóa Employee giữ nhất quán với Apply. | [HR API](../../specs/012-multi-week-resource-planning/contracts/hr-availability-api.md) · [Dashboard](../../specs/012-multi-week-resource-planning/contracts/resource-planning-dashboard.md) |
+| US-012-02, AC-012-09/10 | PM dùng tuần chung giữa Recommendation, Optimization và What-if. Future Apply cập nhật đúng tuần Decision và replay đúng receipt. | [Tương thích PM/DEV](../../specs/012-multi-week-resource-planning/contracts/pm-dev-compatibility.md) |
+| US-012-03, AC-012-11…13 | DEV thấy quỹ và phân bổ của mình theo tuần. Task eligibility vẫn xét tuần hiện tại; Risk giữ contract 011. | [13 FR/AC](../../specs/012-multi-week-resource-planning/spec.md#yêu-cầu-chức-năng-và-tiêu-chí-chấp-nhận) · [20 AT](../../specs/012-multi-week-resource-planning/checklists/acceptance.md) |
 | US-02 | Recommendation theo Skill/tuần/giờ, Optimization dùng quỹ theo tuần để tính mức đáp ứng. | [005](../../specs/005-resource-allocation-optimization/spec.md) |
 | US-03 | What-if tính cho một phương án, bảo toàn dữ liệu thật, xử lý snapshot cũ theo contract. | [001](../../specs/001-what-if-simulation/spec.md) |
 | US-04 | PM owner lưu ACCEPT/REJECT, sau đó Apply có điều kiện. Có đối chiếu lịch sử và chống tạo Allocation trùng. | [003](../../specs/003-pm-decision-workflow/spec.md) · [006](../../specs/006-apply-allocation/spec.md) |
@@ -17,4 +20,4 @@ Release 011 kế thừa baseline `1f532f361fc3505e9c2df6d3502634da7317bb9b` củ
 | AC-US-06-04, TBD-12 | **ĐẠT trong 010** cho `status` của Task hiện được giao và theo ma trận chuyển trạng thái. Các quyền ghi DEV khác chưa được duyệt. | [Ma trận DEV](../../specs/010-task-assignment-closed-loop/contracts/status-transitions.md) |
 | US-07, Project/Sprint/Task | Auth/RBAC theo 002. PM có workspace nghiệp vụ thật và lối vào bản minh họa. PM owner tạo Project/Sprint/Task, cập nhật kế hoạch và quản lý một assignee theo eligibility. V4 áp dụng trên workspace hiện hành. | [007](../../specs/007-mvp-finalization/spec.md) · [008](../../specs/008-professional-ui-ux/spec.md) · [010](../../specs/010-task-assignment-closed-loop/contracts/task-workflow-api.md) |
 
-Availability nhiều tuần và scheduled inference chưa hỗ trợ. Biến động Risk mô tả hai snapshot và điểm mô hình. Huấn luyện/hiệu chỉnh mô hình bằng dữ liệu thật thuộc Post-MVP. [Kiểm chứng 011](../../chapter-08-ai-software-testing/README.md#milestone-011--kiểm-chứng-gate-3) · [Kiểm chứng 010](../../chapter-08-ai-software-testing/README.md#milestone-010--kiểm-chứng-gate-3).
+Solver chỉ chạy từng tuần. Scheduled inference chưa hỗ trợ. Biến động Risk mô tả hai snapshot và điểm mô hình. Huấn luyện/hiệu chỉnh mô hình bằng dữ liệu thật thuộc Post-MVP. [Hồ sơ kiểm chứng](../../chapter-08-ai-software-testing/README.md).

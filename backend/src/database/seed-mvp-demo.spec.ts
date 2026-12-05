@@ -32,7 +32,10 @@ describe('MVP demo seed', () => {
       [TaskStatus.TODO, null],
       [TaskStatus.TODO, '2026-12-15'],
     ]);
-    expect(monday.rows.employees[0]).toMatchObject({ availabilityWeekStart: '2026-12-07', availableHours: 20 });
+    expect(monday.rows.employee_availability).toEqual([
+      { employeeId: monday.rows.employees[0].id, weekStart: '2026-12-07', declaredHoursExact: '2e1', revision: 1 },
+      { employeeId: monday.rows.employees[0].id, weekStart: '2026-12-14', declaredHoursExact: '1e1', revision: 1 },
+    ]);
     expect(monday.rows.user_accounts.filter((account) => account.employeeId !== null)).toEqual([
       expect.objectContaining({ role: 'DEV', employeeId: monday.rows.employees[0].id }),
     ]);

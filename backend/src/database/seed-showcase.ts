@@ -4,7 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { DataSource } from 'typeorm';
 import { PasswordHasher, passwordLengthAllowed } from '../auth/password.js';
 import type { AccountRole } from '../auth/user-account.entity.js';
-import { getAvailabilityWeek } from '../employees/availability-week.js';
+import { getAvailabilityWeek, shiftAvailabilityDate } from '../employees/availability-week.js';
+import { decimalFromNumber, decimalText } from '../employees/decimal-hours.js';
 import { assessmentDateInVietnam } from '../projects/project-risk.service.js';
 import { TaskStatus } from '../tasks/task-status.enum.js';
 import { createDataSourceOptions } from './database.config.js';
@@ -46,9 +47,15 @@ export function createShowcaseFixture(now: Date) {
     ['Trịnh Thành Long', 0, [0, 5, 9]],
     ['Đinh Bảo Ngọc', null, [1, 8]],
   ];
-  const employees = roster.map(([displayName, availableHours]) => ({
-    id: randomUUID(), displayName, availableHours, availabilityWeekStart: availableHours === null ? null : weekStart,
-  }));
+  const employees = roster.map(([displayName]) => ({ id: randomUUID(), displayName }));
+  const employee_availability = roster.flatMap(([, hours], index) => {
+    const employeeId = employees[index].id;
+    if (hours === null) return [];
+    const weeks = [{ weekStart, hours }];
+    if (index === 1 || index === 2) weeks.push({ weekStart: shiftAvailabilityDate(weekStart, 7), hours: hours - 4 });
+    if (index === 1) weeks.push({ weekStart: shiftAvailabilityDate(weekStart, 14), hours: 8 });
+    return weeks.map((week) => ({ employeeId, weekStart: week.weekStart, declaredHoursExact: decimalText(decimalFromNumber(week.hours)), revision: 1 }));
+  });
   const employee_skills = roster.flatMap(([, , assigned], index) => assigned.map(skill => ({
     employeeId: employees[index].id, skillId: skills[skill].id,
   })));
@@ -103,7 +110,7 @@ export function createShowcaseFixture(now: Date) {
     return { id: randomUUID(), sprintId: sprints[index].id, title, status, estimatedHours,
       dueDate: deadline.toISOString().slice(0, 10) };
   }));
-  return { assessmentDate, weekStart, rows: { employees, skills, employee_skills, user_accounts, projects, sprints, tasks } };
+  return { assessmentDate, weekStart, rows: { employees, employee_availability, skills, employee_skills, user_accounts, projects, sprints, tasks } };
 }
 
 async function seedShowcase(schema: string, passwords: string[]) {

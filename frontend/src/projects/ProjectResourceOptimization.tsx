@@ -7,7 +7,7 @@ import { ProjectAllocationControls } from './ProjectAllocationControls'
 import { createPortal } from 'react-dom'
 import { CapacityBar } from './CapacityBar'
 import { ProjectWhatIfSimulation, WhatIfSteps } from './ProjectWhatIfSimulation'
-import { currentWeekStart } from './projectWeek'
+import { currentWeekStart, isPlanningWeek, lastPlanningWeek } from './projectWeek'
 import { subtractCommitted, type ApplyLink, type Demand } from './optimizationDraft'
 import type { Allocation } from './allocationRequest'
 import type { DecisionRecord } from './decisionRequest'
@@ -39,14 +39,15 @@ function acceptedLink(projectId: string, weekStart: string, selection: Selection
 }
 
 export function ProjectResourceOptimization({ projectId, allocations, onApplied, onDecisionSaved, onShowHistory, onRecommendation,
-  workflowTarget, onOpenWorkflow, onReturnToResources }: {
+  workflowTarget, onOpenWorkflow, onReturnToResources, weekStart, onWeekChange, applyNeedsReconciliation, setApplyNeedsReconciliation }: {
   projectId: string; allocations: Allocation[]; onApplied: (allocation: Allocation) => void
   onDecisionSaved: () => void; onShowHistory: () => void
   onRecommendation: (initial?: { skillId: string; weekStart: string; hours: string }) => void
   workflowTarget: HTMLElement | null; onOpenWorkflow: () => void; onReturnToResources: () => void
+  weekStart: string; onWeekChange: (week: string) => void
+  applyNeedsReconciliation: boolean; setApplyNeedsReconciliation: (value: boolean) => void
 }) {
   const { state: skills, retry: retrySkills } = useHrData<Skill[]>('/api/skills')
-  const [weekStart, setWeek] = useState(currentWeekStart)
   const [demands, setDemands] = useState<Demand[]>([{ skillId: '', hours: '' }])
   const [plan, setPlan] = useState<Plan | null>(null)
   const [stale, setStale] = useState(false)
@@ -54,7 +55,6 @@ export function ProjectResourceOptimization({ projectId, allocations, onApplied,
   const [error, setError] = useState('')
   const [selection, setSelection] = useState<Selection | null>(null)
   const [decision, setDecision] = useState<DecisionRecord | null>(null)
-  const [applyNeedsReconciliation, setApplyNeedsReconciliation] = useState(false)
   const [applied, setApplied] = useState<(Allocation & { employeeName: string }) | null>(null)
   const request = useRef<AbortController | null>(null)
   const revision = useRef(0)
@@ -83,7 +83,7 @@ export function ProjectResourceOptimization({ projectId, allocations, onApplied,
         }
       }
     }
-  }, [allocations, decision?.id, projectId, weekStart])
+  }, [allocations, decision?.id, projectId, setApplyNeedsReconciliation, weekStart])
 
   function invalidate() {
     request.current?.abort()
@@ -100,9 +100,8 @@ export function ProjectResourceOptimization({ projectId, allocations, onApplied,
     if (request.current || applyNeedsReconciliation) return
     setError('')
     const submitted = demands.map(({ skillId, hours }) => ({ skillId, requestedHoursExact: parseHoursInput(hours.trim().replace(',', '.')) }))
-    const day = new Date(`${weekStart}T00:00:00Z`)
-    if (day.getUTCDay() !== 1 || weekStart < currentWeekStart()) {
-      setError('Chọn thứ Hai của tuần hiện tại hoặc tương lai.')
+    if (!isPlanningWeek(weekStart)) {
+      setError('Chọn thứ Hai trong tuần hiện tại hoặc ba tuần tiếp theo.')
       return
     }
     if (!submitted.length || submitted.some(row => !row.skillId || !row.requestedHoursExact) ||
@@ -171,10 +170,8 @@ export function ProjectResourceOptimization({ projectId, allocations, onApplied,
     {skills.status === 'ready' && skills.data.length === 0 && <p role="status">Chưa có kỹ năng để tối ưu.</p>}
     {skills.status === 'ready' && skills.data.length > 0 && <form onSubmit={submit} noValidate>
       <div className="optimization-fields">
-      <label>Tuần bắt đầu (thứ Hai)<input type="date" disabled={applyNeedsReconciliation} value={weekStart} onChange={event => {
-        invalidate()
-        setWeek(event.target.value)
-      }} /></label>
+      <label>Tuần bắt đầu (thứ Hai)<input type="date" min={currentWeekStart()} max={lastPlanningWeek()}
+        disabled={applyNeedsReconciliation} value={weekStart} onChange={event => onWeekChange(event.target.value)} /></label>
       <div className="optimization-demands">
         {demands.map((row, index) => <div className="optimization-demand" key={index}>
           <label>Kỹ năng {index + 1}<select disabled={applyNeedsReconciliation} value={row.skillId} onChange={event => {

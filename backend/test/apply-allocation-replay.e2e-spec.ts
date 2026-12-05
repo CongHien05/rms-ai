@@ -13,7 +13,7 @@ it('rolls back both writes and reconciles unknown commit before capacity or fres
     await f.send().expect(503).expect(({ body }) => expect(body.code).toBe('APPLICATION_UNCONFIRMED'));
     f.fault.commit = false;
     f.fault.linked = false;
-    f.employee.availableHours = 0;
+    f.declaration.declaredHoursExact = '0';
     const saved = (await f.read().expect(200)).body;
     await f.send().expect(200, saved);
     await f.read(secondPmId).expect(403);

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
 import { runTaskWorkflowChrome } from './task-workflow.chrome.mjs';
 import { riskRuntime, storedAssessments, verifySnapshot } from './risk-intelligence-runtime.mjs';
 
-await runTaskWorkflowChrome(riskRuntime('chrome'), {
+export const riskIntelligenceBrowserChecks = {
   async afterFirst({ runtime, project, inferences }) {
     const [assessment] = await storedAssessments(runtime.db, project);
     assert.ok(assessment);
@@ -74,9 +75,13 @@ await runTaskWorkflowChrome(riskRuntime('chrome'), {
     await click('Đánh giá lại');
     await visible('#project-risk-panel [role=alert]', 'Chưa có kết quả mới');
     assert.equal((await storedAssessments(db, empty)).length, 1);
-    evidence.observations = { assessmentIds: records.map(row => row.id), day, protectedAfterApply: before,
+    evidence.observations = { ...evidence.observations, assessmentIds: records.map(row => row.id), day, protectedAfterApply: before,
       realInferenceScores: records.map(row => row.probability), overviewNoInference: true,
       reloadAndRelogin: true, Xai: true, comparison: true, trend: true, roleIsolation: true,
       unscored: true, empty: true, upstreamOutage: true, dashboardLoadingAndErrorRecovery:true };
   },
-});
+};
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  await runTaskWorkflowChrome(riskRuntime('chrome'), riskIntelligenceBrowserChecks);
+}

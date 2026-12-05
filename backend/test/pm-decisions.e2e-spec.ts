@@ -16,7 +16,7 @@ it.each(['ACCEPT', 'REJECT'] as const)('stores %s with server attribution and no
   expect(saved.body).not.toHaveProperty('referenceDigest');
   expect(saved.body).not.toHaveProperty('simulationToken');
   expect(fixture.rows).toHaveLength(1);
-  expect(fixture.employee.availableHours).toBe(3);
+  expect(fixture.declaration.declaredHoursExact).toBe('3e0');
   expect(fixture.source.linked).toBe(true);
 });
 
@@ -40,7 +40,7 @@ it('rejects tampered token, cross-Project evidence, a candidate proof and all se
   await fixture.send({ ...input, simulationId: randomUUID() }).expect(400);
   const candidate = {
     projectId: fixture.projectId, employeeId: fixture.employee.id, skillId: randomUUID(),
-    requiredHours: 3, weekStart: fixture.employee.availabilityWeekStart,
+    requiredHours: 3, weekStart: fixture.declaration.weekStart,
   };
   const recommendationKey = Buffer.alloc(32, 20);
   vi.stubEnv('WHAT_IF_CONTEXT_SECRET', recommendationKey.toString('base64url'));
@@ -57,12 +57,12 @@ it('rejects tampered token, cross-Project evidence, a candidate proof and all se
 
 it('reads current week, availability and Skill for new decisions, and accepts restored values', async () => {
   const input = fixture.decide();
-  fixture.employee.availableHours = 2;
+  fixture.declaration.declaredHoursExact = '2e0';
   await fixture.send(input).expect(409).expect(({ body }) => expect(body.code).toBe('STALE_SIMULATION'));
-  fixture.employee.availableHours = 3;
-  fixture.employee.availabilityWeekStart = '2026-11-23';
+  fixture.declaration.declaredHoursExact = '3e0';
+  fixture.declaration.weekStart = '2026-11-23';
   await fixture.send(input).expect(409);
-  fixture.employee.availabilityWeekStart = '2026-11-16';
+  fixture.declaration.weekStart = '2026-11-16';
   fixture.source.linked = false;
   await fixture.send(input).expect(409);
   fixture.source.linked = true;
@@ -81,7 +81,7 @@ it.each([false, true])('has one record when submissions race, opposing=%s', asyn
 it('handles lost response and retries after a stale source or signing-key change', async () => {
   const input = fixture.decide();
   const original = await fixture.send(input).expect(201);
-  fixture.employee.availableHours = 1;
+  fixture.declaration.declaredHoursExact = '1e0';
   vi.stubEnv('WHAT_IF_DECISION_SIGNING_KEY', undefined);
   await fixture.send(input).expect(200, original.body);
   await fixture.send({ ...input, decision: 'REJECT' }).expect(409);

@@ -1,0 +1,12 @@
+# Căn cứ thiết kế — Milestone 012
+
+Đối chiếu yêu cầu đã xác nhận ở [D012-01–D012-06](decisions.md). Các lựa chọn dưới đây là phương án để review. [Audit Gate 1](../../chapter-09-ai-technical-documentation/docs/milestone-012-resource-planning-audit.md).
+
+| Lựa chọn | Lý do và phương án đã xét |
+| --- | --- |
+| Một bảng Employee–Week, cutover đồng bộ | Mọi luồng đã dùng `RemainingAvailabilityService` và truyền `weekStart`. Expand–migrate–contract cho phép luyện recovery và đối chiếu trước khi chuyển, tránh hai writer độc lập. Cutover một bước có thể giảm số phiên bản trung gian nhưng phụ thuộc hoàn thành DDL, backfill và rollout trong cùng cửa sổ. [Capacity service](../../backend/src/employees/remaining-availability.service.ts). |
+| Canonical exact trên `VARCHAR(672)` | Dùng driver và `decimalFromNumber` của 011 để giữ ngữ nghĩa của `DOUBLE` đã lưu, ví dụ `0.301 → 301e-3`. `DECIMAL(...,2)` làm mất scale legacy, `DOUBLE` giữ phụ thuộc phép chiếu số ở đường đọc. Giờ nhập mới có miền riêng. Phân biệt decoder aggregate với decoder từng hàng vì tổng có thể lớn hơn miền một `DOUBLE`. [Decimal helpers](../../backend/src/employees/decimal-hours.ts) · [Mô hình](data-model.md). |
+| Revision bắt buộc khi ghi HR | Precondition exact của 011 không phát hiện A→B→A. Kiểm revision theo cặp kể cả create expected null. Giữ ba field cũ và bổ sung token bắt buộc sau cutover, đồng bộ caller. Không dùng revision HR trong proof PM vì Decision/Apply 006 dựa vào remaining exact. [Writer 011](../../backend/src/employees/availability-update.service.ts) · [HR API](contracts/hr-availability-api.md). |
+| Hỗ trợ W0…W+3 và giữ contract PM | Giới hạn ghi HR và selector lập kế hoạch PM mới theo brief. Cap API PM có thể thay caller cũ và làm sai workflow của Decision tuần tương lai. Đề xuất giữ điều kiện tuần từng route và replay, đọc declaration ngoài horizon qua single-week API. [PM/DEV](contracts/pm-dev-compatibility.md). |
+| Khóa Employee chung kể cả khi thiếu row | Khóa theo child không đủ để serialize insert/Apply khi chưa tồn tại declaration. Giữ lock order 009/006, tuần khác có thể chờ nhưng không chia quỹ. Đo contention trước khi xét khóa chi tiết hơn. [Transaction](plan.md#transaction-và-lock-ordering). |
+| Tổng hợp bốn tuần và allocation khi thiếu declaration | Tổng phát sinh gồm mọi Employee trong roster. Tỷ lệ chỉ dùng nhóm có declaration để tử và mẫu cùng phạm vi. Chia sẻ cùng capacity calculation và snapshot đọc. [Dashboard](contracts/resource-planning-dashboard.md). |
