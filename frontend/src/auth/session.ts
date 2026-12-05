@@ -20,6 +20,7 @@ export function requestedProjectView(hash: string) {
 }
 
 export function requestedPmWorkspace(hash: string) {
+  if (hash === '#overview') return { name: 'workspace-overview' as const }
   if (hash === '#prototype') return { name: 'operations-overview' as const }
   return requestedProjectView(hash) ?? { name: 'projects' as const }
 }

@@ -1,5 +1,13 @@
 # Chapter 7 — Tái cấu trúc & Review Mã nguồn cùng AI
 
+## Review Milestone 008
+
+V3 tiếp tục review viền focus, thứ tự điều hướng dọc, Project isolation và độ mới khi quay lại từ Apply. Test bổ sung kiểm điều hướng Workspace, số giờ thiếu chính xác và điều kiện an toàn của seed showcase. [Nghiệm thu V3](../specs/008-professional-ui-ux/visual-revision-v3.md).
+
+Review V4 đối chiếu phạm vi chỉ số, tính chính xác của chênh lệch giờ và hành động Apply sau khi lưu quyết định. [Kết quả V4](../specs/008-professional-ui-ux/visual-refinement-v4.md).
+
+Review tập trung vào vòng đời các panel, áp dụng/cập nhật stale khi quỹ giờ thay đổi, và API đọc/ghi theo Project. Các panel đã mở giữ instance khi chuyển tab. Dữ liệu của Project khác dùng instance riêng. Test parser giữ các assertion cũ và bổ sung xác nhận dữ liệu đóng góp XAI và giờ trước mô phỏng. [Kế hoạch](../specs/008-professional-ui-ux/plan.md) · [Nghiệm thu](../specs/008-professional-ui-ux/verification.md).
+
 ## Vòng hiệu chỉnh 007
 
 Product Audit phát hiện PM có thể vào luồng minh họa từ menu mặc định và chưa có fixture demo ba vai trò. Tách điểm vào, thêm CLI có preflight/rollback và bổ sung ca kiểm hành vi. Vòng hiệu chỉnh có kiểm compile, test và chạy Chrome sau thay đổi. PRD và các giới hạn còn mở được ghi ở ma trận. [Backlog](../chapter-09-ai-technical-documentation/docs/milestone-007-product-audit.md#7-backlog-p0p1p2) · [Kiểm chứng](../chapter-08-ai-software-testing/README.md#milestone-007--kiểm-chứng-gate-3).

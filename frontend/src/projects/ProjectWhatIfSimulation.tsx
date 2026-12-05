@@ -3,8 +3,8 @@ import { formatCalendarDate } from '../layout/formatCalendarDate'
 import { WhatIfSimulationPanels } from '../resource-recommendation/WhatIfSimulationPanels'
 import { SimulationRun, type SimulationInput, type SimulationState } from './simulationRun'
 import { ProjectDecisionControls } from './ProjectDecisionControls'
-import type { DecisionRecord } from './decisionRequest'
-import { displayExactHours, exactHoursInput, parseHoursInput } from '../layout/exactHours'
+import type { DecisionChoice, DecisionRecord } from './decisionRequest'
+import { displayExactHours, displayHoursDelta, exactHoursInput, parseHoursInput } from '../layout/exactHours'
 
 type Props = {
   scenario: Omit<SimulationInput, 'supportHours' | 'supportHoursExact'>
@@ -17,17 +17,31 @@ type Props = {
   onShowHistory: () => void
   fixedHours?: boolean
   onSimulationStarted?: () => void
+  includesApply?: boolean
+  showApply?: boolean
 }
 
 const hours = new Intl.NumberFormat('vi-VN', { maximumSignificantDigits: 17 })
 
+export function WhatIfSteps({ current, includesApply }: { current: 2 | 3 | 4 | 5; includesApply?: boolean }) {
+  const steps = includesApply ? ['Phương án', 'Mô phỏng', 'Quyết định', 'Áp dụng'] : ['Phương án', 'Mô phỏng', 'Quyết định']
+  return <ol className="workflow-steps" aria-label="Các bước What-if và quyết định">
+    {steps.map((step, index) => <li key={step} aria-current={current === index + 1 ? 'step' : undefined} data-complete={current > index + 1}>
+      <span>{index + 1}</span> {step}
+    </li>)}
+  </ol>
+}
+
 export function ProjectWhatIfSimulation({
-  scenario, suggestedHours, suggestedHoursExact, employeeName, skillName, initiallyStale, onDecisionSaved, onShowHistory, fixedHours, onSimulationStarted,
+  scenario, suggestedHours, suggestedHoursExact, employeeName, skillName, initiallyStale, onDecisionSaved, onShowHistory,
+  fixedHours, onSimulationStarted, includesApply, showApply,
 }: Props) {
   const heading = useId()
   const [run] = useState(() => new SimulationRun())
   const [input, setInput] = useState(suggestedHoursExact ? exactHoursInput(suggestedHoursExact) : String(suggestedHours))
   const [state, setState] = useState<SimulationState>({ status: initiallyStale ? 'stale' : 'idle' })
+  const [decisionSaved, setDecisionSaved] = useState<DecisionChoice | null>(null)
+  const [showForm, setShowForm] = useState(false)
   useEffect(() => () => run.invalidate(), [run])
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -40,27 +54,42 @@ export function ProjectWhatIfSimulation({
       return
     }
     onSimulationStarted?.()
+    setDecisionSaved(null)
+    setShowForm(false)
     void run.execute({ ...scenario, supportHours, supportHoursExact }, setState)
   }
 
   const impact = state.status === 'success' ? (
-    <div className="impact-layout" style={{ overflowWrap: 'anywhere' }}>
-      <div><h3>Giờ hỗ trợ giả định</h3><p>{state.impactExact ? displayExactHours(state.impactExact.hypotheticalSupportHours) : hours.format(state.impact.hypotheticalSupportHours)} giờ</p></div>
-      <div><h3>Giờ cần còn thiếu</h3><p>{state.impactExact ? displayExactHours(state.impactExact.remainingRequiredHours) : hours.format(state.impact.remainingRequiredHours)} giờ</p></div>
-      <div><h3>Giờ trống giả định còn lại</h3><p>{state.impactExact ? displayExactHours(state.impactExact.remainingAvailableHours) : hours.format(state.impact.remainingAvailableHours)} giờ</p></div>
-    </div>
+    <table className="table what-if-impact">
+      <thead><tr><th scope="col">Chỉ số</th><th scope="col">Trước</th><th scope="col">Giả định</th><th scope="col">Thay đổi</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Giờ cần còn thiếu</th><td>{hours.format(scenario.requiredHours)} giờ</td>
+          <td>{state.impactExact ? displayExactHours(state.impactExact.remainingRequiredHours) : hours.format(state.impact.remainingRequiredHours)} giờ</td>
+          <td>{displayHoursDelta(scenario.requiredHours, state.impact.remainingRequiredHours, undefined, state.impactExact?.remainingRequiredHours)}</td></tr>
+        <tr><th scope="row">Giờ trống giả định còn lại</th>
+          <td>{state.availableHoursBeforeExact ? displayExactHours(state.availableHoursBeforeExact) : hours.format(state.availableHoursBefore)} giờ</td>
+          <td>{state.impactExact ? displayExactHours(state.impactExact.remainingAvailableHours) : hours.format(state.impact.remainingAvailableHours)} giờ</td>
+          <td>{displayHoursDelta(state.availableHoursBefore, state.impact.remainingAvailableHours, state.availableHoursBeforeExact, state.impactExact?.remainingAvailableHours)}</td></tr>
+        <tr><th scope="row">Giờ hỗ trợ giả định</th><td>—</td>
+          <td>{state.impactExact ? displayExactHours(state.impactExact.hypotheticalSupportHours) : hours.format(state.impact.hypotheticalSupportHours)} giờ</td><td>—</td></tr>
+      </tbody>
+    </table>
   ) : null
 
   return (
-    <section aria-labelledby={heading}>
+    <section className="what-if-workflow" aria-labelledby={heading}>
       <div className="section-heading">
         <h2 id={heading}>Mô phỏng What-if</h2>
         <span className="scope-note">Mô phỏng giả định</span>
       </div>
+      {!showApply && <WhatIfSteps includesApply={includesApply && !decisionSaved}
+        current={state.status === 'success' && state.evidence ? (decisionSaved ? 4 : 3) : 2} />}
       <WhatIfSimulationPanels scenario={<>
         <p><strong>{employeeName}</strong></p>
         <p className="muted">{skillName} · Tuần {formatCalendarDate(scenario.weekStart)} · Cần {hours.format(scenario.requiredHours)} giờ</p>
-        <form onSubmit={submit} noValidate>
+        {decisionSaved && !showForm && <button type="button" className="button button--quiet button--sm simulation-again"
+          onClick={() => setShowForm(true)}>Mô phỏng lại</button>}
+        <form onSubmit={submit} noValidate hidden={!!decisionSaved && !showForm}>
           <label>
             Số giờ hỗ trợ giả định
             <input type="number" required step="any" readOnly={fixedHours} value={input} onChange={(event) => {
@@ -82,8 +111,11 @@ export function ProjectWhatIfSimulation({
         {impact}
         {state.status === 'success' && (state.evidence
           ? <ProjectDecisionControls key={state.evidence.simulationId} projectId={scenario.projectId}
-              evidence={state.evidence} onDecisionSaved={onDecisionSaved} onShowHistory={onShowHistory} />
+              evidence={state.evidence} onDecisionSaved={record => { setDecisionSaved(record.decision); onDecisionSaved(record) }}
+              onShowHistory={onShowHistory} />
           : <p className="empty-copy" role="status">Chưa thể ghi quyết định cho lượt này. Bạn có thể mô phỏng lại.</p>)}
+        {decisionSaved === 'ACCEPT' && !showApply && <button type="button" className="button button--secondary button--sm"
+          onClick={onShowHistory}>Mở lịch sử quyết định</button>}
       </>} />
     </section>
   )

@@ -1,8 +1,17 @@
-.employee-week { margin-bottom: 10px; }
-.employee-directory :is(th, td) { vertical-align: top; }
-.employee-directory thead th:first-child { width: 26%; }
-.employee-directory thead th:nth-child(2) { width: 34%; }
+.employee-week { margin-bottom: var(--space-4); color: var(--text-muted); }
+.employee-week .ui-icon { color: var(--primary); margin-right: var(--space-1); }
+.employee-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+.employee-directory :is(th, td) { vertical-align: top; padding-block: 14px; }
+.employee-directory tbody tr:hover { background: var(--surface-soft); }
+.employee-directory thead th:first-child { width: 22%; }
+.employee-directory thead th:nth-child(2) { width: 24%; }
 .employee-hours { color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.employee-name { display: flex; align-items: center; gap: var(--space-2); }
+.employee-name .ui-icon { color: var(--primary); }
+.employee-capacity dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.employee-capacity dt { color: var(--text-secondary); font-size: 12px; }
+.employee-capacity dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.employee-capacity .status-badge { margin-top: var(--space-2); }
 .employee-cell-label { display: none; }
 
 @media (max-width: 600px) {
@@ -24,7 +33,7 @@
 
   .employee-directory tbody tr + tr { border-top: 1px solid var(--border); }
   .employee-directory tbody :is(th, td) { padding: 0; border: 0; }
-  .employee-directory tbody :is(th, td:nth-child(2)) { grid-column: 1 / -1; }
+  .employee-directory tbody :is(th, td:nth-child(2), td:last-child) { grid-column: 1 / -1; }
   .employee-cell-label { display: block; color: var(--text-muted); font-size: 12px; font-weight: 650; }
   .employee-directory td:nth-child(2) .employee-cell-label { display: inline; margin-inline-end: 6px; }
 }

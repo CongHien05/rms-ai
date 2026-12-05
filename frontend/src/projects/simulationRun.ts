@@ -23,7 +23,8 @@ type Failure = { status: 'invalid' | 'missing' | 'error'; message: string }
 
 export type SimulationState =
   | { status: 'idle' | 'loading' | 'stale' }
-  | { status: 'success'; impact: Impact; impactExact?: Record<keyof Impact, string>; evidence?: DecisionEvidence }
+  | { status: 'success'; impact: Impact; impactExact?: Record<keyof Impact, string>; evidence?: DecisionEvidence;
+      availableHoursBefore: number; availableHoursBeforeExact?: string }
   | Failure
 
 type SendSimulation = (input: SimulationInput, runId: string, signal: AbortSignal) => Promise<Response>
@@ -55,7 +56,7 @@ function readEvidence(body: unknown): DecisionEvidence | undefined {
   return { simulationId, simulationToken }
 }
 
-function readImpact(body: unknown, input: SimulationInput, runId: string): Impact | null {
+function readImpact(body: unknown, input: SimulationInput, runId: string) {
   if (!isRecord(body) || body.outcome !== 'available' || body.runId !== runId ||
     typeof body.scenarioReference !== 'string' || !/^[a-f0-9]{64}$/.test(body.scenarioReference) ||
     !isRecord(body.snapshot) || !isRecord(body.expectedImpact)) return null
@@ -69,13 +70,13 @@ function readImpact(body: unknown, input: SimulationInput, runId: string): Impac
     if (!isNonNegativeHour(expectedImpact[key])) return null
   }
   if (expectedImpact.hypotheticalSupportHours !== input.supportHours) return null
-  return expectedImpact as Impact
+  return { impact: expectedImpact as Impact, availableHoursBefore: snapshot.availableHours }
 }
 
 function readExactImpact(body: Record<string, unknown>, input: SimulationInput, impact: Impact) {
   const { snapshotExact, expectedImpactExact, snapshot } = body
   if (!isRecord(snapshotExact) || !isRecord(expectedImpactExact) || !isRecord(snapshot)) return null
-  const valid = (exact: unknown, value: unknown) => typeof exact === 'string' &&
+  const valid = (exact: unknown, value: unknown): exact is string => typeof exact === 'string' &&
     exactHoursInput(exact) !== '' && !exact.startsWith('-') && Number(exact) === value
   if (!valid(snapshotExact.availableHoursExact, snapshot.availableHours) ||
       !valid(snapshotExact.supportHoursExact, input.supportHours) ||
@@ -84,7 +85,7 @@ function readExactImpact(body: Record<string, unknown>, input: SimulationInput, 
   for (const key of ['hypotheticalSupportHours', 'remainingRequiredHours', 'remainingAvailableHours'] as const) {
     if (!valid(expectedImpactExact[key], impact[key])) return null
   }
-  return expectedImpactExact as Record<keyof Impact, string>
+  return { impactExact: expectedImpactExact as Record<keyof Impact, string>, availableHoursBeforeExact: snapshotExact.availableHoursExact }
 }
 
 const unavailable: Failure = { status: 'error', message: 'Chưa thể mô phỏng. Vui lòng thử lại.' }
@@ -146,17 +147,17 @@ export class SimulationRun {
         publish(failureFor(response.status, body))
         return
       }
-      const impact = readImpact(body, input, attempt.runId)
-      const evidence = impact ? readEvidence(body) : undefined
-      if (!impact || !isRecord(body)) {
+      const parsed = readImpact(body, input, attempt.runId)
+      const evidence = parsed ? readEvidence(body) : undefined
+      if (!parsed || !isRecord(body)) {
         publish(unavailable)
         return
       }
       const needsExact = body.snapshotExact !== undefined || body.expectedImpactExact !== undefined ||
         evidence?.simulationToken.startsWith('v2.') || input.supportHoursExact !== undefined
-      const impactExact = needsExact ? readExactImpact(body, input, impact) : undefined
-      publish(needsExact && !impactExact ? unavailable : {
-        status: 'success', impact, ...(evidence ? { evidence } : {}), ...(impactExact ? { impactExact } : {}),
+      const exact = needsExact ? readExactImpact(body, input, parsed.impact) : undefined
+      publish(needsExact && !exact ? unavailable : {
+        status: 'success', ...parsed, ...(evidence ? { evidence } : {}), ...exact,
       })
     } catch {
       if (isCurrent()) publish(unavailable)

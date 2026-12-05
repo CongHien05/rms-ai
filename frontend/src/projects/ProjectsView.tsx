@@ -1,29 +1,37 @@
 import { apiFetch } from '../auth/session.ts'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PageHeading } from '../layout/PageHeading'
+import { Icon } from '../layout/Icon'
 import { Pagination } from '../layout/Pagination'
 import { usePagination } from '../layout/usePagination'
+import { matchesProjectName, type ProjectTab } from './projectNavigation'
 import './projects.css'
 
 type Project = { id: string; name: string }
 const pageSize = 6
 
 interface Props {
-  onOpenProject?: (projectId: string) => void
+  onOpenProject: (projectId: string, initialTab?: ProjectTab) => void
+  onOpenDirectory: () => void
+  overview: boolean
 }
 
-export function ProjectsView({ onOpenProject }: Props = {}) {
+export function ProjectsView({ onOpenProject, onOpenDirectory, overview }: Props) {
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [name, setName] = useState('')
+  const [query, setQuery] = useState('')
+  const [toolProjectId, setToolProjectId] = useState('')
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
   const [notice, setNotice] = useState('')
   const [showCreate, setShowCreate] = useState(false)
   const submitting = useRef(false)
   const request = useRef<AbortController | null>(null)
-  const { items, page, pageCount, setPage } = usePagination(projects, pageSize)
+  const matchingProjects = projects.filter(project => matchesProjectName(project.name, query))
+  const toolProject = projects.find(project => project.id === toolProjectId)
+  const { items, page, pageCount, setPage } = usePagination(matchingProjects, pageSize)
 
   async function load() {
     request.current?.abort()
@@ -77,6 +85,7 @@ export function ProjectsView({ onOpenProject }: Props = {}) {
       const project: Project = await response.json()
       setProjects(current => [project, ...current.filter(item => item.id !== project.id)])
       setName('')
+      setQuery('')
       setShowCreate(false)
       setPage(1)
       setNotice(`Đã tạo dự án ${project.name}.`)
@@ -93,18 +102,20 @@ export function ProjectsView({ onOpenProject }: Props = {}) {
 
   return (
     <section className="workspace-view" aria-labelledby="projects-view-title">
-      <PageHeading id="projects-view-title" title="Dự án" actions={
+      <PageHeading id="projects-view-title" title={overview ? 'Tổng quan Workspace' : 'Dự án'}
+        description={overview ? 'Chọn dự án để mở công cụ hỗ trợ quyết định.' : 'Theo dõi Sprint, đánh giá rủi ro và lập phương án nguồn lực.'} actions={
         <>
           <button className="button button--secondary" type="button" onClick={() => void refresh()} disabled={loading || saving}>
-            Tải lại
+            <Icon name="reload" size={16} /> Tải lại
           </button>
+          {overview ? <button className="button button--primary" type="button" onClick={onOpenDirectory}>Danh sách dự án <Icon name="arrow" size={16} /></button> :
           <button className="button button--primary" type="button" onClick={() => setShowCreate(true)}
             aria-expanded={showCreate} disabled={showCreate}>
-            Tạo dự án
-          </button>
+            <Icon name="plus" size={16} /> Tạo dự án
+          </button>}
         </>
       } />
-      {showCreate && (
+      {!overview && showCreate && (
         <form className="panel project-create" onSubmit={create} noValidate>
           <label htmlFor="project-name">Tên dự án</label>
           <div className="project-create__controls">
@@ -133,27 +144,80 @@ export function ProjectsView({ onOpenProject }: Props = {}) {
       )}
       {!loading && !loadError && (
         projects.length === 0 ? (
-          <p className="feedback-panel" role="status">Chưa có dự án.</p>
+          <div className="empty-state"><h2>Chưa có dự án</h2><p>{overview ? 'Mở danh sách dự án để bắt đầu.' : 'Dùng nút Tạo dự án để bắt đầu.'}</p></div>
         ) : (
+          <>
+          {overview ? <section className="panel workspace-tools" aria-labelledby="workspace-projects-title">
+            <div className="workspace-tools__heading">
+              <h2 id="workspace-projects-title">Công cụ theo dự án</h2>
+              <span className="project-count project-count--inline"><strong>{projects.length}</strong> dự án bạn quản lý</span>
+            </div>
+            <label className="workspace-tools__select">Dự án
+              <select value={toolProject?.id ?? ''} onChange={event => setToolProjectId(event.target.value)}>
+                <option value="">Chọn dự án</option>
+                {[...projects].sort((a, b) => a.name.localeCompare(b.name, 'vi')).map(project =>
+                  <option key={project.id} value={project.id}>{project.name}</option>)}
+              </select>
+            </label>
+            <div className="workspace-tools__actions">
+              {([
+                ['pulse', 'Rủi ro AI', 'risk', 'Đánh giá tín hiệu trễ hạn Task.'],
+                ['users', 'Nguồn lực', 'resources', 'Xem đề xuất và tối ưu theo kỹ năng.'],
+                ['branch', 'What-if và quyết định', 'workflow', 'Mô phỏng trước khi quyết định.'],
+              ] as const).map(([icon, label, target, description]) => <div key={target}>
+                <Icon name={icon} size={21} />
+                <div><h3>{label}</h3><p className="muted">{description}</p></div>
+                <button type="button" className="button button--secondary button--sm" disabled={!toolProject}
+                  aria-label={`Mở ${label}`} onClick={() => toolProject && onOpenProject(toolProject.id, target)}>
+                  Mở <Icon name="arrow" size={15} />
+                </button>
+              </div>)}
+            </div>
+          </section> : <>
+          <div className="panel project-count">
+            <span className="project-count__icon"><Icon name="folder" size={22} /></span>
+            <div><div className="muted">Dự án bạn quản lý</div><strong>{projects.length}</strong></div>
+          </div>
           <div className="data-panel project-directory">
+            <div className="project-directory__toolbar">
+              <h2>Danh sách dự án</h2>
+              <label className="project-search">
+                <Icon name="search" size={17} /><span className="visually-hidden">Tìm theo tên dự án</span>
+                <input type="search" value={query} placeholder="Tìm theo tên dự án" onChange={event => {
+                  setQuery(event.target.value)
+                  setPage(1)
+                }} />
+              </label>
+            </div>
+            {items.length === 0 ? <p className="directory-no-results" role="status">Không tìm thấy dự án phù hợp.</p> : <>
             <table className="table">
-              <thead><tr><th scope="col">Tên dự án</th><th scope="col"><span className="visually-hidden">Thao tác</span></th></tr></thead>
+              <thead><tr><th scope="col">Tên dự án</th><th scope="col">Thao tác</th></tr></thead>
               <tbody>
                 {items.map(project => (
                   <tr key={project.id}>
-                    <th scope="row">{project.name}</th>
+                    <th scope="row"><div className="project-row-name">
+                      <span className="project-row-name__icon"><Icon name="folder" size={17} /></span>{project.name}
+                    </div></th>
                     <td>
-                      <button className="button button--secondary" type="button" onClick={() => onOpenProject?.(project.id)}
-                        aria-label={`Mở dự án ${project.name}`}>
-                        Mở dự án
+                      <div className="action-group project-row-actions">
+                      <button className="button button--quiet button--sm" type="button" onClick={() => onOpenProject(project.id, 'risk')}
+                        aria-label={`Mở rủi ro AI của ${project.name}`}>
+                        <Icon name="pulse" size={16} /> <span>Rủi ro AI</span>
                       </button>
+                      <button className="button button--secondary button--sm" type="button" onClick={() => onOpenProject(project.id)}
+                        aria-label={`Mở dự án ${project.name}`}>
+                        Mở <Icon name="arrow" size={15} />
+                      </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <Pagination label="Phân trang dự án" page={page} pageCount={pageCount} setPage={setPage} />
-          </div>
+            </>}
+          </div></>}
+          </>
         )
       )}
     </section>

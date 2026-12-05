@@ -6,7 +6,7 @@ export type RiskAssessment = {
   eligibleTaskCount: number
   openTasksMissingDeadline: number
 } & (
-  | { status: 'scored'; probability: number; modelVersion: string; factors: RiskFactor[] }
+  | { status: 'scored'; probability: number; modelVersion: string; factors: RiskFactor[]; contributions?: RiskFactor[] }
   | { status: 'missing_deadlines' | 'no_tasks_due_in_window'; probability: null; modelVersion: null }
 )
 
@@ -34,7 +34,7 @@ function isAssessmentDate(value: unknown): value is string {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
-function strongestFactors(explanation: unknown, probability: number): RiskFactor[] {
+function readContributions(explanation: unknown, probability: number): RiskFactor[] {
   if (!explanation || typeof explanation !== 'object') return []
   const { intercept, logit, contributions } = explanation as Record<string, unknown>
   if (!isFiniteNumber(intercept) || !isFiniteNumber(logit) ||
@@ -67,9 +67,7 @@ function strongestFactors(explanation: unknown, probability: number): RiskFactor
   if (!Number.isFinite(calculatedLogit) || Math.abs(calculatedLogit - logit) > 1e-12 ||
       Math.abs(calculatedProbability - probability) > 1e-12) return []
 
-  factors.sort((first, second) => Math.abs(second.contribution) - Math.abs(first.contribution))
-  return [factors.find(term => term.contribution > 0), factors.find(term => term.contribution < 0)]
-    .filter(term => term !== undefined)
+  return factors
 }
 
 export function parseRiskAssessment(value: unknown, projectId: string): RiskAssessment | null {
@@ -84,10 +82,12 @@ export function parseRiskAssessment(value: unknown, projectId: string): RiskAsse
     if (!isFiniteNumber(probability) || probability < 0 || probability > 1 ||
         typeof modelVersion !== 'string' || !modelVersion.trim() ||
         eligibleTaskCount === 0 || openTasksMissingDeadline !== 0) return null
-    return {
-      ...context, status, probability, modelVersion,
-      factors: modelVersion === 'synthetic-logreg-v1' ? strongestFactors(explanation, probability) : [],
-    }
+    const contributions = modelVersion === 'synthetic-logreg-v1' ? readContributions(explanation, probability) : []
+    const ranked = [...contributions].sort((first, second) => Math.abs(second.contribution) - Math.abs(first.contribution))
+    const factors = [ranked.find(term => term.contribution > 0), ranked.find(term => term.contribution < 0)]
+      .filter(term => term !== undefined)
+    return { ...context, status, probability, modelVersion, factors,
+      ...(contributions.length ? { contributions } : {}) }
   }
 
   if (probability !== null || modelVersion !== null) return null

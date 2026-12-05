@@ -105,6 +105,7 @@ test('classifies HTTP errors and retries with the same draft and a fresh runId',
   await result
   assert.deepEqual(states.at(-1), {
     status: 'success',
+    availableHoursBefore: 12.5,
     impact: { hypotheticalSupportHours: 8, remainingRequiredHours: 0, remainingAvailableHours: 4.5 },
   })
 })
