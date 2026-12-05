@@ -9,6 +9,8 @@ sao chép vào các thư mục chapter.
 
 ## Tiến độ
 
+Sản phẩm hiện hành là release 010 tại `f1028ec6b613240cf6fd286263b3a528703a6637`, hoàn tất **001–010** và đang **Feature & UI Freeze**. Các mục bên dưới giữ trạng thái tại thời điểm từng milestone. [Truy vết hiện hành](chapter-03-ai-for-requirements-product-analysis/docs/mvp-traceability-current.md) · [Startup và walkthrough](chapter-09-ai-technical-documentation/docs/product-walkthrough.md).
+
 | Chương | Nội dung | Trạng thái | Tài liệu chính |
 | --- | --- | --- | --- |
 | 3 | AI trong Phân tích Yêu cầu & Sản phẩm | HOÀN THÀNH | [Theo dõi Chapter 3](chapter-03-ai-for-requirements-product-analysis/README.md) |
@@ -271,10 +273,11 @@ chứng đã ghi nhận.
 
 ## Milestone 010 — Release và Feature & UI Freeze
 
-Khi PR Milestone 010 được merge và xác minh trên `main`, chuỗi **001–010**
-hoàn tất phát hành và **RMS-AI — FEATURE & UI FREEZE** có hiệu lực cho phạm vi
-đồ án hiện tại. Chỉ mở hotfix cho lỗi ảnh hưởng demo, bảo mật hoặc tính toàn
-vẹn dữ liệu. Phạm vi bàn giao kết thúc ở 010. [Bàn giao release](chapter-09-ai-technical-documentation/docs/milestone-010-release-and-freeze.md).
+PR Milestone 010 đã merge và được xác minh trên `main`. Chuỗi **001–010** hoàn tất phát hành và **RMS-AI — FEATURE & UI FREEZE** đang có hiệu lực. Chỉ mở hotfix cho lỗi ảnh hưởng demo, bảo mật hoặc tính toàn vẹn dữ liệu. Phạm vi bàn giao kết thúc ở 010. [Bàn giao release](chapter-09-ai-technical-documentation/docs/milestone-010-release-and-freeze.md).
+
+## Product readiness — 2026-12-06
+
+Đã chạy Chrome desktop trên release 010 với NestJS, FastAPI và XAMPP MariaDB riêng. Đã kiểm luồng ba vai trò, vòng lặp Task/Risk và khôi phục showcase về bộ dữ liệu khởi đầu. Hồi quy 347/347 là bằng chứng release 010 được dùng lại. [Hướng dẫn trải nghiệm và bảo vệ](chapter-09-ai-technical-documentation/docs/product-walkthrough.md).
 
 ## Mốc trước tích hợp PM (lịch sử)
 

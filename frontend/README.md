@@ -10,7 +10,7 @@ Hiện có hai plugin chính thức:
 
 ## Chạy RMS-AI
 
-Dùng Node 24 LTS từ 24.15.0, cài bằng `npm ci --engine-strict` và khởi động Vite sau Backend. PM đăng nhập vào danh sách Project thật; bản minh họa có điểm vào phụ. Proxy `/api` dùng `BACKEND_URL` hoặc loopback 3000. Chạy `npm test`, `npm run build` và `npm run lint`. [Runbook Windows](../specs/007-mvp-finalization/quickstart.md).
+Dùng Node 24 LTS từ 24.15.0, cài bằng `npm ci --engine-strict` và khởi động Vite sau Backend. PM đăng nhập vào danh sách Project thật, bản minh họa có điểm vào phụ. Proxy `/api` dùng `BACKEND_URL` hoặc mặc định loopback 3000. Chạy `npm test`, `npm run build` và `npm run lint`. [Runbook Windows hiện hành](../chapter-09-ai-technical-documentation/docs/product-walkthrough.md#khởi-động-windows).
 
 ## React Compiler
 
