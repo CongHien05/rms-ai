@@ -47,11 +47,10 @@ export class EmployeeSkillsService {
       skillId,
     });
     try {
-      const savedRelation =
-        await this.employeeSkillsRepository.save(employeeSkill);
+      await this.employeeSkillsRepository.insert(employeeSkill);
       return {
-        employeeId: savedRelation.employeeId,
-        skillId: savedRelation.skillId,
+        employeeId: employeeSkill.employeeId,
+        skillId: employeeSkill.skillId,
       };
     } catch (error) {
       if (isDuplicateEntryError(error)) {

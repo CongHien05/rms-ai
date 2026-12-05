@@ -4,10 +4,16 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
+  Req,
+  UnsupportedMediaTypeException,
 } from '@nestjs/common';
-import { Roles } from '../auth/auth-policy.js';
+import type { Request } from 'express';
+import { CurrentAccount, Roles, type Principal } from '../auth/auth-policy.js';
+import { AvailabilityUpdateService } from './availability-update.service.js';
 import { CreateEmployeeDto } from './dto/create-employee.dto.js';
+import { UpdateAvailabilityDto } from './dto/update-availability.dto.js';
 import {
   type EmployeeAvailabilityResponse,
   EmployeesService,
@@ -16,7 +22,10 @@ import {
 
 @Controller('employees')
 export class EmployeesController {
-  constructor(private readonly employeesService: EmployeesService) {}
+  constructor(
+    private readonly employeesService: EmployeesService,
+    private readonly availabilityUpdates: AvailabilityUpdateService,
+  ) {}
 
   @Roles('HR')
   @Post()
@@ -34,6 +43,18 @@ export class EmployeesController {
   @Get('availability')
   findAvailability(): Promise<EmployeeAvailabilityResponse> {
     return this.employeesService.findAvailability();
+  }
+
+  @Roles('HR')
+  @Patch(':employeeId/availability')
+  updateAvailability(
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
+    @Body() body: UpdateAvailabilityDto,
+    @CurrentAccount() principal: Principal,
+    @Req() request: Request,
+  ) {
+    if (!request.is('application/json')) throw new UnsupportedMediaTypeException();
+    return this.availabilityUpdates.update(employeeId, body, principal);
   }
 
   @Roles('HR')

@@ -41,6 +41,12 @@ export async function openAuthApp(
   const employeeA = { id: firstEmployeeId, displayName: 'Fixture A' };
   const employeeB = { id: secondEmployeeId, displayName: 'Fixture B' };
   const employees = new Map([[employeeA.id, employeeA], [employeeB.id, employeeB]]);
+  const employeeRepository = {
+    findOneBy: async ({ id }: { id: string }) => employees.get(id) ?? null,
+    findOne: async () => null,
+    findAll: async () => [...employees.values()],
+    find: async () => [...employees.values()].map(employee => ({ ...employee, employeeSkills: [] })),
+  };
   const accountsRepository = {
     createQueryBuilder() {
       let filter: { email?: string; id?: string };
@@ -61,7 +67,8 @@ export async function openAuthApp(
       if (!sql.includes('FROM employees e')) throw new Error('Unexpected employee fixture query.');
       return ids.flatMap(id => employees.has(id) ? [{ id, declaredWeek: week, declaredHours: 0.3, hours: '1e-1' }] : []);
     },
-    getRepository: (entity: unknown) => entity === UserAccount ? accountsRepository : fixture.sessionsRepository,
+    getRepository: (entity: unknown) => entity === UserAccount ? accountsRepository
+      : entity === Employee ? employeeRepository : fixture.sessionsRepository,
   };
   const decisionManager = {
     async query(sql: string, [id, ids]: [string, string[]?]) {
@@ -114,10 +121,8 @@ export async function openAuthApp(
       findBy: taskReads, findOneBy: async () => null, save: taskWrites,
     })
     .overrideProvider(getRepositoryToken(Employee)).useValue({
-      findOneBy: async ({ id }: { id: string }) => employees.get(id) ?? null,
-      findOne: async () => null,
-      findAll: async () => [...employees.values()],
-      find: async () => [...employees.values()].map(employee => ({ ...employee, employeeSkills: [] })),
+      ...employeeRepository,
+      manager: { transaction: async (_isolation: string, work: (value: typeof manager) => unknown) => work(manager) },
     })
     .overrideProvider(getRepositoryToken(EmployeeSkill)).useValue({ find: async () => [] })
     .overrideProvider(getRepositoryToken(Skill)).useValue({ find: async () => [] });

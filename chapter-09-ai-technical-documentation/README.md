@@ -1,5 +1,48 @@
 # Chapter 9 — AI trong việc sinh tài liệu kỹ thuật
 
+## Final Review Milestone 009
+
+Technical Lead chấp thuận phạm vi release có điều kiện và người phụ trách
+cho phép phát hành P0 sau Final Review. Review kiểm khóa Employee và tổng
+Allocation sau khóa, đổi tuần, rollback, stale/replay, quyền xem Project/Skill
+qua Allocation cá nhân và giao diện V4. Hồ sơ giữ riêng cấu hình thực thi,
+ảnh, dữ liệu thử nghiệm và bản sao database ngoài Git.
+
+Phạm vi đóng AC-US-05-02, các AC DEV còn mở và các hạng mục deferred được
+ghi trong [đặc tả 009](../specs/009-hr-dev-workspace-completion/spec.md#phạm-vi-phát-hành).
+
+## Bàn giao Gate 3 Milestone 009
+
+**GATE 3 PASS — P0 COMPLETE, P1 DEFERRED.** Technical Lead đã duyệt Gate 2,
+người phụ trách duyệt miền 0–168 giờ/scale 2 và hoãn P1. Codex triển khai
+14/14 tác vụ P0, kiểm 343/343 ca, các thao tác ghi/tranh khóa mới trên
+MariaDB và kịch bản Chrome ba vai trò. AC-US-05-02 đạt trong lát cắt tạo,
+gắn Skill và Availability tuần hiện tại. AC-US-06-02 tiếp tục mở cho 010.
+Chờ Final Review. [Đặc tả](../specs/009-hr-dev-workspace-completion/spec.md) ·
+[Minh chứng](../chapter-08-ai-software-testing/README.md#milestone-009--kiểm-chứng-gate-3)
+
+## Bàn giao Gate 2 Milestone 009
+
+Ngày 05/12/2026, người phụ trách xác nhận D1–D7 sau review có điều kiện
+của Technical Lead. Codex lập đặc tả, plan, contracts và tác vụ từ baseline 008
+`61173abff4779f022e507abf5618d7e72c03fb5c`, đối chiếu khóa HR/Apply, vòng tuần
+và phạm vi đọc cá nhân của DEV. **GATE 2 READY — HR & DEV WORKSPACE COMPLETION**.
+Đã kiểm truy vết FR/AC/AT, liên kết và checksum của báo cáo Gate 1. Các ca
+ghi, tranh khóa trên MariaDB thật và Chrome ba vai trò chờ Gate 3.
+[Đặc tả](../specs/009-hr-dev-workspace-completion/spec.md) ·
+[Kế hoạch](../specs/009-hr-dev-workspace-completion/plan.md) ·
+[Tác vụ](../specs/009-hr-dev-workspace-completion/tasks.md).
+
+## Bàn giao Gate 1 Milestone 009
+
+Ngày 05/12/2026, người phụ trách chọn hoàn thiện workspace HR và DEV trước
+Milestone 010. Codex đối chiếu PRD, hợp đồng và mã nguồn V4, chạy lại 326 ca
+hồi quy và kiểm ba vai trò bằng Chrome, API và SQL trên showcase cô lập.
+**GATE 1 READY — HR & DEV WORKSPACE COMPLETION**. Technical Lead review
+phạm vi P0, quyết định về Availability và quyền xem của DEV. Triển khai 009
+chờ release 008 được merge và khóa phạm vi Gate 2.
+[Báo cáo audit](docs/milestone-009-hr-dev-audit.md).
+
 ## Bàn giao Milestone 008
 
 Phiên review V3 có URL, tài khoản demo và kịch bản riêng, giữ nguyên bằng chứng của Gate 3 kỹ thuật. [Bàn giao Revision V3](../specs/008-professional-ui-ux/visual-revision-v3.md).

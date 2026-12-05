@@ -7,7 +7,8 @@ type LoadState<T> =
   | { status: 'ready'; data: T }
 
 export function useHrData<T>(path: string, decode?: (value: unknown) => T) {
-  const [state, setState] = useState<LoadState<T>>({ status: 'loading' })
+  const [loaded, setLoaded] = useState<{ path: string; state: LoadState<T> }>({ path, state: { status: 'loading' } })
+  const state: LoadState<T> = loaded.path === path ? loaded.state : { status: 'loading' }
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -19,9 +20,9 @@ export function useHrData<T>(path: string, decode?: (value: unknown) => T) {
         if (!response.ok) throw new Error('HR data request failed.')
         const body = await response.json()
         const data: T = decode ? decode(body) : body
-        if (!request.signal.aborted) setState({ status: 'ready', data })
+        if (!request.signal.aborted) setLoaded({ path, state: { status: 'ready', data } })
       } catch {
-        if (!request.signal.aborted) setState({ status: 'error' })
+        if (!request.signal.aborted) setLoaded({ path, state: { status: 'error' } })
       }
     }
 
@@ -30,7 +31,7 @@ export function useHrData<T>(path: string, decode?: (value: unknown) => T) {
   }, [path, attempt, decode])
 
   function retry() {
-    setState({ status: 'loading' })
+    setLoaded({ path, state: { status: 'loading' } })
     setAttempt(current => current + 1)
   }
 

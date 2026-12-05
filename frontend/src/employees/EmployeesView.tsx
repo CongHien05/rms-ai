@@ -9,6 +9,7 @@ import { usePagination } from '../layout/usePagination'
 import { displayExactHours } from '../layout/exactHours'
 import { matchesVietnameseText } from '../layout/matchesVietnameseText'
 import { CapacityBar } from '../projects/CapacityBar'
+import { CreateResourceForm, EmployeeMaintenance } from '../hr-workspace/HrMaintenanceForms'
 import './employees.css'
 
 type EmployeeDirectory = {
@@ -35,6 +36,17 @@ export function EmployeesView() {
   const { state, retry } = useHrData<EmployeeDirectory>('/api/employees/availability')
   const directory = state.status === 'ready' ? state.data : null
   const [query, setQuery] = useState('')
+  const [employeeId, setEmployeeId] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const employee = directory?.employees.find(row => row.id === employeeId)
+  function refresh() {
+    setEmployeeId(null)
+    retry()
+  }
+  function saved(message: string) {
+    setNotice(message)
+    retry()
+  }
   const matches = directory?.employees.filter(employee => [employee.displayName, ...employee.skills.map(skill => skill.name)]
     .some(value => matchesVietnameseText(value, query))) ?? []
   const { items, page, pageCount, setPage } = usePagination(matches, 8)
@@ -43,6 +55,14 @@ export function EmployeesView() {
     <section aria-labelledby="employees-view-title">
       <PageHeading id="employees-view-title" title="Nhân sự"
         description="Kỹ năng, giờ khai báo và giờ còn lại của từng người." />
+      <CreateResourceForm resource="employee" reload={refresh} onSaved={() => saved('Đã thêm nhân sự.')} />
+      {notice && <p className="feedback-panel" role="status">{notice}</p>}
+      {directory && employee?.capacity && (
+        <EmployeeMaintenance key={employee.id} employeeId={employee.id} name={employee.displayName}
+          weekStart={directory.weekStart} declared={employee.capacity.declaredHoursExact}
+          allocated={employee.capacity.allocatedHoursExact} onUpdated={saved} reload={refresh}
+          onClose={() => setEmployeeId(null)} />
+      )}
 
       {state.status === 'loading' && <HrReadStatus status="loading" message="Đang tải nhân sự…" />}
       {state.status === 'error' && (
@@ -77,6 +97,7 @@ export function EmployeesView() {
                     <th scope="col" role="columnheader">Kỹ năng</th>
                     <th scope="col" role="columnheader">Tuần khai báo</th>
                     <th scope="col" role="columnheader">Giờ trống tuần này</th>
+                    <th scope="col" role="columnheader">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody role="rowgroup">
@@ -111,6 +132,11 @@ export function EmployeesView() {
                         ) : (
                           <strong className="employee-hours">{hoursFormat.format(availability.hours)} giờ</strong>
                         )}
+                      </td>
+                      <td role="cell">
+                        <button type="button" className="button button--secondary button--sm"
+                          aria-label={`Cập nhật nguồn lực ${displayName}`}
+                          onClick={() => { setEmployeeId(id); setNotice(null) }}>Cập nhật</button>
                       </td>
                     </tr>
                   ))}

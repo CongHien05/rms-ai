@@ -11,7 +11,7 @@ describe('EmployeeSkillsService', () => {
   const skillId = '55555555-5555-4555-8555-555555555555';
   let repository: {
     create: ReturnType<typeof vi.fn>;
-    save: ReturnType<typeof vi.fn>;
+    insert: ReturnType<typeof vi.fn>;
     find: ReturnType<typeof vi.fn>;
     findOneBy: ReturnType<typeof vi.fn>;
   };
@@ -22,7 +22,7 @@ describe('EmployeeSkillsService', () => {
   beforeEach(() => {
     repository = {
       create: vi.fn(),
-      save: vi.fn(),
+      insert: vi.fn(),
       find: vi.fn(),
       findOneBy: vi.fn(),
     };
@@ -51,13 +51,14 @@ describe('EmployeeSkillsService', () => {
     const relation = { employeeId, skillId } as EmployeeSkill;
     repository.findOneBy.mockResolvedValue(null);
     repository.create.mockReturnValue(relation);
-    repository.save.mockResolvedValue(relation);
+    repository.insert.mockResolvedValue(undefined);
 
     await expect(service.assign(employeeId, skillId)).resolves.toEqual({
       employeeId,
       skillId,
     });
     expect(repository.create).toHaveBeenCalledWith({ employeeId, skillId });
+    expect(repository.insert).toHaveBeenCalledWith(relation);
   });
 
   it('rejects assignment when the employee does not exist', async () => {
@@ -69,7 +70,7 @@ describe('EmployeeSkillsService', () => {
       NotFoundException,
     );
     expect(skillsService.findOne).not.toHaveBeenCalled();
-    expect(repository.save).not.toHaveBeenCalled();
+    expect(repository.insert).not.toHaveBeenCalled();
   });
 
   it('rejects assignment when the skill does not exist', async () => {
@@ -85,7 +86,7 @@ describe('EmployeeSkillsService', () => {
       NotFoundException,
     );
     expect(repository.findOneBy).not.toHaveBeenCalled();
-    expect(repository.save).not.toHaveBeenCalled();
+    expect(repository.insert).not.toHaveBeenCalled();
   });
 
   it('returns conflict for a duplicate employee skill relation', async () => {
@@ -98,7 +99,7 @@ describe('EmployeeSkillsService', () => {
     await expect(service.assign(employeeId, skillId)).rejects.toBeInstanceOf(
       ConflictException,
     );
-    expect(repository.save).not.toHaveBeenCalled();
+    expect(repository.insert).not.toHaveBeenCalled();
   });
 
   it('returns conflict when the composite key is inserted concurrently', async () => {
@@ -109,7 +110,7 @@ describe('EmployeeSkillsService', () => {
     });
     repository.findOneBy.mockResolvedValue(null);
     repository.create.mockReturnValue(relation);
-    repository.save.mockRejectedValue(
+    repository.insert.mockRejectedValue(
       new QueryFailedError('INSERT INTO employee_skills', [], driverError),
     );
 

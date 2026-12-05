@@ -1,8 +1,10 @@
 import { PageHeading } from '../layout/PageHeading'
+import { useState } from 'react'
 import { Pagination } from '../layout/Pagination'
 import { usePagination } from '../layout/usePagination'
 import { HrReadStatus } from './HrReadStatus'
 import { useHrData } from './useHrData'
+import { CreateResourceForm } from './HrMaintenanceForms'
 
 export function HrOverview({ onOpenEmployees, onOpenSkills }: {
   onOpenEmployees: () => void
@@ -10,7 +12,7 @@ export function HrOverview({ onOpenEmployees, onOpenSkills }: {
 }) {
   return (
     <section aria-labelledby="hr-overview-title">
-      <PageHeading id="hr-overview-title" title="Tổng quan nguồn lực" label="Chỉ xem" />
+      <PageHeading id="hr-overview-title" title="Tổng quan nguồn lực" />
 
       <div className="workspace-grid">
         <section className="panel" aria-labelledby="hr-people-title">
@@ -34,11 +36,14 @@ export function HrOverview({ onOpenEmployees, onOpenSkills }: {
 
 export function HrSkillsView() {
   const { state, retry } = useHrData<{ id: string; name: string }[]>('/api/skills')
+  const [saved, setSaved] = useState(false)
   const { items, page, pageCount, setPage } = usePagination(state.status === 'ready' ? state.data : [], 10)
 
   return (
     <section aria-labelledby="hr-skills-title">
-      <PageHeading id="hr-skills-title" title="Kỹ năng" label="Chỉ xem" />
+      <PageHeading id="hr-skills-title" title="Kỹ năng" />
+      <CreateResourceForm resource="skill" reload={retry} onSaved={() => { setSaved(true); retry() }} />
+      {saved && <p className="feedback-panel" role="status">Đã thêm kỹ năng.</p>}
 
       {state.status === 'loading' && <HrReadStatus status="loading" message="Đang tải kỹ năng…" />}
       {state.status === 'error' && (

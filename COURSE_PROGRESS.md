@@ -209,6 +209,41 @@ chứng đã ghi nhận.
   showcase riêng, có ZIP 15 ảnh 1366×768. Technical Lead đã duyệt giao diện.
   [Hồ sơ V4](specs/008-professional-ui-ux/visual-refinement-v4.md).
 
+## Milestone 009 — Gate 1 HR & DEV Workspace Completion (2026-12-05)
+
+- **GATE 1 READY — HR & DEV WORKSPACE COMPLETION**. Audit V4 local, chạy lại
+  326/326 ca và kiểm HR, DEV cùng nghiệp vụ đọc của PM qua Chrome, API và
+  MariaDB showcase. 008 chưa merge. Technical Lead review phạm vi và các
+  quyết định Gate 2 trước khi triển khai. AC-US-06-02 vẫn mở.
+  [Báo cáo Gate 1](chapter-09-ai-technical-documentation/docs/milestone-009-hr-dev-audit.md).
+
+## Milestone 009 — Gate 2 HR & DEV Workspace Completion (2026-12-05)
+
+- **GATE 2 READY — HR & DEV WORKSPACE COMPLETION** trên release 008
+  `61173abff4779f022e507abf5618d7e72c03fb5c`. D1–D7 xác định HR maintenance,
+  Availability tuần hiện tại, DEV read-only và P1 có điều kiện. Gate 3 mới
+  triển khai và nghiệm thu các ca ghi/race trên MariaDB thật. AC-US-06-02 vẫn mở.
+  [Hồ sơ Gate 2](specs/009-hr-dev-workspace-completion/spec.md).
+
+## Milestone 009 — Gate 3 HR & DEV Workspace Completion (2026-12-05)
+
+- **GATE 3 PASS — P0 COMPLETE, P1 DEFERRED**. Hoàn tất 14/14 tác vụ P0.
+  Regression **343/343**, giữ 326 ca 008. Build/lint và ba checksum AI đạt.
+  MariaDB thật xác nhận cả hai thứ tự HR/Apply, rollback và ranh giới tuần.
+  Chrome xác nhận HR → PM → DEV, reload và lưu 10 ảnh ở hai kích thước.
+- AC-US-05-02 đạt trong lát cắt maintenance 009. Availability dùng một slot
+  cho tuần hiện tại. AC-US-06-02 còn mở cho 010. Chờ Technical Lead Final Review.
+  [Minh chứng Gate 3](chapter-08-ai-software-testing/README.md#milestone-009--kiểm-chứng-gate-3).
+
+## Milestone 009 — Phạm vi phát hành (2026-12-05)
+
+- Technical Lead chấp thuận release P0 sau Final Review. AC-US-05-02 đạt
+  trong phạm vi tạo Employee/Skill, gắn Skill và Availability tuần hiện tại.
+  AC-US-06-02 **OPEN**, quyền ghi DEV theo AC-US-06-04 chưa triển khai.
+  Rename và unlink tiếp tục deferred. Availability nhiều tuần chưa hỗ trợ.
+  Huấn luyện và hiệu chỉnh AI bằng dữ liệu thật thuộc Post-MVP.
+  [Phạm vi phát hành](specs/009-hr-dev-workspace-completion/spec.md#phạm-vi-phát-hành).
+
 ## Mốc trước tích hợp PM (lịch sử)
 
 - Cơ sở phân tích yêu cầu và sản phẩm đã có PRD, User Stories, Acceptance

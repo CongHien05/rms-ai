@@ -128,6 +128,15 @@ describe('Backend foundations (e2e)', () => {
       } : null;
     });
     const employeeRepository = {
+      manager: {
+        transaction: async (_isolation: string, work: (manager: unknown) => unknown) => work({
+          getRepository: () => employeeRepository,
+          query: async (_sql: string, [_week, ids]: [string, readonly string[]]) => ids.flatMap(id => {
+            const row = employees.get(id);
+            return row ? [{ id, declaredWeek: row.availabilityWeekStart, declaredHours: row.availableHours, hours: null }] : [];
+          }),
+        }),
+      },
       create: vi.fn((input: Pick<Employee, 'displayName'>) => ({
         id: randomUUID(),
         ...input,
@@ -189,7 +198,7 @@ describe('Backend foundations (e2e)', () => {
       create: vi.fn(
         (input: Pick<EmployeeSkill, 'employeeId' | 'skillId'>) => input,
       ),
-      save: vi.fn(async (employeeSkill: EmployeeSkill) => {
+      insert: vi.fn(async (employeeSkill: EmployeeSkill) => {
         employeeSkills.set(
           employeeSkillKey(employeeSkill.employeeId, employeeSkill.skillId),
           employeeSkill,
@@ -211,7 +220,7 @@ describe('Backend foundations (e2e)', () => {
       ),
     };
 
-    resourceWrites = [projectRepository.save, employeeRepository.save, skillRepository.save, employeeSkillRepository.save];
+    resourceWrites = [projectRepository.save, employeeRepository.save, skillRepository.save, employeeSkillRepository.insert];
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],

@@ -9,6 +9,7 @@ import { cookieDigest } from './auth-session.repository.js';
 import { AuthSessionService, sessionLifetimeMs } from './auth-session.service.js';
 import { LoginRateLimitError } from './login-rate-limiter.js';
 import { DevProfileService } from './dev-profile.service.js';
+import { DevAllocationsService } from './dev-allocations.service.js';
 import { loginValidation } from '../app-config.js';
 import { LoginDto } from './dto/login.dto.js';
 
@@ -18,6 +19,7 @@ export class AuthController {
     private readonly sessions: AuthSessionService,
     private readonly config: AuthConfig,
     private readonly profiles: DevProfileService,
+    private readonly allocations: DevAllocationsService,
   ) {}
 
   @Public()
@@ -57,6 +59,12 @@ export class AuthController {
   myEmployee(@CurrentAccount() principal: Principal, @Req() request: Request) {
     if (Object.keys(request.query).length) throw new BadRequestException('Không nhận tham số nhận dạng Employee.');
     return this.profiles.read(principal);
+  }
+
+  @Roles('DEV')
+  @Get('me/allocations')
+  myAllocations(@CurrentAccount() principal: Principal, @Req() request: Request) {
+    return this.allocations.read(principal, request.query);
   }
 
   @Authenticated()

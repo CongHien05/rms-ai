@@ -1,5 +1,44 @@
 # Chapter 8 — AI trong Kiểm thử Phần mềm
 
+## Milestone 009 — Kiểm chứng Gate 3
+
+**GATE 3 PASS — P0 COMPLETE, P1 DEFERRED · 05/12/2026.** Người phụ trách
+duyệt P0 và cụ thể hóa miền giờ. Codex triển khai, chạy hồi quy từ bản sao
+ứng viên và thực hiện test HTTP/SQL/Chrome. Hai runner dùng MariaDB 10.4.32,
+tám migration baseline và schema ngẫu nhiên riêng tại cổng 33329 và 33330.
+Browser dùng Chrome 158.0.8127.108 qua Vite, NestJS và FastAPI thật.
+[Runbook](../specs/009-hr-dev-workspace-completion/quickstart.md)
+
+| Lớp | Baseline 008 | Ứng viên 009 |
+| --- | ---: | ---: |
+| Frontend unit | 61 | 63 |
+| Backend unit | 198 | 211 |
+| Backend HTTP E2E với test double | 52 | 54 |
+| AI unittest | 15 | 15 |
+| **Tổng** | **326** | **343/343 đạt** |
+
+Frontend và Backend build/lint đạt. Ba SHA-256 AI khớp 004. Hồi quy dùng
+Node 24.22.3 và Python 3.12. Test double dùng cho HTTP E2E trong bảng.
+Các bằng chứng ghi mới dưới đây là lượt chạy riêng trên MariaDB thật.
+
+| AT | Bằng chứng Gate 3 |
+| --- | --- |
+| AT-009-01–03 | HR tạo Employee và Skill, gắn link và reload. Tái hiện hai 201 trên service cũ với barrier sau lần đọc link. Sau chuyển sang insert, race trả 201/409 và SQL có một link. Browser gửi một POST khi bấm hai lần, bảng UserAccount giữ nguyên. |
+| AT-009-04–06 | Kiểm 0, 0,01, 168, giá trị sai, slot tương lai và legacy conflict. Đối chiếu `0,1 + 0,201 = 0,301` giờ xuyên Project, từ chối khai báo 0,30, lưu 0,31 và còn đúng 0,009. Rollover giữ Allocation. Chrome hiển thị lý do khi HR giảm dưới giờ đã Apply. |
+| AT-009-07 | Quan sát InnoDB lock wait trên cùng Employee. HR trước trả 200, Apply trả `INSUFFICIENT_AVAILABILITY`. PM trước trả 201, HR trả `AVAILABILITY_BELOW_ALLOCATED`. Hai PM trả 201/409, Apply replay trả 200 với cùng ID. SQL ghi đúng một APPLIED result của Decision thành công. |
+| AT-009-05/08 | Hai HR trả 200/`AVAILABILITY_STALE`. Rollback sau UPDATE giữ quỹ cũ. Lock timeout trả retryable sau rollback. Mất xác nhận sau commit trả unconfirmed và kết nối mới đọc đúng dữ liệu. Clock test trong NestJS thật xác nhận request chờ khóa qua tuần và đổi tuần trước commit trả 409. Nhánh COMMIT đi qua mốc vẫn trả tuần hiệu lực đã kiểm cuối. |
+| AT-009-09–10 | Cả Recommendation và Optimization thấy Skill/quỹ mới từ HR. What-if đọc lại quỹ. Decision stale và Apply stale trả 409. Chrome thấy Apply stale, mô phỏng và ACCEPT lại rồi Apply thành công. |
+| AT-009-11–12 | REJECT, ACCEPT chưa Apply và Apply thất bại không tạo Allocation. DEV gắn với Employee đọc đúng một dòng, DEV thứ hai có 0 dòng. Sau rollover, allocated lịch sử còn, declared/remaining null. Kiểm 401/403, Origin, identity tự khai, quyền PM ngoài Project và profile 002. |
+| AT-009-13 | Chrome HR → PM Risk/Recommendation/Optimization → What-if → Decision/Apply → HR/DEV và reload. HR và DEV đối chiếu 11 giờ khai báo, 2 giờ phân bổ, 9 giờ còn lại. 10 ảnh ở 1366×768 và 390×844 qua kiểm chiều rộng. |
+| AT-009-14 | P1 deferred. |
+
+Kết quả HTTP và SQL được lưu ở `.local/mvp009/gate3-mxa0lugh/evidence/mariadb/result.json`.
+Kịch bản Chrome, kết quả và ảnh nằm ở `.local/mvp009/gate3-mxa0lugh/evidence/chrome/`.
+Hai lượt kiểm dùng các schema `rms_ai_showcase_008_009_73b7fa91bd11`
+và `rms_ai_showcase_008_009_2547cfd862f5`.
+Ứng viên còn chờ Technical Lead Final Review về chính sách rollover,
+quyền chiếu tên Project/Skill, trạng thái stale/replay và diff phát hành.
+
 ## Milestone 008 — Kiểm chứng UI/UX
 
 Bằng chứng Revision V3 được lưu riêng, với Chrome trên cùng cấu trúc fixture showcase giữa bản trước và sau. [Môi trường và kết quả V3](../specs/008-professional-ui-ux/visual-revision-v3.md).
