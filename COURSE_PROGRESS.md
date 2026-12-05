@@ -9,7 +9,7 @@ sao chép vào các thư mục chapter.
 
 ## Tiến độ
 
-Sản phẩm hiện hành là release 010 tại `f1028ec6b613240cf6fd286263b3a528703a6637`, hoàn tất **001–010** và đang **Feature & UI Freeze**. Các mục bên dưới giữ trạng thái tại thời điểm từng milestone. [Truy vết hiện hành](chapter-03-ai-for-requirements-product-analysis/docs/mvp-traceability-current.md) · [Startup và walkthrough](chapter-09-ai-technical-documentation/docs/product-walkthrough.md).
+Phiên bản hiện hành là **011 — AI Risk Intelligence & Portfolio Dashboard**, kế thừa release 010. Các mục bên dưới giữ trạng thái tại thời điểm từng milestone. [Release notes 011](chapter-09-ai-technical-documentation/docs/milestone-011-release-notes.md) · [Truy vết hiện hành](chapter-03-ai-for-requirements-product-analysis/docs/mvp-traceability-current.md) · [Startup và walkthrough](chapter-09-ai-technical-documentation/docs/product-walkthrough.md).
 
 | Chương | Nội dung | Trạng thái | Tài liệu chính |
 | --- | --- | --- | --- |
@@ -278,6 +278,25 @@ PR Milestone 010 đã merge và được xác minh trên `main`. Chuỗi **001�
 ## Product readiness — 2026-12-06
 
 Đã chạy Chrome desktop trên release 010 với NestJS, FastAPI và XAMPP MariaDB riêng. Đã kiểm luồng ba vai trò, vòng lặp Task/Risk và khôi phục showcase về bộ dữ liệu khởi đầu. Hồi quy 347/347 là bằng chứng release 010 được dùng lại. [Hướng dẫn trải nghiệm và bảo vệ](chapter-09-ai-technical-documentation/docs/product-walkthrough.md).
+
+## Milestone 011 — Gate 1 AI Risk Intelligence & Portfolio Dashboard (2026-12-06)
+
+**GATE 1 READY — AI RISK INTELLIGENCE & PORTFOLIO DASHBOARD**. Audit baseline
+`1f532f3` và chạy lại 347/347 test. Đề xuất lưu lịch sử Risk, so sánh snapshot
+và tổng hợp danh mục theo PM owner. Technical Lead review các quyết định P0
+trước Gate 2. [Báo cáo Gate 1](chapter-09-ai-technical-documentation/docs/milestone-011-risk-intelligence-audit.md).
+
+## Milestone 011 — Gate 2 AI Risk Intelligence (2026-12-06)
+
+**GATE 2 READY — AI RISK INTELLIGENCE**. Gate 1 được review **APPROVED WITH SCOPE ADJUSTMENT**. Đối chiếu D011-01–D011-06, bổ sung canonical snapshot và trend P0. Hồ sơ gồm 13 FR/AC, 20 AT và 16 tác vụ A/B/C/D, ước lượng P0 10–14 ngày công. Hồi quy baseline 347/347. Chờ Technical Lead review trước Gate 3. [Đặc tả](specs/011-ai-risk-intelligence/spec.md) · [Kế hoạch](specs/011-ai-risk-intelligence/plan.md).
+
+## Milestone 011 — Gate 3 AI Risk Intelligence (2026-12-06)
+
+**GATE 3 PASS — AI RISK INTELLIGENCE COMPLETE**. Đạt 16/16 task, 13/13 FR/AC, 20/20 AT và 357/357 hồi quy. Đã xác minh migration/rollback trên clone 010, concurrency, freshness, portfolio khớp SQL và Chrome PM–HR–DEV với FastAPI thật. `AC-US-01-01` tiếp tục OPEN. Chờ Technical Lead Final Review. [Báo cáo Gate 3](chapter-09-ai-technical-documentation/docs/milestone-011-risk-intelligence-gate3.md).
+
+## Milestone 011 — Final Review và bàn giao release
+
+Technical Lead chấp thuận có điều kiện. Final Review xác minh manifest Gate 3, 20/20 AT, hồi quy 357/357 và kiểm tra lại build/lint. Hồ sơ 011 mô tả migration, rủi ro rollback schema và giới hạn của Risk synthetic. [Release notes và Final Review](chapter-09-ai-technical-documentation/docs/milestone-011-release-notes.md).
 
 ## Mốc trước tích hợp PM (lịch sử)
 

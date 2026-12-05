@@ -1,0 +1,89 @@
+.risk-intelligence-stack,
+.risk-history,
+.risk-portfolio {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.risk-history h3,
+.risk-history p,
+.risk-portfolio p,
+.risk-portfolio dl {
+  margin-block: 0;
+}
+
+.risk-table-scroll {
+  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.risk-history-actions,
+.risk-compare-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.risk-compare-controls { justify-content: space-between; }
+.risk-history-actions .button, .portfolio-table button { text-align: start; }
+.risk-trend { inline-size: 100%; max-block-size: 17rem; color: var(--signal-strong, #056c66); }
+.risk-trend line { stroke: currentColor; opacity: .24; }
+.risk-trend .risk-trend-gap { stroke-dasharray: 4 4; opacity: .6; }
+.risk-trend text { fill: currentColor; font-size: 12px; }
+.risk-trend polyline { fill: none; stroke: currentColor; stroke-width: 2.4; }
+.risk-trend circle { fill: currentColor; }
+
+.risk-trend-dates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .4rem;
+  font-size: .84rem;
+}
+
+.portfolio-table small { display: block; white-space: nowrap; }
+.portfolio-freshness[data-freshness='needs_reassessment'] { font-weight: 700; }
+
+@media (max-width: 640px) {
+  .portfolio-totals.project-risk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .portfolio-table,
+  .risk-feature-table,
+  .portfolio-table tbody,
+  .risk-feature-table tbody { display: block; }
+
+  .portfolio-table thead,
+  .risk-feature-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .portfolio-table tbody tr,
+  .risk-feature-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--border, #d7e0e9);
+  }
+
+  .portfolio-table tbody th,
+  .risk-feature-table tbody th { grid-column: 1 / -1; }
+
+  .portfolio-table tbody :is(th, td),
+  .risk-feature-table tbody :is(th, td) { padding-block: .4rem; border-bottom: 0; }
+
+  .portfolio-table td::before,
+  .risk-feature-table td::before {
+    display: block;
+    content: attr(data-label);
+    font-size: .8rem;
+    font-weight: 600;
+    margin-bottom: .15rem;
+  }
+}

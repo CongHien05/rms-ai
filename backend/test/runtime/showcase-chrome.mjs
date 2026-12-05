@@ -5,15 +5,17 @@ import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { start, stop, waitFor } from './hr-dev-workspace-runtime.mjs';
 
-export async function withChrome({ root, evidencePath, evidence, backendRoot, ports, base, origin, risk, email, password }, scenario) {
-  const frontRoot = resolve(backendRoot, '../frontend');
+export async function withChrome({ evidencePath, evidence, backendRoot, frontendRoot, ports, base, origin, risk, email, password }, scenario) {
+  const frontRoot = frontendRoot ?? resolve(backendRoot, '../frontend');
   const aiRoot = resolve(process.env.RMS009_AI_ROOT ?? resolve(backendRoot, '../ai-service'));
   const python = process.env.RMS009_AI_PYTHON ?? resolve(aiRoot, '.venv/Scripts/python.exe');
   const ai = start(python, ['-B', '-m', 'uvicorn', 'main:app', '--host', '127.0.0.1', '--port', String(ports.risk)], aiRoot);
   const web = start(process.execPath, ['--input-type=module', '-e',
     "import { createServer } from 'vite'; " +
     "const server = await createServer({cacheDir: process.env.RMS009_VITE_CACHE, server: {host: '127.0.0.1', port: Number(process.env.RMS009_WEB_PORT), strictPort: true}}); " +
-    'await server.listen();'], frontRoot, { ...process.env, BACKEND_URL: base, RMS009_VITE_CACHE: resolve(root, 'vite-cache'), RMS009_WEB_PORT: String(ports.web) });
+    'await server.listen();'], frontRoot, { ...process.env, BACKEND_URL: base,
+    RMS009_VITE_CACHE: frontendRoot ? resolve(evidencePath, 'legacy-vite-cache') : resolve(evidencePath, 'vite-cache'),
+    RMS009_WEB_PORT: String(ports.web) });
   let chrome, socket;
   try {
     await waitFor(async () => (await fetch(risk + '/health')).ok, 'FastAPI', ai);
@@ -98,7 +100,7 @@ export async function withChrome({ root, evidencePath, evidence, backendRoot, po
         document.querySelector('input[name=password]').value = secret;
       }, email(role), password);
       await click('Đăng nhập');
-      await visible('.role-code', role === 'dev-other' ? 'DEV' : role.toUpperCase());
+      await visible('.role-code', role.split('-')[0].toUpperCase());
     }
     async function logout() {
       await by('.sidebar-logout');
@@ -140,7 +142,8 @@ export async function withChrome({ root, evidencePath, evidence, backendRoot, po
     const mainPage = await attach(tab.id);
     evidence.screenshots = [];
     await selectPage(mainPage);
-    return await scenario({ send, evaluate, visible, click, by, field, navigate, login, logout, pair, network, exceptions, mainPage, newPage, selectPage });
+    return await scenario({ send, evaluate, visible, click, by, field, navigate, login, logout, pair, network,
+      exceptions, mainPage, newPage, selectPage, stopAi: () => stop(ai) });
   } finally {
     socket?.close();
     await Promise.all([stop(chrome), stop(web), stop(ai)]);

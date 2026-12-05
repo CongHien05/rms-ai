@@ -1,0 +1,23 @@
+# Mô hình dữ liệu — Milestone 011
+
+Phương án Gate 2 đề xuất một bảng `risk_assessments` bất biến, chỉ insert sau khi kết quả đã qua validation. `Project` và `UserAccount` là quan hệ nhiều-một hiện có. Truy vấn theo owner hiện tại của Project; actor chỉ cho biết người đã thực hiện. Không có bảng request, giai đoạn pending trong DB, bảng Task snapshot riêng hay trạng thái purge định kỳ. [Research](research.md) · [Spec](spec.md) · [Risk API](contracts/risk-assessment-api.md).
+
+| Cột hoặc nhóm | Miền dữ liệu và ràng buộc |
+| --- | --- |
+| `id`, `projectId`, `actorAccountId` | UUID cùng kiểu/charset của FK hiện hành. `id` server tạo cho row, PK. FK tới `projects` và `user_accounts`, đề xuất `RESTRICT`; actor từ phiên PM, không dùng để cấp quyền đọc. |
+| `requestKey` | UUID chuẩn hóa, luôn có trên row. UI 011 gửi `Idempotency-Key`, caller 010 thiếu header dùng key server riêng mỗi POST. Unique index `(projectId, actorAccountId, requestKey)` là ràng buộc lưu duy nhất. Key không xuất hiện trong DTO đọc/log. |
+| `capturedAt`, `completedAt`, `assessmentDate` | `DATETIME(6)` quy ước UTC cho hai timestamp và `DATE` Việt Nam. `capturedAt` lấy tại câu đọc snapshot; `completedAt` ghi khi insert kết quả sau inference, row chỉ khả dụng sau commit. Serialize UTC ISO có cùng precision trong timeline/cursor, không làm mất phần lẻ ở round-trip ORM. |
+| `status`, `probability`, `modelVersion` | `status` thuộc `scored`, `missing_deadlines`, `no_tasks_due_in_window`. Probability `DOUBLE` hữu hạn trong `[0,1]` và model version khác rỗng khi scored. Hai giá trị `NULL` với unscored. Model version tối đa 128 ký tự đề xuất, kiểm ở response. |
+| `eligibleTaskCount`, `openTasksMissingDeadline`, `taskCount` | Số nguyên không âm nằm trong `taskCount`. Scored có eligible dương và missing 0. `missing_deadlines` có missing dương; `no_tasks_due_in_window` có eligible/missing 0. Vẫn kiểm tính nhất quán theo policy 004. |
+| `snapshotBytes`, `snapshotFingerprint` | `MEDIUMBLOB` chứa canonical UTF-8 byte-for-byte và SHA-256 `BINARY(32)`. Input tối đa 10.000 Task và 1 MiB UTF-8 theo thiết kế đề xuất. Array giữ cặp lặp. Không lưu title, assignee, Employee, giờ, revision, token hoặc raw AI response. |
+| `snapshotSchemaVersion`, `inputPolicyVersion`, `scoringIdentity`, `featureSchemaVersion`, `xaiSchemaVersion` | Version canonical/schema và semantics cửa sổ từ hợp đồng đã chọn. `scoringIdentity` nullable, có identity đã đăng ký khi scored dùng profile xác minh. Feature và XAI version có giá trị khi dữ liệu tương ứng được lưu. Version string mà upstream trả được giữ độc lập với việc có/không registry. |
+| `featureValues`, `featureProvenance`, `explanation` | JSON versioned/typed và bounded. Đề xuất giới hạn tổng JSON chuẩn hóa **8 KiB**. Feature và contribution hữu hạn, đơn vị gắn schema. XAI hợp lệ ghi intercept/logit và đủ contribution được xác minh. XAI vắng/sai để `NULL`, feature dẫn xuất chỉ theo policy/model registry đã biết. Không suy giá trị vắng thành 0. |
+
+Chỉ mục latest/history `(projectId, capturedAt, id)`, cùng unique theo scope/key. Kiểm nhánh `NULL`, FK, UUID, precision, ràng buộc kích thước và mã lỗi ở service/DB theo khả năng DB đích. Tách projection latest/list khỏi blob; chỉ lấy snapshot cho đối chiếu freshness hoặc kiểm chứng quyền hạn chế. `asOf` và trạng thái freshness là dữ liệu đọc, không cập nhật row lịch sử. [Canonical và provenance](contracts/snapshot-freshness.md).
+
+## Nâng cấp và khôi phục
+
+1. Thêm đúng một migration additive và đăng ký entity trong cấu hình TypeORM. Giữ `synchronize: false`, `migrationsRun: false`. Tạo bảng rỗng trên clone 010, không backfill từ fixture/demo; giữ Project/Sprint/Task/Auth/Decision/Allocation/Availability. [Cấu hình DB hiện hành](../../backend/src/database/database.config.ts).
+2. Trên clone, xác minh schema đích bằng kết nối thực trước mọi thao tác, sao lưu và hash/count các bảng legacy. Sau `up`, kiểm index, FK, insert hợp lệ, trường `NULL`, raw bytes, mốc ngày/UTC round-trip và 010 đọc/ghi trên schema additive. Kiểm ORM/driver UTC với DB/session timezone khác và hai row cách nhau dưới 1 ms.
+3. Diễn tập lỗi một phần DDL và ledger trên clone disposable, restore snapshot khi cần, chạy lại `up`. `down` xóa dữ liệu 011, thử trên clone sau backup. Rollback code giữ schema và dữ liệu 011 để phục hồi. Không có migration hoặc purge trên database người phụ trách ở Gate 2.
+4. P0 đo số row, bytes p50/p95, query plan/index và kích thước backup trên fixture đại diện. Tổng dung lượng xấp xỉ lượt lưu × kích thước trung bình cộng chỉ mục/backup, không có giới hạn số lượt hay tự xóa theo ngày trong P0. Backup phải bảo toàn blob và FK.

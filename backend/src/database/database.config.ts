@@ -6,6 +6,8 @@ import { AddAuthAndProjectOwner1791240000000 } from './migrations/1791240000000-
 import { AddPMDecisions1791250000000 } from './migrations/1791250000000-add-pm-decisions.js';
 import { AddApplyAllocation1791260000000 } from './migrations/1791260000000-add-apply-allocation.js';
 import { AddTaskAssignment1791270000000 } from './migrations/1791270000000-add-task-assignment.js';
+import { AddRiskAssessments1791280000000 } from './migrations/1791280000000-add-risk-assessments.js';
+import { RiskAssessment } from '../projects/risk-assessment.entity.js';
 import { ApplicationResult } from '../projects/allocations/application-result.entity.js';
 import { ProjectAllocation } from '../projects/allocations/project-allocation.entity.js';
 import { DecisionAvailabilityEvidence } from '../projects/decisions/decision-availability-evidence.entity.js';
@@ -58,7 +60,7 @@ function createBaseOptions() {
     timezone: 'Z',
     logging: false,
     entities: [Project, Sprint, Task, Employee, Skill, EmployeeSkill, UserAccount, AuthSession, PMDecision,
-      DecisionAvailabilityEvidence, ProjectAllocation, ApplicationResult],
+      DecisionAvailabilityEvidence, ProjectAllocation, ApplicationResult, RiskAssessment],
     migrations: [
       CreateProjectSprintTaskFoundation1791120736172,
       CreateEmployeeSkillFoundation1791123398274,
@@ -69,6 +71,7 @@ function createBaseOptions() {
       AddPMDecisions1791250000000,
       AddApplyAllocation1791260000000,
       AddTaskAssignment1791270000000,
+      AddRiskAssessments1791280000000,
     ],
     migrationsRun: false,
     synchronize: false,

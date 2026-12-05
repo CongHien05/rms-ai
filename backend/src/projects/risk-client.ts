@@ -18,7 +18,7 @@ type RiskCounts = {
   openTasksMissingDeadline: number;
 };
 
-const riskFeatureNames = [
+export const riskFeatureNames = [
   'eligible_task_count',
   'blocked_task_count',
   'todo_task_count',
@@ -26,7 +26,7 @@ const riskFeatureNames = [
   'mean_days_to_due',
 ] as const;
 
-type RiskExplanation = {
+export type RiskExplanation = {
   intercept: number;
   logit: number;
   contributions: {
@@ -114,7 +114,7 @@ function isPrediction(
       probability >= 0 &&
       probability <= 1 &&
       typeof modelVersion === 'string' &&
-      modelVersion.trim().length > 0
+      modelVersion.trim().length > 0 && modelVersion.length <= 128
     );
   }
   return (
@@ -130,7 +130,7 @@ function isPrediction(
 
 @Injectable()
 export class RiskClient {
-  async predict(request: RiskRequest): Promise<RiskPrediction> {
+  async predict(request: RiskRequest, body = JSON.stringify(request)): Promise<RiskPrediction> {
     const token = process.env.RISK_SERVICE_TOKEN;
     if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token) || Buffer.from(token, 'base64url').toString('base64url') !== token) {
       throw new ServiceUnavailableException('Dịch vụ đánh giá rủi ro chưa được cấu hình.');
@@ -144,16 +144,17 @@ export class RiskClient {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Risk-Service-Token': token },
         redirect: 'manual',
-        body: JSON.stringify(request),
+        body,
         signal,
       });
-      payload = response.ok ? await response.json() : null;
+      payload = response.ok ? await readRiskResponse(response) : null;
     } catch (error) {
       if (signal.aborted) {
         throw new GatewayTimeoutException(
           'Dịch vụ đánh giá rủi ro phản hồi quá chậm.',
         );
       }
+      if (error instanceof BadGatewayException) throw error;
       if (error instanceof SyntaxError) {
         throw new BadGatewayException(
           'Dịch vụ đánh giá rủi ro trả dữ liệu sai định dạng.',
@@ -200,4 +201,22 @@ export class RiskClient {
       throw new ServiceUnavailableException('Địa chỉ dịch vụ đánh giá rủi ro không hợp lệ.');
     }
   }
+}
+
+async function readRiskResponse(response: Response): Promise<unknown> {
+  const reader = response.body?.getReader();
+  if (!reader) throw new SyntaxError('Empty response');
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 64 * 1024) {
+      void reader.cancel().catch(() => undefined);
+      throw new BadGatewayException('Phản hồi đánh giá vượt giới hạn dung lượng.');
+    }
+    chunks.push(value);
+  }
+  return JSON.parse(Buffer.concat(chunks, size).toString('utf8')) as unknown;
 }

@@ -22,6 +22,11 @@ import { Sprint } from './../src/sprints/sprint.entity.js';
 import { TaskStatus } from './../src/tasks/task-status.enum.js';
 import { Task } from './../src/tasks/task.entity.js';
 
+function riskDeadline(days: number) {
+  const assessmentDate = assessmentDateInVietnam(new Date());
+  return new Date(Date.parse(`${assessmentDate}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+}
+
 function employeeSkillKey(employeeId: string, skillId: string): string {
   return `${employeeId}:${skillId}`;
 }
@@ -236,11 +241,13 @@ describe('Backend foundations (e2e)', () => {
       .useValue({
         createQueryRunner: () => ({
           connect: async () => {}, startTransaction: async () => {}, commitTransaction: async () => {}, release: async () => {},
-          manager: { query(sql: string, [id]: [string]) {
-            if (sql.includes('FROM user_accounts')) return [auth.accounts.get(id)];
-            if (sql.includes('FROM auth_sessions')) return [auth.sessions.get(id)];
-            if (sql.includes('FROM projects')) return [projects.get(id)];
-            return [sprints.get(id)];
+          manager: { query(sql: string, [id]: [string?] = []) {
+            if (sql.includes('FROM user_accounts')) return [id && auth.accounts.get(id)];
+            if (sql.includes('FROM auth_sessions')) return [id && auth.sessions.get(id)];
+            if (sql.includes('FROM projects')) return [id && projects.get(id)];
+            if (sql.includes('AS completedAt')) return [{ completedAt: new Date().toISOString() }];
+            if (sql.startsWith('INSERT INTO risk_assessments')) return { affectedRows: 1 };
+            return [id && sprints.get(id)];
           }, getRepository(entity: unknown) {
             if (entity === Task) return { ...taskRepository, findOne: ({ where }: { where: Task }) => taskRepository.findOneBy(where) };
             if (entity === Sprint) return { ...sprintRepository, findOne: ({ where }: { where: Sprint }) => sprintRepository.findOneBy(where) };
@@ -251,10 +258,19 @@ describe('Backend foundations (e2e)', () => {
           } },
         }),
         manager: {
-          query: async (_sql: string, [_week, ids]: [string, readonly string[]]) => ids.flatMap(id => {
-            const row = employees.get(id);
-            return row ? [{ id, declaredWeek: row.availabilityWeekStart, declaredHours: row.availableHours, hours: null }] : [];
-          }),
+          query: async (sql: string, [scope, ids]: [string, readonly string[] | string]) => {
+            if (sql.includes('AS taskId')) {
+              if (projects.get(scope)?.pmAccountId !== ids) return [];
+              const capturedAt = new Date().toISOString();
+              const input = [...tasks.values()].filter(task => sprints.get(task.sprintId)?.projectId === scope);
+              return input.length ? input.map(task => ({ ...task, taskId: task.id, projectId: scope, capturedAt }))
+                : [{ taskId: null, projectId: scope, capturedAt }];
+            }
+            return typeof ids === 'string' ? [] : ids.flatMap(id => {
+              const row = employees.get(id);
+              return row ? [{ id, declaredWeek: row.availabilityWeekStart, declaredHours: row.availableHours, hours: null }] : [];
+            });
+          },
         },
         isInitialized: false,
       })
@@ -527,8 +543,8 @@ describe('Backend foundations (e2e)', () => {
     } as Sprint);
     sprints.set(sprintB, { id: sprintB, projectId: projectB } as Sprint);
     const ownTasks = [
-      { sprintId: sprintA, status: TaskStatus.TODO, dueDate: '2026-11-25' },
       { sprintId: anotherSprintA, status: TaskStatus.DONE, dueDate: null },
+      { sprintId: sprintA, status: TaskStatus.TODO, dueDate: riskDeadline(1) },
     ];
     for (const task of [
       ...ownTasks,
@@ -559,6 +575,7 @@ describe('Backend foundations (e2e)', () => {
       expect(result.body).toEqual({
         ...prediction,
         assessmentDate: result.body.assessmentDate,
+        assessmentId: expect.any(String), capturedAt: expect.any(String), completedAt: expect.any(String),
       });
       expect(predict).toHaveBeenCalledOnce();
       expect(predict.mock.calls[0][0]).toMatch(/\/risk\/predict$/);
@@ -582,7 +599,7 @@ describe('Backend foundations (e2e)', () => {
     const taskId = randomUUID();
     projects.set(projectId, { id: projectId, name: 'Risk Project', pmAccountId: pmId } as Project);
     sprints.set(sprintId, { id: sprintId, projectId } as Sprint);
-    tasks.set(taskId, { id: taskId, sprintId, dueDate: '2026-11-25', status: TaskStatus.BLOCKED } as Task);
+    tasks.set(taskId, { id: taskId, sprintId, dueDate: riskDeadline(7), status: TaskStatus.BLOCKED } as Task);
     const core = {
       projectId, status: 'scored', probability: 0.2637220822888594, modelVersion: 'synthetic-logreg-v1',
       eligibleTaskCount: 1, openTasksMissingDeadline: 0,

@@ -6,6 +6,8 @@ import { Task } from '../tasks/task.entity.js';
 import { ProjectResourceRecommendationService } from './project-resource-recommendation.service.js';
 import { Project } from './project.entity.js';
 import { ProjectRiskService } from './project-risk.service.js';
+import { ProjectRiskHistory } from './project-risk-history.service.js';
+import { PortfolioController } from './portfolio.controller.js';
 import { ProjectsController } from './projects.controller.js';
 import { ProjectsService } from './projects.service.js';
 import { ProjectSimulationService } from './project-simulation.service.js';
@@ -24,10 +26,11 @@ import { ProjectResourceOptimizationService } from './optimization/project-resou
     EmployeesModule,
     SkillsModule,
   ],
-  controllers: [ProjectsController, ProjectDecisionsController, ProjectAllocationsController],
+  controllers: [ProjectsController, ProjectDecisionsController, ProjectAllocationsController, PortfolioController],
   providers: [
     ProjectsService,
     ProjectRiskService,
+    ProjectRiskHistory,
     ProjectResourceRecommendationService,
     ProjectSimulationService,
     ProjectDecisionsService,

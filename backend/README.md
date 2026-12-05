@@ -27,7 +27,13 @@ Repository khởi tạo TypeScript với framework [Nest](https://github.com/nes
 
 ## Chạy showcase Windows hiện hành
 
-Dùng Node 24 LTS từ 24.15.0 và `npm ci --engine-strict`. Showcase 010 dùng chín migration trên instance MariaDB loopback riêng. [Startup hiện hành](../chapter-09-ai-technical-documentation/docs/product-walkthrough.md#khởi-động-windows). Quy trình `.env.demo` và tám migration được lưu ở [runbook lịch sử 007](../specs/007-mvp-finalization/quickstart.md).
+Dùng Node 24 LTS từ 24.15.0 và `npm ci --engine-strict`. Showcase 011 dùng 10 migration trên instance MariaDB loopback riêng. [Startup hiện hành](../chapter-09-ai-technical-documentation/docs/product-walkthrough.md#khởi-động-windows) · [Runbook lịch sử 007](../specs/007-mvp-finalization/quickstart.md).
+
+### Risk và Portfolio 011
+
+`POST /projects/:projectId/risk-assessments` giữ core 004/010 và trả ID sau khi lưu. History, detail và comparison kiểm PM owner. `GET /portfolio/overview` chỉ đọc dữ liệu thuộc PM đang gọi. `RISK_SCORING_PROFILE` chọn profile 004 đã xác minh hoặc `unverified` khi chưa xác minh được artifact đang triển khai. [Risk API](../specs/011-ai-risk-intelligence/contracts/risk-assessment-api.md) · [Portfolio API](../specs/011-ai-risk-intelligence/contracts/portfolio-api.md).
+
+`migration:revert` của 011 xóa bảng `risk_assessments` và lịch sử đã ghi. Khi cần rollback ứng dụng, giữ schema additive và backup trước khi cân nhắc rollback schema. [Migration và rollback](../chapter-09-ai-technical-documentation/docs/milestone-011-release-notes.md#triển-khai-và-rollback).
 
 ## Thiết lập dự án
 

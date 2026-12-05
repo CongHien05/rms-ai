@@ -508,6 +508,16 @@ Kết quả kiểm thử trên dữ liệu nguồn lực hiện có chỉ chứn
 đọc của demo. Bất biến đầy đủ của AC-US-03-02 trên `ProjectAllocation`
 tiếp tục chờ mô hình phân bổ vận hành và bằng chứng tương ứng.
 
+## Tiêu chí nguồn Milestone 011
+
+| Tiêu chí | Điều kiện và thao tác | Kết quả quan sát được |
+| --- | --- | --- |
+| AC-US-011-01 · Lưu và độ mới | PM owner đánh giá trên Task hợp lệ, gồm ca scored, thiếu hạn, rỗng cửa sổ, lỗi upstream, lỗi ghi và gửi lặp. Tải lại sau khi DEV đổi Task hoặc ngày Việt Nam đổi. | Mỗi lượt đã xác nhận có đúng một bản ghi bất biến trên đầu vào đã gửi. Unscored có xác suất trống. Lỗi được báo riêng. Phân biệt kết quả phù hợp, cần đánh giá lại, độ mới chưa xác định và chưa đánh giá. |
+| AC-US-011-02 · Lịch sử, so sánh và xu hướng | PM owner mở chi tiết và so hai lượt cùng Project, gồm cặp tương thích, khác model/schema, thiếu XAI, unscored và ca đăng nhập lại. | Ý nghĩa score, thời điểm, model, feature/XAI có nguồn được giữ. Delta chỉ có khi tương thích. Trend của từng Project ngắt ở unscored và ranh giới model không tương thích. Người ngoài scope không đọc được. |
+| AC-US-011-03 · Danh mục | Hai PM có các Project, Sprint, Task và latest Risk khác nhau, gồm Project rỗng hoặc chưa đánh giá. Mở dashboard và điều hướng vào Project. | Đếm đúng theo owner, hiển thị mẫu số DONE và latest theo mốc snapshot, tách chưa đánh giá, cần đánh giá lại, unscored và freshness chưa xác định. Mở/tải lại không khởi chạy inference. |
+
+Phạm vi này cụ thể hóa freshness đối với tín hiệu Task 004. `AC-US-01-03` vẫn giữ `TBD` ở phạm vi dự báo bàn giao toàn Project. `AC-US-01-01` vẫn OPEN. [Decision Log](user-stories.md#quyết-định-phạm-vi-milestone-011) · [Ma trận Gate 2](../../specs/011-ai-risk-intelligence/checklists/acceptance.md).
+
 ## Giới hạn nghiệm thu
 
 Mỗi story có tình huống thành công; các nhánh thiếu căn cứ được ghi rõ thay vì tự tạo quy tắc nghiệp vụ. Nguyên tắc thể hiện kết quả rỗng, dữ liệu thiếu và không ép đưa ứng viên không phù hợp đã được xác nhận; tiêu chí phù hợp vẫn TBD. Các tình huống TBD chưa có kết quả kỳ vọng hoàn chỉnh. Bảy mục tiêu người dùng, ranh giới DEV/PM/HR và quyền quyết định của PM được mô tả nhất quán, nhưng còn cần nhóm chốt TBD trước khi nghiệm thu đầy đủ các nhánh tương ứng.

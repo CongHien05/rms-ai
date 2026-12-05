@@ -95,11 +95,11 @@ function instrument(app) {
 
 export async function withRuntime(mode, scenario, options = {}) {
   const root = await realpath(resolve(options.root ?? process.env.RMS009_RUN_DIR ?? '.'));
-  assert.match(root.replaceAll('\\', '/'), /\/\.local\/(?:mvp009\/gate3-[a-z0-9]+|mvp010\/gate3-[a-z0-9-]+)$/i);
-  const dbName = mode === 'chrome' ? 'db-chrome' : 'db';
+  assert.match(root.replaceAll('\\', '/'), /\/\.local\/(?:mvp009\/gate3-[a-z0-9]+|mvp010\/gate3-[a-z0-9-]+|mvp011\/gate3)$/i);
+  const dbName = options.compatibility ? 'db-compat' : mode === 'chrome' ? 'db-chrome' : 'db';
   const datadir = await realpath(resolve(root, dbName));
   assert.equal(datadir, resolve(root, dbName));
-  const evidencePath = resolve(root, 'evidence', mode);
+  const evidencePath = resolve(root, 'evidence', options.compatibility ? 'compatibility' : mode);
   await mkdir(evidencePath, { recursive: true });
   const backendRoot = process.cwd();
   assert.ok(process.env.RMS009_XAMPP_MYSQL, 'Set RMS009_XAMPP_MYSQL to the XAMPP MariaDB installation.');
@@ -148,7 +148,7 @@ export async function withRuntime(mode, scenario, options = {}) {
     const seed = baselineSeed ?? JSON.parse(run(['dist/database/seed-showcase.js', '--schema', schema]).trim());
     assert.equal(seed.schema, schema);
     const [[migrationCount]] = await db.query('SELECT COUNT(*) AS n FROM migrations');
-    assert.equal(Number(migrationCount.n), 9);
+    assert.equal(Number(migrationCount.n), options.expectedMigrations ?? 9);
     const [engines] = await db.execute(
       "SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME IN ('employees','project_allocations','employee_skills')", [schema]);
     assert.equal(engines.length, 3);

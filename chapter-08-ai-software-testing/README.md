@@ -1,5 +1,13 @@
 # Chapter 8 — AI trong Kiểm thử Phần mềm
 
+## Milestone 011 — Kiểm chứng Gate 3
+
+**GATE 3 PASS — AI RISK INTELLIGENCE COMPLETE · 06/12/2026.** 16/16 task P0, 13/13 FR/AC và 20/20 AT. Hồi quy **357/357** gồm 68 Frontend, 220 Backend unit, 54 HTTP E2E dùng doubles và 15 AI. Build/lint hai app và ba checksum AI đạt. [Checklist](../specs/011-ai-risk-intelligence/checklists/acceptance.md) · [Quickstart](../specs/011-ai-risk-intelligence/quickstart.md).
+
+MariaDB 10.4.32 kiểm nâng 9→10 trên clone 010, backup/restore, down/up, FK/index/unique, canonical bytes và SHA-256. Kiểm rollback, lost ACK, duplicate cùng key, response đảo thứ tự, thay Task khi chờ inference, chuyển ngày VN và RBAC. Đối chiếu dashboard với SQL cho hai PM và kiểm 0 inference khi đọc. Chrome 158.0.8127.108 cùng FastAPI thật xác nhận luồng PM/HR/DEV, XAI, comparison, trend, reload/login, failure và 18 PNG. Chạy chéo UI/Backend 010–011 đạt. [Báo cáo Gate 3](../chapter-09-ai-technical-documentation/docs/milestone-011-risk-intelligence-gate3.md).
+
+Final Review xác nhận khớp 315 tệp Gate 3 trước cập nhật tài liệu, 21 tệp bằng chứng và ba checksum AI. Mã ứng dụng và suite Gate 3 khớp manifest, do đó dùng lại kết quả 357/357. Build/lint hai app được chạy lại. Lượt bổ sung trên schema riêng kiểm DEV ghi đồng thời với inference, GET lịch sử đến muộn khi đổi Project và đảo chiều comparison. [Final Review 011](../chapter-09-ai-technical-documentation/docs/milestone-011-release-notes.md#final-review-và-bằng-chứng).
+
 ## Milestone 010 — Kiểm chứng Gate 3
 
 **GATE 3 PASS — CLOSED-LOOP WORKFLOW COMPLETE · 05/12/2026.** Người phụ trách
