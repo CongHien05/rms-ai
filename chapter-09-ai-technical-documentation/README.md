@@ -1,5 +1,17 @@
 # Chapter 9 — AI trong việc sinh tài liệu kỹ thuật
 
+## Bàn giao Gate 3 và Final Review Milestone 012
+
+**MULTI-WEEK RESOURCE PLANNING · 06/12/2026.** Technical Lead chấp thuận Gate 2 có điều kiện. Codex triển khai hồ sơ 012, đối chiếu 18/18 P0, 13/13 FR/AC, 20/20 AT và 364/364 test. Migration, concurrency, Browser E2E và tương thích 011/012 có bằng chứng trên môi trường cô lập. Người phụ trách cho phép phát hành sau Final Review. [Release notes](docs/milestone-012-release-notes.md) · [Evidence](../chapter-08-ai-software-testing/README.md#milestone-012--kiểm-chứng-gate-3) · [Walkthrough](docs/product-walkthrough.md).
+
+## Bàn giao Gate 2 Milestone 012
+
+**GATE 2 READY — MULTI-WEEK RESOURCE PLANNING** · 06/12/2026. Technical Lead review Gate 1 **APPROVED WITH CONDITIONS**, người phụ trách cho phép hoàn thiện Gate 2. Codex đối chiếu D012-01–D012-06, chốt phạm vi ghi HR bốn tuần theo brief và ghi riêng lựa chọn migration, revision và tương thích cần review. Hồ sơ có 13 FR/AC, 20 AT và 18 tác vụ. Hồi quy 357/357 chạy lại trên `527a20e`. Chờ Technical Lead review trước Gate 3. [Đặc tả](../specs/012-multi-week-resource-planning/spec.md) · [Quyết định](../specs/012-multi-week-resource-planning/decisions.md) · [Nghiệm thu](../specs/012-multi-week-resource-planning/checklists/acceptance.md).
+
+## Bàn giao Gate 1 Milestone 012
+
+**GATE 1 READY — MULTI-WEEK RESOURCE PLANNING** · 06/12/2026. Người phụ trách cho phép audit trên release 011 `527a20e`. Codex kiểm kê các đường đọc/ghi slot Availability, đối chiếu luồng PM/HR/DEV và đề xuất chuyển khai báo sang Employee–Week với giờ exact. Hồi quy chạy lại đạt 357/357 và ba checksum AI khớp. Các quyết định D012-01–D012-06 và nghiệm thu trên clone 011 chờ review. [Báo cáo audit 012](docs/milestone-012-resource-planning-audit.md).
+
 ## Bàn giao release 011
 
 Technical Lead chấp thuận có điều kiện. Codex rà diff, tài liệu và evidence Gate 3, xác minh hồi quy 357/357 khớp ứng viên, chạy lại build/lint và đồng bộ tài liệu hiện hành. [Final Review và release notes](docs/milestone-011-release-notes.md) · [Walkthrough 011](docs/product-walkthrough.md).

@@ -30,3 +30,17 @@ export function isAvailabilityWeekStart(value: string): boolean {
 export function isStoredWeekStart(value: string): boolean {
   return isAvailabilityWeekStart(value) && value >= '1000-01-01';
 }
+
+export function shiftAvailabilityDate(date: string, days: number): string {
+  const shifted = new Date(`${date}T00:00:00Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().split('T')[0];
+}
+
+export function availabilityHorizon(currentWeekStart: string) {
+  return { currentWeekStart, lastEditableWeekStart: shiftAvailabilityDate(currentWeekStart, 21) };
+}
+
+export function isEditableAvailabilityWeek(weekStart: string, horizon: ReturnType<typeof availabilityHorizon>) {
+  return weekStart >= horizon.currentWeekStart && weekStart <= horizon.lastEditableWeekStart;
+}

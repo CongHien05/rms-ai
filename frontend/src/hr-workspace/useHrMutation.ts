@@ -9,7 +9,7 @@ function describeError(status: number, value: unknown): Feedback {
   if (body.code === 'AVAILABILITY_BELOW_ALLOCATED' && typeof body.allocatedHoursExact === 'string') {
     return { message: `Giờ khai báo phải ít nhất bằng ${displayExactHours(body.allocatedHoursExact)} giờ đã phân bổ.`, reload: false }
   }
-  const reload = status >= 500 || status === 404 ||
+  const reload = status >= 500 || status === 404 || status === 428 ||
     body.code === 'AVAILABILITY_WEEK_MISMATCH' || body.code === 'AVAILABILITY_STALE'
   const message = Array.isArray(body.message) ? body.message.filter(item => typeof item === 'string').join(' ')
     : typeof body.message === 'string' ? body.message : ''

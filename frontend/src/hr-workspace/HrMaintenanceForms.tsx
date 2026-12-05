@@ -80,20 +80,25 @@ function AssignSkillForm({ employeeId, onSaved, reload }: { employeeId: string; 
   )
 }
 
-export function EmployeeMaintenance({ employeeId, name, weekStart, declared, allocated, onUpdated, onClose, reload }: {
+export function EmployeeMaintenance({ employeeId, name, weekStart, declared, allocated, revision, editable, onSaving, onUpdated, onClose, reload }: {
   employeeId: string
   name: string
   weekStart: string
   declared: string | null
   allocated: string
+  revision: number | null | undefined
+  editable: boolean
+  onSaving: () => void
   onUpdated: (message: string) => void
   onClose: () => void
   reload: () => void
 }) {
   const [hours, setHours] = useState(declared === null ? '' : exactHoursInput(declared))
   const heading = useRef<HTMLHeadingElement>(null)
-  const { submit, pending, error } = useHrMutation()
+  const { submit, pending, error, clearError } = useHrMutation()
   const exact = parseAvailabilityInput(hours)
+  const validRevision = revision === null || (typeof revision === 'number' && Number.isSafeInteger(revision) && revision >= 1 && revision <= 4_294_967_295)
+  const canEdit = editable && validRevision && (revision === null) === (declared === null)
   useEffect(() => { heading.current?.focus() }, [])
   return (
     <section className="hr-maintenance" aria-labelledby="employee-maintenance-title">
@@ -105,18 +110,21 @@ export function EmployeeMaintenance({ employeeId, name, weekStart, declared, all
         <AssignSkillForm employeeId={employeeId} onSaved={() => onUpdated('Đã gắn kỹ năng.')} reload={reload} />
         <form className="panel hr-form" aria-label="Cập nhật quỹ giờ" onSubmit={event => {
           event.preventDefault()
-          if (exact === undefined) return
+          if (!canEdit || exact === undefined) return
+          onSaving()
           void submit(`/api/employees/${employeeId}/availability`, 'PATCH', {
-            weekStart, declaredHoursExact: exact, expectedDeclaredHoursExact: declared,
+            weekStart, declaredHoursExact: exact, expectedDeclaredHoursExact: declared, expectedRevision: revision,
           }, () => onUpdated('Đã cập nhật quỹ giờ.'))
         }}>
           <h3>Cập nhật quỹ giờ</h3>
-          <p className="muted">Tuần hiện tại từ {formatCalendarDate(weekStart)} · Đã phân bổ {displayExactHours(allocated)} giờ</p>
-          <label>Giờ khai báo<input inputMode="decimal" required value={hours} disabled={pending} onChange={event => setHours(event.target.value)} /></label>
-          <p className="muted">Từ 0 đến 168 giờ, tối đa hai chữ số thập phân. Khi chuyển tuần, khai báo hợp lệ sẽ thay khai báo tuần trước.</p>
+          <p className="muted">Tuần từ {formatCalendarDate(weekStart)} · Đã phân bổ {displayExactHours(allocated)} giờ</p>
+          <p className="muted">Khai báo đã lưu {declared === null ? '· Chưa có' : `· ${displayExactHours(declared)} giờ`}</p>
+          <label>Giờ khai báo<input inputMode="decimal" required value={hours} disabled={pending || !canEdit} onChange={event => setHours(event.target.value)} /></label>
+          {canEdit ? <p className="muted">Từ 0 đến 168 giờ, tối đa hai chữ số thập phân.</p>
+            : <p className="muted">Chỉ đọc cho đến khi có thể xác nhận phiên bản của tuần được chọn.</p>}
           {hours.trim() && exact === undefined && <p className="muted" role="status">Số giờ nằm ngoài định dạng hoặc giới hạn cho phép.</p>}
-          <button className="button button--primary" type="submit" disabled={pending || exact === undefined || error?.reload}>{pending ? 'Đang lưu…' : 'Lưu quỹ giờ'}</button>
-          <SaveFeedback error={error} reload={reload} />
+          <button className="button button--primary" type="submit" disabled={!canEdit || pending || exact === undefined || error?.reload}>{pending ? 'Đang lưu…' : 'Lưu quỹ giờ'}</button>
+          <SaveFeedback error={error} reload={() => { reload(); clearError() }} />
         </form>
       </div>
     </section>

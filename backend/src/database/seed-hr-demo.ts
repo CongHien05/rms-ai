@@ -1,5 +1,7 @@
 import { EmployeeSkill } from '../employee-skills/employee-skill.entity.js';
-import { getAvailabilityWeek } from '../employees/availability-week.js';
+import { getAvailabilityWeek, shiftAvailabilityDate } from '../employees/availability-week.js';
+import { decimalFromNumber, decimalText } from '../employees/decimal-hours.js';
+import { EmployeeAvailability } from '../employees/employee-availability.entity.js';
 import { Employee } from '../employees/employee.entity.js';
 import { Skill } from '../skills/skill.entity.js';
 import dataSource from './data-source.js';
@@ -29,14 +31,13 @@ if (dataSource.options.database !== 'rms_ai_pm_dev') {
 }
 
 const { weekStart } = getAvailabilityWeek();
-const previousMonday = new Date(`${weekStart}T00:00:00Z`);
-previousMonday.setUTCDate(previousMonday.getUTCDate() - 7);
-const previousWeekStart = previousMonday.toISOString().slice(0, 10);
+const previousWeekStart = shiftAvailabilityDate(weekStart, -7);
 
 await dataSource.initialize();
 try {
   const counts = await dataSource.transaction(async (manager) => {
     const employees = manager.getRepository(Employee);
+    const availability = manager.getRepository(EmployeeAvailability);
     const skills = manager.getRepository(Skill);
     const links = manager.getRepository(EmployeeSkill);
     const counts = { employees: 0, skills: 0, links: 0 };
@@ -65,14 +66,11 @@ try {
       await employees.insert({
         id: demo.id,
         displayName: `[Demo HR] ${demo.name}`,
-        availableHours: demo.hours,
-        availabilityWeekStart:
-          demo.hours === null
-            ? null
-            : demo.previousWeek
-              ? previousWeekStart
-              : weekStart,
       });
+      if (demo.hours !== null) {
+        await availability.insert({ employeeId: demo.id, weekStart: demo.previousWeek ? previousWeekStart : weekStart,
+          declaredHoursExact: decimalText(decimalFromNumber(demo.hours)), revision: 1 });
+      }
       counts.employees++;
       const employeeSkills = demo.skills.map((index) => ({
         employeeId: demo.id,

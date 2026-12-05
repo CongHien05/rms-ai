@@ -1,4 +1,4 @@
-import { currentWeekStart } from './projectWeek'
+import { currentWeekStart, isPlanningWeek, lastPlanningWeek } from './projectWeek'
 import { apiFetch } from '../auth/session.ts'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
@@ -13,7 +13,7 @@ import { CapacityBar } from './CapacityBar'
 import type { Allocation } from './allocationRequest'
 
 type Skill = { id: string; name: string }
-type Criteria = { skillId: string; weekStart: string; hours: string }
+type Criteria = { skillId: string; hours: string }
 type Candidate = {
   employeeId: string
   displayName: string
@@ -37,15 +37,16 @@ type Result =
   | { status: 'ready'; data: Recommendation; observedAllocations: number }
 
 const hoursFormat = new Intl.NumberFormat('vi-VN', { maximumSignificantDigits: 15 })
-export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onShowHistory, initial, workflowTarget, onOpenWorkflow, allocations }: {
+export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onShowHistory, initial, workflowTarget, onOpenWorkflow, allocations,
+  weekStart, onWeekChange, weekLocked }: {
   projectId: string; onDecisionSaved: () => void; onShowHistory: () => void; initial?: Criteria;
   workflowTarget: HTMLElement | null; onOpenWorkflow: () => void
   allocations: Allocation[]
+  weekStart: string; onWeekChange: (week: string) => void; weekLocked: boolean
 }) {
   const { state: skills, retry: retrySkills } = useHrData<Skill[]>('/api/skills')
   const [criteria, setCriteria] = useState<Criteria>(() => initial ?? ({
     skillId: '',
-    weekStart: currentWeekStart(),
     hours: '',
   }))
   const [fieldError, setFieldError] = useState('')
@@ -77,14 +78,14 @@ export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onS
     if (active.current) return
     setResult({ status: 'idle' })
     setFieldError('')
-    const { skillId, weekStart } = criteria
+    const { skillId } = criteria
     const requiredHours = Number(criteria.hours)
     if (!skillId) {
       setFieldError('Hãy chọn kỹ năng cần hỗ trợ.')
       return
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart) || new Date(`${weekStart}T00:00:00Z`).getUTCDay() !== 1) {
-      setFieldError('Hãy chọn ngày thứ Hai bắt đầu tuần.')
+    if (!isPlanningWeek(weekStart)) {
+      setFieldError('Chọn thứ Hai trong tuần hiện tại hoặc ba tuần tiếp theo.')
       return
     }
     if (!Number.isFinite(requiredHours) || requiredHours <= 0) {
@@ -111,6 +112,7 @@ export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onS
         throw new Error('Resource recommendation request failed.')
       }
       const recommendation: Recommendation = await response.json()
+      if (recommendation.weekStart !== weekStart || recommendation.skill?.id !== skillId) throw new Error('Recommendation scope mismatch.')
       if (!request.signal.aborted) setResult({ status: 'ready', data: recommendation,
         observedAllocations: allocations.filter(row => row.weekStart === recommendation.weekStart).length })
     } catch {
@@ -155,8 +157,8 @@ export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onS
           </label>
           <label>
             Tuần bắt đầu (thứ Hai)
-            <input type="date" required value={criteria.weekStart}
-              onChange={event => updateCriteria('weekStart', event.target.value)} />
+            <input type="date" required min={currentWeekStart()} max={lastPlanningWeek()} disabled={weekLocked} value={weekStart}
+              onChange={event => onWeekChange(event.target.value)} />
           </label>
           <label>
             Số giờ cần hỗ trợ

@@ -15,6 +15,7 @@ import { configureApp } from '../../dist/app-config.js';
 import { PasswordHasher } from '../../dist/auth/password.js';
 import { AvailabilityUpdateService } from '../../dist/employees/availability-update.service.js';
 import { getAvailabilityWeek } from '../../dist/employees/availability-week.js';
+import { ProjectAllocationsService } from '../../dist/projects/allocations/project-allocations.service.js';
 
 export function start(file, args, cwd, env = process.env) {
   const child = spawn(file, args, { cwd, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -47,9 +48,23 @@ export async function waitFor(check, label, child) {
 
 // These hooks instrument the real QueryRunner in the test-only Nest process.
 // Tagged traffic is accepted only by this disposable harness on loopback.
-function instrument(app) {
+function instrument(app, useTestClock = false) {
   const tagged = new AsyncLocalStorage();
   const hooks = new Map();
+  const RealDate = globalThis.Date;
+  if (useTestClock) {
+    const allocationClock = new AsyncLocalStorage();
+    const allocations = app.get(ProjectAllocationsService);
+    const apply = allocations.apply.bind(allocations);
+    allocations.apply = (...args) => allocationClock.run(hooks.get(tagged.getStore())?.now, () => apply(...args));
+    globalThis.Date = class extends RealDate {
+      constructor(...args) {
+        const simulated = args.length ? undefined : allocationClock.getStore()?.();
+        super(...(simulated === undefined ? args : [simulated]));
+      }
+      static now() { return allocationClock.getStore()?.() ?? RealDate.now(); }
+    };
+  }
   app.use((req, _res, next) => tagged.run(req.headers['x-rms009-test'], next));
   const source = app.get(DataSource);
   const create = source.createQueryRunner.bind(source);
@@ -65,7 +80,7 @@ function instrument(app) {
       await hook.beforeQuery?.(sql);
       if (employeeLock) await hook.beforeEmployeeLock?.();
       const result = await query(...args);
-      if (employeeLock) await hook.afterEmployeeLock?.();
+      if (employeeLock) await hook.afterEmployeeLock?.(query);
       await hook.afterQuery?.(sql);
       return result;
     };
@@ -90,13 +105,13 @@ function instrument(app) {
   const updates = app.get(AvailabilityUpdateService);
   const currentWeek = updates.currentWeekStart.bind(updates);
   updates.currentWeekStart = () => hooks.get(tagged.getStore())?.week?.() ?? currentWeek();
-  return hooks;
+  return { hooks, restore: () => { if (useTestClock) globalThis.Date = RealDate; } };
 }
 
 export async function withRuntime(mode, scenario, options = {}) {
   const root = await realpath(resolve(options.root ?? process.env.RMS009_RUN_DIR ?? '.'));
-  assert.match(root.replaceAll('\\', '/'), /\/\.local\/(?:mvp009\/gate3-[a-z0-9]+|mvp010\/gate3-[a-z0-9-]+|mvp011\/gate3)$/i);
-  const dbName = options.compatibility ? 'db-compat' : mode === 'chrome' ? 'db-chrome' : 'db';
+  assert.match(root.replaceAll('\\', '/'), /\/\.local\/(?:mvp009\/gate3-[a-z0-9]+|mvp010\/gate3-[a-z0-9-]+|mvp01[12]\/gate3)$/i);
+  const dbName = options.compatibility ? 'db-compat' : mode === 'chrome' ? 'db-chrome' : mode === 'migration' ? 'db-migration' : 'db';
   const datadir = await realpath(resolve(root, dbName));
   assert.equal(datadir, resolve(root, dbName));
   const evidencePath = resolve(root, 'evidence', options.compatibility ? 'compatibility' : mode);
@@ -116,7 +131,7 @@ export async function withRuntime(mode, scenario, options = {}) {
   const rootConfig = { host, port: ports.db, user: 'root', password: '', connectTimeout: 1800 };
   const mysql = start(resolve(xampp, 'bin/mysqld.exe'), ['--no-defaults', `--basedir=${xampp}`, `--datadir=${datadir}`,
     `--bind-address=${host}`, `--port=${ports.db}`, '--console'], root);
-  let admin, db, app, ownsServer = false;
+  let admin, db, app, restoreClock, ownsServer = false;
   const evidence = { mode, schema, ports, observations: {} };
   try {
     admin = await waitFor(() => createConnection(rootConfig), 'MariaDB isolated start', mysql);
@@ -168,7 +183,8 @@ export async function withRuntime(mode, scenario, options = {}) {
     assert.equal(week, seed.weekStart);
     app = await NestFactory.create(AppModule, { logger: ['error'] });
     configureApp(app);
-    const hooks = instrument(app);
+    const { hooks, restore } = instrument(app, options.testClock);
+    restoreClock = restore;
     await app.listen(ports.api, host);
     const sessions = new Map();
     async function http(role, method, path, expected, payload, headers = {}) {
@@ -198,6 +214,7 @@ export async function withRuntime(mode, scenario, options = {}) {
     await writeFile(resolve(evidencePath, 'result.json'), JSON.stringify(evidence, null, 2) + '\n');
     console.log(`PASS ${mode} ${schema} on ${server.version}`);
   } finally {
+    restoreClock?.();
     await app?.close();
     await db?.end();
     if (ownsServer) await admin.query('SHUTDOWN').catch(() => {});

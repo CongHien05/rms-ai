@@ -1,5 +1,34 @@
 # Chapter 8 — AI trong Kiểm thử Phần mềm
 
+## Milestone 012 — Kiểm chứng Gate 3
+
+**Gate 3 PASS · 06/12/2026.** Đạt 18/18 P0, 13/13 FR/AC và 20/20 AT trên baseline 011 `527a20e`. Bộ test tự động đạt **364/364**, gồm 357 ca baseline và 7 ca mới. Frontend 71, Backend unit 223, HTTP E2E dùng doubles 55, AI 15. Backend/Frontend build, lint và ba SHA-256 AI đạt. [Runner và lệnh](../specs/012-multi-week-resource-planning/quickstart.md) · [Release notes](../chapter-09-ai-technical-documentation/docs/milestone-012-release-notes.md).
+
+| AT-012 | Bằng chứng trên ứng viên |
+| --- | --- |
+| 01 | MariaDB clone 011 nâng 10→11, ledger/PK/FK/index/EXPLAIN và digest các bảng cũ khớp. Seed ứng viên chạy trên schema mới. |
+| 02 | SQL và HR GET giữ `301e-3`, precision sâu, 0, hơn 168h, quá khứ, tương lai, over-allocation và Allocation có declaration vắng. |
+| 03 | Half-pair, ngày sai, âm, tràn số, DDL thiếu ledger và nguồn đổi sau preflight chặn cutover. Restore/reapply đạt. Down từ chối nhiều tuần, revision đổi hoặc dữ liệu nghiệp vụ lệch. |
+| 04 | HR đọc W0…W+3, tạo hai tuần, sửa riêng và đối chiếu sau reload. Tuần lịch sử và tuần tương lai ngoài horizon chỉ đọc. |
+| 05 | Kiểm thứ Hai, giao thừa tuần Việt Nam, hai biên W0/W+3, từ chối W−1/W+4, giờ 0/168 và input sai kiểu/miền/scale. |
+| 06 | Hai Project/Skill tổng `0.1+0.2` thành `3e-1`. Floor bằng mức đã Apply được chấp nhận. Missing, zero và over-allocated phân biệt. |
+| 07 | Hai HR create/update cùng tuần có một bản commit với revision phù hợp. Khác tuần commit độc lập. ABA bị từ chối. No-op giữ timestamp. |
+| 08 | MariaDB quan sát chờ khóa ở hai thứ tự create/Apply, reduce/Apply và hai PM. Apply khác tuần độc lập. Receipt/replay khớp. |
+| 09 | HR đang chờ khóa hoặc sau DML khi rollover, Apply chọn `appliedAt` sau khóa, deadlock MariaDB 1213, lock timeout và lỗi rollback/lost ACK có đối chiếu. |
+| 10 | Recommendation và Optimization đọc đúng số giờ của từng tuần. Chrome đổi tuần hủy phương án cũ và bỏ response Recommendation đến muộn. |
+| 11 | Proof sai tuần bị chặn. What-if giữ nguyên digest. REJECT và ACCEPT chưa Apply giữ Allocation. Đổi quỹ cùng tuần làm stale, sửa tuần khác giữ hợp lệ. |
+| 12 | Future Apply giữ đúng tuần/giờ. Rollover chặn Apply mới của tuần cũ. Replay của allocation đã commit trả đúng receipt. |
+| 13 | DEV dùng scope phiên. GET query giả và HR mutation từ PM/DEV bị chặn. Dữ liệu lịch sử và tổng fixed qua trang. |
+| 14 | Oracle MariaDB đối chiếu tổng lớn hơn `Number.MAX_VALUE`, allocated của người thiếu khai báo, over-allocation, tỷ lệ và mẫu 0. Chrome lọc roster không đổi totals. |
+| 15 | UI dùng W0…W+3. API PM/DEV giữ shape và miền tuần cũ. Decision và Apply cho declaration hợp lệ ngoài horizon chạy được. |
+| 16 | Future Apply chưa cấp eligibility ở W0. Qua rollover, Task Assignment dùng đúng tuần và giữ assignment đã ghi. DEV đúng scope vẫn kiểm revision/status. |
+| 17 | Chrome 1366×768 và 390 px qua HR → PM → Future Apply → HR/DEV. Quỹ tương lai còn 15h sau Apply 2h, W0 nguyên. Đối chiếu SQL, history, reload và đăng nhập lại. |
+| 18 | UI 011/Backend 012 đọc roster, writer thiếu revision nhận 428. UI 012/Backend 011 đọc tương thích và không gửi PATCH. UI 012 giữ draft qua conflict/reload. |
+| 19 | Migration digest, 010 closed-loop và 011 Risk History, freshness, XAI, trend, comparison, Portfolio cùng FastAPI thật. Mở dashboard có 0 inference. |
+| 20 | Full regression, build/lint, ba checksum, links và diff. Chrome kiểm loader, empty, error, xung đột, điều hướng/bàn phím và tràn ngang ở hai kích thước. |
+
+Runner lưu `result.json` và ảnh dưới `.local/mvp012/gate3/evidence/`. 32 ảnh luồng chính nằm trong `chrome/`, hai ảnh tương thích nằm trong `compatibility/`. Backup, profile browser và ảnh chỉ lưu local. Manifest ứng viên và manifest kiểm cây merge nằm cùng thư mục evidence. [Checklist](../specs/012-multi-week-resource-planning/checklists/acceptance.md).
+
 ## Milestone 011 — Kiểm chứng Gate 3
 
 **GATE 3 PASS — AI RISK INTELLIGENCE COMPLETE · 06/12/2026.** 16/16 task P0, 13/13 FR/AC và 20/20 AT. Hồi quy **357/357** gồm 68 Frontend, 220 Backend unit, 54 HTTP E2E dùng doubles và 15 AI. Build/lint hai app và ba checksum AI đạt. [Checklist](../specs/011-ai-risk-intelligence/checklists/acceptance.md) · [Quickstart](../specs/011-ai-risk-intelligence/quickstart.md).

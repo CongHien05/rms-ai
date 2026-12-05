@@ -19,10 +19,12 @@ describe('showcase 008 fixture', () => {
     expect(new Set(tasks.map(task => task.status))).toEqual(new Set(['TODO', 'IN_PROGRESS', 'BLOCKED', 'DONE']));
     expect(tasks.some(task => task.status === 'BLOCKED' && task.dueDate > assessmentDate && task.dueDate <= '2026-12-12')).toBe(true);
     const payment = rows.skills.find(skill => skill.name === 'Thanh toán');
-    const candidates = rows.employees.filter(employee => employee.availabilityWeekStart === weekStart && (employee.availableHours ?? 0) > 0 &&
-      rows.employee_skills.some(link => link.skillId === payment?.id && link.employeeId === employee.id));
+    const declarations = rows.employee_availability.filter(row => row.weekStart === weekStart);
+    const candidates = declarations.filter(row => Number(row.declaredHoursExact) > 0 &&
+      rows.employee_skills.some(link => link.skillId === payment?.id && link.employeeId === row.employeeId));
     expect(candidates).toHaveLength(3);
-    expect(rows.employees.some(employee => employee.availableHours === 0)).toBe(true);
-    expect(rows.employees.some(employee => employee.availableHours === null)).toBe(true);
+    expect(declarations.some(row => row.declaredHoursExact === '0')).toBe(true);
+    expect(rows.employees.some(employee => !declarations.some(row => row.employeeId === employee.id))).toBe(true);
+    expect(rows.employee_availability.filter(row => row.weekStart !== weekStart)).toHaveLength(3);
   });
 });

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { NotFoundException } from '@nestjs/common';
 import type { EmployeesService } from '../employees/employees.service.js';
 import { readCapacity, type RemainingAvailabilityService } from '../employees/remaining-availability.service.js';
+import { decimalFromNumber, decimalText } from '../employees/decimal-hours.js';
 import type { SkillsService } from '../skills/skills.service.js';
 import type { ProjectsService } from './projects.service.js';
 import { calculateSimulationImpact } from './project-hours.js';
@@ -75,7 +76,8 @@ describe('ProjectSimulationService', () => {
   const employees = { findSimulationAvailability: vi.fn() };
   const availability = { forEmployee: async (_id: string, week: string) => {
     const data = await employees.findSimulationAvailability.mock.results.at(-1)?.value;
-    return data ? readCapacity(week, data.weekStart, data.availableHours, []) : undefined;
+    return data ? readCapacity(week, data.weekStart === week && data.availableHours != null
+      ? decimalText(decimalFromNumber(data.availableHours)) : null, data.committedHours ?? []) : undefined;
   } };
   const service = new ProjectSimulationService(
     projects as unknown as ProjectsService,
@@ -264,7 +266,8 @@ describe('ProjectSimulationService', () => {
     vi.stubEnv('WHAT_IF_CONTEXT_SECRET', key.toString('base64url'));
     employees.findSimulationAvailability.mockResolvedValue({
       ...source,
-      availableHours: -1,
+      availableHours: 0,
+      committedHours: ['1e0'],
     });
     await expect(
       service.simulate(context.projectId, input),

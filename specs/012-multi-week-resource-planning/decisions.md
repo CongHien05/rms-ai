@@ -1,0 +1,16 @@
+# Đối chiếu D012-01–D012-06
+
+Technical Lead review Gate 1 **APPROVED WITH CONDITIONS**. Người phụ trách cho phép hoàn thiện Gate 2 trên baseline `527a20eb294881a7bf48517cfa0eb9f8783397b1`. Cột phạm vi xác nhận chỉ ghi yêu cầu trong brief. Các lựa chọn kỹ thuật bên cạnh chờ review hồ sơ. [Audit Gate 1](../../chapter-09-ai-technical-documentation/docs/milestone-012-resource-planning-audit.md#10-công-sức-và-quyết-định-chờ-duyệt) · [PRD](../../chapter-03-ai-for-requirements-product-analysis/docs/PRD.md).
+
+Technical Lead sau đó phê duyệt hồ sơ Gate 2 có điều kiện. Phạm vi triển khai giữ nguyên sáu quyết định trong bảng. [Kết quả Gate 3](../../chapter-08-ai-software-testing/README.md#milestone-012--kiểm-chứng-gate-3).
+
+| ID | Điều kiện xác nhận từ brief | Đối chiếu Gate 1 và phần chờ review |
+| --- | --- | --- |
+| D012-01 | P0 lưu và migrate Employee–Week, HR maintenance/dashboard, luồng PM/DEV theo tuần, concurrency/RBAC/regression. Giữ solver một tuần, 010 và V4. | Đồng thuận phạm vi cốt lõi. Rename/unlink, nghỉ phép, recurring và solver nhiều tuần deferred. |
+| D012-02 | Một nguồn khai báo, exact decimal, FK và unique Employee–Week. Field legacy nếu cần là projection chỉ đọc. | **Đề xuất kỹ thuật:** phương án B expand–migrate–contract, InnoDB, `VARCHAR(672)` canonical, PK ghép và index theo tuần. Brief yêu cầu một nguồn, chưa phê duyệt phương án B hoặc kiểu cột cụ thể. |
+| D012-03 | Giữ declaration hợp lệ, zero, tuần cũ/tương lai, exact và dữ liệu 001–011. Không suy từ Allocation hoặc tự sửa bất thường. Rollback có backup/restore, không mất dữ liệu âm thầm. | **Đề xuất kỹ thuật:** preflight dừng khi half-pair, schema hoặc round-trip lỗi; giữ ngoại lệ hữu hạn trên 168 giờ và over-allocated đã có. Giữ cột cũ qua cutover; chặn `down` nếu không thể chứng minh khôi phục không mất dữ liệu. |
+| D012-04 | **Điều chỉnh Gate 1:** horizon `W0…W+3` thay `W0…W+12`. W0 là thứ Hai Việt Nam. HR chỉ ghi bốn tuần này, lịch sử chỉ đọc, declaration tương lai ngoài horizon vẫn lưu và đọc được. | Đề xuất cửa sổ mặc định bốn tuần cho HR/PM, giữ endpoint đọc tuần cụ thể. Brief không phê duyệt trần mới cho API PM cũ hoặc đổi mốc Apply 006. Đề xuất giữ hợp đồng PM và các Decision cũ còn hợp lệ; thay trần PM cần review riêng. |
+| D012-05 | Giữ Employee row lock, lock ordering, idempotency Apply và chống stale HR kể cả ABA. Tổng hợp phải tính đúng Allocation của người thiếu declaration. | Đề xuất revision bắt buộc trên mọi ghi HR sau cutover, thay gợi ý Gate 1 về writer chỉ có expected-exact. Caller 011 cần đồng bộ; giữ GET và projection chỉ đọc. Chốt mã lỗi, rollout caller và công thức/tên chỉ số ở Gate 2. |
+| D012-06 | Ít nhất 17 AT từ Gate 1, đủ luồng HR–PM–DEV, migration/lock thật trên MariaDB, Chrome/FastAPI thật và bảo toàn 357 test, 010/011. | Hồ sơ mở rộng thành 20 AT để tách riêng ABA/caller, future Apply và hợp đồng ngoài horizon. Đây là kế hoạch, từng kết quả AT chờ Gate 3. |
+
+Hai khác biệt được ghi rõ là horizon và cơ chế cập nhật caller HR. Horizon được brief chốt. Việc bắt buộc revision cho mọi writer là thiết kế đề xuất để đáp ứng yêu cầu ABA. Chưa có mâu thuẫn nghiệp vụ chặn việc lập hồ sơ. [Spec](spec.md) · [Research](research.md) · [Checklist](checklists/acceptance.md).

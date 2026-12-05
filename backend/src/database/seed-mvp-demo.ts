@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { DataSource } from 'typeorm';
 import { PasswordHasher, passwordLengthAllowed } from '../auth/password.js';
 import type { AccountRole } from '../auth/user-account.entity.js';
-import { getAvailabilityWeek } from '../employees/availability-week.js';
+import { getAvailabilityWeek, shiftAvailabilityDate } from '../employees/availability-week.js';
 import { assessmentDateInVietnam } from '../projects/project-risk.service.js';
 import { TaskStatus } from '../tasks/task-status.enum.js';
 import { createDataSourceOptions } from './database.config.js';
@@ -35,8 +35,8 @@ export function createDemoFixture(schema: string, now: Date) {
   }
 
   const employees = [
-    { id: id('employee-dev'), displayName: 'DEV Sao Mai', availabilityWeekStart: weekStart, availableHours: 20 },
-    { id: id('employee-missing'), displayName: 'Nhân sự chưa khai báo', availabilityWeekStart: null, availableHours: null },
+    { id: id('employee-dev'), displayName: 'DEV Sao Mai' },
+    { id: id('employee-missing'), displayName: 'Nhân sự chưa khai báo' },
   ];
   const skills = [
     { id: id('skill-payment'), name: 'Thanh toán' },
@@ -71,6 +71,10 @@ export function createDemoFixture(schema: string, now: Date) {
     assessmentDate, weekStart,
     rows: {
       employees, skills,
+      employee_availability: [
+        { employeeId: employees[0].id, weekStart, declaredHoursExact: '2e1', revision: 1 },
+        { employeeId: employees[0].id, weekStart: shiftAvailabilityDate(weekStart, 7), declaredHoursExact: '1e1', revision: 1 },
+      ],
       employee_skills: skills.slice(0, 2).map((skill) => ({ employeeId: employees[0].id, skillId: skill.id })),
       user_accounts, projects, sprints, tasks,
     },

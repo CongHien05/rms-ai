@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { QueryFailedError } from 'typeorm';
 import { Employee } from '../src/employees/employee.entity.js';
+import { EmployeeAvailability } from '../src/employees/employee-availability.entity.js';
 import { getAvailabilityWeek } from '../src/employees/availability-week.js';
 import { EmployeeSkill } from '../src/employee-skills/employee-skill.entity.js';
 import { ProjectAllocation } from '../src/projects/allocations/project-allocation.entity.js';
@@ -16,7 +17,9 @@ export async function allocationHttpFixture() {
   const decisionId = randomUUID();
   const skillId = randomUUID();
   const weekStart = getAvailabilityWeek().weekStart;
-  const employee = { id: employeeId, availabilityWeekStart: weekStart, availableHours: 3 };
+  const employee = { id: employeeId };
+  const declaration = { employeeId, weekStart, declaredHoursExact: '3e0' as string | null, revision: 1,
+    allocatedHoursExact: null as string | null };
   const input = {
     id: decisionId, projectId, pmAccountId: pmId, decision: 'ACCEPT',
     snapshot: { employeeId, skillId, weekStart },
@@ -30,6 +33,8 @@ export async function allocationHttpFixture() {
   let competingAllocation: ProjectAllocation | undefined;
   const app = await openAuthApp(false, (entity) => {
     if (entity === Employee) return { findOne: async () => employee };
+    if (entity === EmployeeAvailability) return { findOneBy: async ({ weekStart: week }: { weekStart: string }) =>
+      week === declaration.weekStart && declaration.declaredHoursExact !== null ? declaration : null };
     if (entity === EmployeeSkill) return { findOne: async () => fault.linked ? { employeeId, skillId } : null };
     if (entity === PMDecision) return { findOneBy: async ({ id, projectId: scope }: { id: string; projectId: string }) =>
       id === decisionId && scope === projectId ? input : null };
@@ -97,5 +102,5 @@ export async function allocationHttpFixture() {
   const send = (actor = pmId, body = {}) => app.client.post(path).set('Cookie', fixtureCookie(actor))
     .set('Origin', testOrigin).send(body);
   const read = (actor = pmId) => app.client.get(path).set('Cookie', fixtureCookie(actor));
-  return { ...app, send, read, path, employee, fault, projectId, decisionId, allocations, results };
+  return { ...app, send, read, path, employee, declaration, fault, projectId, decisionId, allocations, results };
 }

@@ -1,14 +1,15 @@
 import {
-  BadRequestException, ConflictException, HttpException, Injectable,
+  BadRequestException, ConflictException, HttpException, HttpStatus, Injectable,
   NotFoundException, ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, type EntityManager } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { forbidden, unauthenticated, type Principal } from '../auth/auth-policy.js';
 import type { UserAccount } from '../auth/user-account.entity.js';
-import { getAvailabilityWeek, isStoredWeekStart } from './availability-week.js';
-import { compareHours, decimalFromNumber, parseDecimalHours, projectHoursNumber } from './decimal-hours.js';
-import type { UpdateAvailabilityDto } from './dto/update-availability.dto.js';
+import { availabilityHorizon, getAvailabilityWeek, isEditableAvailabilityWeek, isStoredWeekStart } from './availability-week.js';
+import { compareHours, decimalFromNumber, parseDecimalHours } from './decimal-hours.js';
+import { maximumAvailabilityRevision, type UpdateAvailabilityDto } from './dto/update-availability.dto.js';
+import { EmployeeAvailability } from './employee-availability.entity.js';
 import { Employee } from './employee.entity.js';
 import { RemainingAvailabilityService } from './remaining-availability.service.js';
 
@@ -20,11 +21,7 @@ export function declaredHours(value: string) {
       compareHours(hours, maximum) > 0) {
     throw new BadRequestException('Giờ khai báo phải từ 0 đến 168, tối đa hai chữ số thập phân.');
   }
-  const numeric = projectHoursNumber(hours);
-  if (compareHours(decimalFromNumber(numeric), hours) !== 0) {
-    throw new BadRequestException('Không thể lưu chính xác số giờ khai báo.');
-  }
-  return { hours, numeric };
+  return hours;
 }
 
 function conflict(code: string, message: string, details?: object) {
@@ -52,13 +49,21 @@ export class AvailabilityUpdateService {
 
   async update(employeeId: string, input: UpdateAvailabilityDto, principal: Principal) {
     if (principal.role !== 'HR') throw forbidden();
-    if (!isStoredWeekStart(input.weekStart) ||
-        (input.expectedDeclaredHoursExact !== null && !parseDecimalHours(input.expectedDeclaredHoursExact))) {
+    const { expectedDeclaredHoursExact: expectedExact, expectedRevision, weekStart: week } = input;
+    const expectedHours = expectedExact === null ? null : parseDecimalHours(expectedExact);
+    if (!isStoredWeekStart(week) || (expectedExact !== null && (!expectedHours || expectedHours.coefficient < 0n))) {
       throw new BadRequestException('Tuần hoặc giá trị đối chiếu không hợp lệ.');
     }
-    const { hours, numeric } = declaredHours(input.declaredHoursExact);
-    const week = input.weekStart;
-    this.requireCurrentWeek(week);
+    const hours = declaredHours(input.declaredHoursExact);
+    if (expectedRevision === undefined) {
+      throw new HttpException({ statusCode: HttpStatus.PRECONDITION_REQUIRED, code: 'AVAILABILITY_REVISION_REQUIRED',
+        message: 'Hãy tải lại quỹ giờ để lấy phiên bản trước khi lưu.' }, HttpStatus.PRECONDITION_REQUIRED);
+    }
+    if ((expectedRevision === null) !== (expectedExact === null) || (expectedRevision !== null &&
+        (!Number.isInteger(expectedRevision) || expectedRevision < 1 || expectedRevision > maximumAvailabilityRevision))) {
+      throw new BadRequestException('Phiên bản và giá trị đối chiếu phải cùng thuộc một khai báo.');
+    }
+    this.requireEditableWeek(week);
     const runner = this.database.createQueryRunner('master');
     let commitStarted = false;
     try {
@@ -70,32 +75,41 @@ export class AvailabilityUpdateService {
       ) as Pick<UserAccount, 'role' | 'disabledAt'>[];
       if (!account || account.disabledAt) throw unauthenticated();
       if (account.role !== 'HR') throw forbidden();
-      const repository = manager.getRepository(Employee);
-      const employee = await repository.findOne({
-        where: { id: employeeId }, lock: { mode: 'pessimistic_write' },
+      const employee = await manager.getRepository(Employee).findOne({
+        where: { id: employeeId }, select: { id: true }, lock: { mode: 'pessimistic_write' },
       });
-      this.requireCurrentWeek(week);
+      this.requireEditableWeek(week);
       if (!employee) throw new NotFoundException('Không tìm thấy Employee.');
-      await this.checkSlot(employee, week, manager);
-      const capacity = await this.availability.forEmployee(employee.id, week, manager);
-      if (!capacity) throw unavailable(false);
-      if (capacity.declaredHoursExact !== input.expectedDeclaredHoursExact) {
-        throw conflict('AVAILABILITY_STALE', 'Khai báo đã thay đổi. Hãy tải lại trước khi lưu.', { capacity });
+      const current = await this.availability.entryForEmployee(employee.id, week, manager);
+      if (!current) throw unavailable(false);
+      const { capacity, revision } = current;
+      if (revision !== expectedRevision || capacity.declaredHoursExact !== expectedExact) {
+        throw conflict('AVAILABILITY_STALE', 'Khai báo đã thay đổi. Hãy tải lại trước khi lưu.', { capacity, revision });
       }
-      const allocated = parseDecimalHours(capacity.allocatedHoursExact);
-      if (!allocated) throw unavailable(false);
-      if (compareHours(hours, allocated) < 0) {
+      if (compareHours(hours, current.allocated) < 0) {
         throw conflict('AVAILABILITY_BELOW_ALLOCATED', 'Giờ khai báo thấp hơn tổng giờ đã phân bổ.', {
-          allocatedHoursExact: capacity.allocatedHoursExact,
+          allocatedHoursExact: capacity.allocatedHoursExact, capacity, revision,
         });
       }
-      await repository.update({ id: employee.id }, { availabilityWeekStart: week, availableHours: numeric });
-      const saved = await this.availability.forEmployee(employee.id, week, manager);
-      if (saved?.declaredHoursExact !== input.declaredHoursExact) throw unavailable(false);
-      this.requireCurrentWeek(week);
+      let saved = current;
+      if (input.declaredHoursExact !== capacity.declaredHoursExact) {
+        if (revision === maximumAvailabilityRevision) {
+          throw conflict('AVAILABILITY_REVISION_EXHAUSTED', 'Đã hết phiên bản khả dụng cho khai báo này.', { capacity, revision });
+        }
+        const nextRevision = (revision ?? 0) + 1;
+        const key = { employeeId: employee.id, weekStart: week };
+        const values = { declaredHoursExact: input.declaredHoursExact, revision: nextRevision };
+        const repository = manager.getRepository(EmployeeAvailability);
+        if (revision === null) await repository.insert({ ...key, ...values });
+        else await repository.update(key, { ...values, updatedAt: () => 'UTC_TIMESTAMP(6)' });
+        const updated = await this.availability.entryForEmployee(employee.id, week, manager);
+        if (updated?.revision !== nextRevision || updated.capacity.declaredHoursExact !== input.declaredHoursExact) throw unavailable(false);
+        saved = updated;
+      }
+      this.requireEditableWeek(week);
       commitStarted = true;
       await runner.commitTransaction();
-      return { employeeId: employee.id, capacity: saved };
+      return { employeeId: employee.id, capacity: saved.capacity, revision: saved.revision };
     } catch (error) {
       if (runner.isTransactionActive) {
         try {
@@ -111,25 +125,10 @@ export class AvailabilityUpdateService {
     }
   }
 
-  private requireCurrentWeek(week: string) {
-    const currentWeekStart = this.currentWeekStart();
-    if (week !== currentWeekStart) {
-      throw conflict('AVAILABILITY_WEEK_MISMATCH', 'Tuần khai báo đã thay đổi. Hãy tải lại.', { currentWeekStart });
+  private requireEditableWeek(week: string) {
+    const horizon = availabilityHorizon(this.currentWeekStart());
+    if (!isEditableAvailabilityWeek(week, horizon)) {
+      throw conflict('AVAILABILITY_WEEK_MISMATCH', 'Tuần nằm ngoài cửa sổ khai báo. Hãy tải lại.', horizon);
     }
-  }
-
-  private async checkSlot(employee: Employee, week: string, manager: EntityManager) {
-    const { availabilityWeekStart: slot, availableHours: hours } = employee;
-    if (slot === null && hours === null || slot === week && (hours === null || Number.isFinite(hours))) return;
-    if (slot !== null && isStoredWeekStart(slot)) {
-      if (slot > week) {
-        throw conflict('AVAILABILITY_FUTURE_SLOT', 'Đã có khai báo cho tuần tương lai. Hãy kiểm tra dữ liệu hiện có.');
-      }
-      if (hours !== null && Number.isFinite(hours) && hours >= 0) {
-        const prior = await this.availability.forEmployee(employee.id, slot, manager);
-        if (prior?.status === 'AVAILABLE' || prior?.status === 'EXHAUSTED') return;
-      }
-    }
-    throw conflict('AVAILABILITY_LEGACY_CONFLICT', 'Khai báo cũ cần được kiểm tra trước khi cập nhật.');
   }
 }

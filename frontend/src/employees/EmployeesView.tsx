@@ -10,16 +10,23 @@ import { displayExactHours } from '../layout/exactHours'
 import { matchesVietnameseText } from '../layout/matchesVietnameseText'
 import { CapacityBar } from '../projects/CapacityBar'
 import { CreateResourceForm, EmployeeMaintenance } from '../hr-workspace/HrMaintenanceForms'
+import { isWeekStart } from '../dev-workspace/dev-allocations'
+import { ResourcePlanningSummary } from './ResourcePlanningSummary'
+import { decodeResourcePlanningSummary } from './resource-planning-summary'
 import './employees.css'
 
 type EmployeeDirectory = {
   weekStart: string
   weekEnd: string
+  currentWeekStart?: string
+  lastEditableWeekStart?: string
+  editable?: boolean
   employees: {
     id: string
     displayName: string
     skills: { id: string; name: string }[]
     availability: { weekStart: string; hours: number } | null
+    revision?: number | null
     capacity: {
       declaredHoursExact: string | null; allocatedHoursExact: string; remainingHoursExact: string | null
       status: 'MISSING' | 'AVAILABLE' | 'EXHAUSTED' | 'OVER_ALLOCATED'
@@ -33,35 +40,62 @@ function WeekDate({ value }: { value: string }) {
 }
 
 export function EmployeesView() {
-  const { state, retry } = useHrData<EmployeeDirectory>('/api/employees/availability')
+  const [week, setWeek] = useState('')
+  const [draftWeek, setDraftWeek] = useState('')
+  const { state, retry } = useHrData<EmployeeDirectory>('/api/employees/availability' + (week ? '?weekStart=' + week : ''))
+  const summary = useHrData('/api/employees/availability/summary', decodeResourcePlanningSummary)
   const directory = state.status === 'ready' ? state.data : null
   const [query, setQuery] = useState('')
-  const [employeeId, setEmployeeId] = useState<string | null>(null)
+  const [editor, setEditor] = useState<{ employee: EmployeeDirectory['employees'][number]; week: string } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const employee = directory?.employees.find(row => row.id === employeeId)
+  const employee = directory?.employees.find(row => row.id === editor?.employee.id)
+  const legacy = !!directory && (!isWeekStart(directory.currentWeekStart) || !isWeekStart(directory.lastEditableWeekStart) || typeof directory.editable !== 'boolean')
+  const invalidWeek = draftWeek !== '' && !isWeekStart(draftWeek)
   function refresh() {
-    setEmployeeId(null)
+    if (!week && editor) {
+      setWeek(editor.week)
+      setDraftWeek(editor.week)
+    }
     retry()
+    summary.retry()
   }
   function saved(message: string) {
     setNotice(message)
-    retry()
+    refresh()
   }
   const matches = directory?.employees.filter(employee => [employee.displayName, ...employee.skills.map(skill => skill.name)]
     .some(value => matchesVietnameseText(value, query))) ?? []
   const { items, page, pageCount, setPage } = usePagination(matches, 8)
+  function selectWeek(selected: string) {
+    if (selected === week) retry()
+    setWeek(selected)
+    setDraftWeek(selected)
+    setEditor(null)
+    setNotice(null)
+    setPage(1)
+  }
 
   return (
     <section aria-labelledby="employees-view-title">
-      <PageHeading id="employees-view-title" title="Nhân sự"
-        description="Kỹ năng, giờ khai báo và giờ còn lại của từng người." />
+      <PageHeading id="employees-view-title" title="Nhân sự" description="Lập kế hoạch nguồn lực và theo dõi quỹ giờ theo tuần." />
       <CreateResourceForm resource="employee" reload={refresh} onSaved={() => saved('Đã thêm nhân sự.')} />
+      <ResourcePlanningSummary summary={summary} selected={week} onSelect={selectWeek} legacy={legacy} />
+      {legacy && <p role="status" className="feedback-panel">Có thể xem dữ liệu tuần hiện tại. Chức năng chỉnh sửa quỹ giờ theo tuần cần backend 012.</p>}
+      {!legacy && (directory || week) && <form className="panel dev-week-form" onSubmit={event => {
+        event.preventDefault()
+        if (!invalidWeek) selectWeek(draftWeek)
+      }}>
+        <label>Thứ Hai của tuần<input type="date" min="1000-01-01" max="9999-12-31" value={draftWeek} onChange={event => setDraftWeek(event.target.value)} /></label>
+        <button type="submit" className="button button--secondary" disabled={invalidWeek}>Xem tuần</button>
+        {invalidWeek && <span role="status">Chọn một ngày thứ Hai.</span>}
+      </form>}
       {notice && <p className="feedback-panel" role="status">{notice}</p>}
-      {directory && employee?.capacity && (
-        <EmployeeMaintenance key={employee.id} employeeId={employee.id} name={employee.displayName}
-          weekStart={directory.weekStart} declared={employee.capacity.declaredHoursExact}
-          allocated={employee.capacity.allocatedHoursExact} onUpdated={saved} reload={refresh}
-          onClose={() => setEmployeeId(null)} />
+      {editor && (
+        <EmployeeMaintenance key={editor.employee.id + ':' + editor.week} employeeId={editor.employee.id} name={editor.employee.displayName}
+          weekStart={editor.week} declared={(employee ?? editor.employee).capacity?.declaredHoursExact ?? null}
+          allocated={(employee ?? editor.employee).capacity?.allocatedHoursExact ?? '0'}
+          revision={employee?.revision} editable={directory?.editable === true && directory.weekStart === editor.week && !legacy}
+          onSaving={() => setNotice(null)} onUpdated={saved} reload={refresh} onClose={() => setEditor(null)} />
       )}
 
       {state.status === 'loading' && <HrReadStatus status="loading" message="Đang tải nhân sự…" />}
@@ -71,8 +105,9 @@ export function EmployeesView() {
       {directory && (
         <>
           <p className="employee-week" id="hr-availability-week">
-            <Icon name="tasks" size={17} /> Tuần hiện tại <strong><WeekDate value={directory.weekStart} /> – <WeekDate value={directory.weekEnd} /></strong>
+            <Icon name="tasks" size={17} /> {directory.weekStart === directory.currentWeekStart || legacy ? 'Tuần hiện tại' : 'Tuần đang xem'} <strong><WeekDate value={directory.weekStart} /> – <WeekDate value={directory.weekEnd} /></strong>
             <span className="muted"> · Giờ Việt Nam</span>
+            {!legacy && directory.editable === false && <span className="muted"> · Chỉ đọc</span>}
           </p>
           {directory.employees.length === 0 ? (
             <HrReadStatus status="empty" message="Chưa có nhân sự để hiển thị." />
@@ -96,7 +131,7 @@ export function EmployeesView() {
                     <th scope="col" role="columnheader">Tên nhân sự</th>
                     <th scope="col" role="columnheader">Kỹ năng</th>
                     <th scope="col" role="columnheader">Tuần khai báo</th>
-                    <th scope="col" role="columnheader">Giờ trống tuần này</th>
+                    <th scope="col" role="columnheader">Quỹ giờ của tuần</th>
                     <th scope="col" role="columnheader">Thao tác</th>
                   </tr>
                 </thead>
@@ -110,7 +145,9 @@ export function EmployeesView() {
                       </td>
                       <td role="cell">
                         <span className="employee-cell-label" aria-hidden="true">Tuần khai báo</span>
-                        {availability ? <WeekDate value={availability.weekStart} /> : <span className="muted">Chưa khai báo</span>}
+                        {(legacy ? availability?.weekStart : capacity?.declaredHoursExact != null ? directory.weekStart : null)
+                          ? <WeekDate value={(legacy ? availability?.weekStart : directory.weekStart) ?? directory.weekStart} />
+                          : <span className="muted">Chưa khai báo</span>}
                       </td>
                       <td role="cell">
                         <span className="employee-cell-label" aria-hidden="true">Giờ trống</span>
@@ -136,7 +173,11 @@ export function EmployeesView() {
                       <td role="cell">
                         <button type="button" className="button button--secondary button--sm"
                           aria-label={`Cập nhật nguồn lực ${displayName}`}
-                          onClick={() => { setEmployeeId(id); setNotice(null) }}>Cập nhật</button>
+                          onClick={() => {
+                            const row = directory.employees.find(item => item.id === id)
+                            if (row) setEditor({ employee: row, week: directory.weekStart })
+                            setNotice(null)
+                          }}>{directory.editable ? 'Cập nhật' : 'Quản lý'}</button>
                       </td>
                     </tr>
                   ))}

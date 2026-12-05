@@ -9,6 +9,7 @@ import { AuthSession } from '../src/auth/auth-session.entity.js';
 import { UserAccount } from '../src/auth/user-account.entity.js';
 import { EmployeeSkill } from '../src/employee-skills/employee-skill.entity.js';
 import { Employee } from '../src/employees/employee.entity.js';
+import { EmployeeAvailability } from '../src/employees/employee-availability.entity.js';
 import { ProjectAllocation } from '../src/projects/allocations/project-allocation.entity.js';
 import { DecisionAvailabilityEvidence } from '../src/projects/decisions/decision-availability-evidence.entity.js';
 import { Project } from '../src/projects/project.entity.js';
@@ -65,7 +66,7 @@ export async function openAuthApp(
   const manager = {
     async query(sql: string, [week, ids]: [string, string[]]) {
       if (!sql.includes('FROM employees e')) throw new Error('Unexpected employee fixture query.');
-      return ids.flatMap(id => employees.has(id) ? [{ id, declaredWeek: week, declaredHours: 0.3, hours: '1e-1' }] : []);
+      return ids.flatMap(id => employees.has(id) ? [{ id, weekStart: week, declaredHoursExact: '3e-1', revision: 1, hours: '1e-1' }] : []);
     },
     getRepository: (entity: unknown) => entity === UserAccount ? accountsRepository
       : entity === Employee ? employeeRepository : fixture.sessionsRepository,
@@ -75,11 +76,13 @@ export async function openAuthApp(
       if (sql.includes('FROM user_accounts')) return [fixture.accounts.get(id)].filter(Boolean);
       if (sql.includes('FROM projects')) return [projects.get(id)].filter(Boolean);
       if (sql.includes('FROM employees e')) {
-        const repo = decisionRepository?.(Employee) as { findOne: (input: unknown) => Promise<Employee | null> } | undefined;
+        const repo = decisionRepository?.(EmployeeAvailability) as { findOneBy: (input: unknown) => Promise<EmployeeAvailability | null> } | undefined;
         return (await Promise.all((ids ?? []).map(async employeeId => {
-          const row = await repo?.findOne({ where: { id: employeeId } });
-          return row ? { id: employeeId, declaredWeek: row.availabilityWeekStart,
-            declaredHours: row.availableHours, hours: null } : null;
+          const employee = decisionRepository?.(Employee) as { findOne: (input: unknown) => Promise<Employee | null> } | undefined;
+          if (!await employee?.findOne({ where: { id: employeeId } })) return null;
+          const row = await repo?.findOneBy({ employeeId, weekStart: id });
+          return { id: employeeId, weekStart: id, declaredHoursExact: row?.declaredHoursExact ?? null,
+            revision: row?.revision ?? null, hours: (row as (EmployeeAvailability & { allocatedHoursExact?: string }) | null)?.allocatedHoursExact ?? null };
         }))).filter(Boolean);
       }
       throw new Error('Unexpected decision fixture query.');

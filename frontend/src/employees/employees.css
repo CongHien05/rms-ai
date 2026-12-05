@@ -13,6 +13,17 @@
 .employee-capacity dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .employee-capacity .status-badge { margin-top: var(--space-2); }
 .employee-cell-label { display: none; }
+.resource-planning { margin-block: var(--space-4); }
+.resource-planning__weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--space-3); }
+.resource-planning__week { min-width: 0; padding: var(--space-4); }
+.resource-planning__week h2 { font-size: 1rem; }
+.resource-planning__week dl { margin-block: var(--space-3); display: grid; gap: var(--space-2); }
+.resource-planning__week dl div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.resource-planning__week dt, .resource-planning__week li { color: var(--text-secondary); }
+.resource-planning__week dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.resource-planning__week p { overflow-wrap: anywhere; }
+.resource-planning__states { display: grid; grid-template-columns: 1fr 1fr; padding-inline-start: var(--space-4); margin-block: var(--space-3); font-size: 0.875rem; }
+.employee-capacity dd { overflow-wrap: anywhere; }
 
 @media (max-width: 600px) {
   .employee-directory :is(table, tbody) { display: block; }

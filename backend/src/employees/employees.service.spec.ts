@@ -84,34 +84,33 @@ describe('EmployeesService', () => {
     );
   });
 
-  it('keeps raw weekly availability in the proposal roster', async () => {
+  it('finds the skill roster by employee identity without loading availability slots', async () => {
     const roster = [
-      { availabilityWeekStart: null, availableHours: null },
-      { availabilityWeekStart: '2026-11-16', availableHours: 0 },
-      { availabilityWeekStart: '2026-11-09', availableHours: 8 },
+      { id: employeeId, displayName: 'Nguyen Van An' },
+      { id: 'other', displayName: 'Nguyen Van Binh' },
     ];
     repository.find.mockResolvedValue(roster);
     await expect(service.findAvailabilityForSkill('skill')).resolves.toEqual(roster);
     expect(repository.find).toHaveBeenCalledWith({
-      select: { id: true, displayName: true, availabilityWeekStart: true, availableHours: true },
+      select: { id: true, displayName: true },
       where: { employeeSkills: { skillId: 'skill' } },
     });
     expect(repository.save).not.toHaveBeenCalled();
   });
 
-  it('reads association and availability together and keeps zero distinct from missing', async () => {
+  it('distinguishes matching skill, missing skill, and missing employee for simulation', async () => {
     repository.findOne.mockResolvedValueOnce({
-      id: employeeId, availabilityWeekStart: '2026-11-16', availableHours: 0,
+      id: employeeId,
       employeeSkills: [{ skillId: 'skill' }],
     }).mockResolvedValueOnce({
-      id: employeeId, availabilityWeekStart: '2026-11-09', availableHours: null,
+      id: employeeId,
       employeeSkills: [],
     }).mockResolvedValueOnce(null);
     await expect(service.findSimulationAvailability(employeeId, 'skill')).resolves.toEqual({
-      weekStart: '2026-11-16', availableHours: 0, matchesSkill: true,
+      matchesSkill: true,
     });
     await expect(service.findSimulationAvailability(employeeId, 'skill')).resolves.toEqual({
-      weekStart: '2026-11-09', availableHours: null, matchesSkill: false,
+      matchesSkill: false,
     });
     await expect(service.findSimulationAvailability(employeeId, 'skill')).rejects.toBeInstanceOf(NotFoundException);
     expect(repository.findOne).toHaveBeenCalledWith(expect.objectContaining({

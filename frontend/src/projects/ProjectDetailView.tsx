@@ -10,6 +10,7 @@ import { Pagination } from '../layout/Pagination'
 import { TaskLoadGuard } from './taskLoadGuard'
 import { ProjectResourceRecommendations } from './ProjectResourceRecommendations'
 import { ProjectResourceOptimization } from './ProjectResourceOptimization'
+import { currentWeekStart } from './projectWeek'
 import type { Allocation } from './allocationRequest'
 import { ProjectDecisionHistory } from './ProjectDecisionHistory'
 import { ProjectAllocationHistory } from './ProjectAllocationHistory'
@@ -805,10 +806,17 @@ export function ProjectDetailView({ projectId, onBack, initialTab = 'overview', 
   const [recommendationsOpened, setRecommendationsOpened] = useState(false)
   const [recommendationInput, setRecommendationInput] = useState<{ skillId: string; weekStart: string; hours: string }>()
   const [recommendationRevision, setRecommendationRevision] = useState(0)
+  const [planningWeek, setPlanningWeek] = useState(currentWeekStart)
+  const [applyNeedsReconciliation, setApplyNeedsReconciliation] = useState(false)
   const [optimizationOpened, setOptimizationOpened] = useState(false)
   const [confirmedAllocations, setConfirmedAllocations] = useState<Allocation[]>([])
   const [historyRevision, setHistoryRevision] = useState(0)
   const [allocationRevision, setAllocationRevision] = useState(0)
+  function changePlanningWeek(week: string) {
+    if (applyNeedsReconciliation || week === planningWeek) return
+    setRecommendationInput(undefined)
+    setPlanningWeek(week)
+  }
   function openResourceMethod(source: ResourceMethod) {
     setMethod(source)
     if (source === 'recommendation') setRecommendationsOpened(true)
@@ -1038,13 +1046,16 @@ export function ProjectDetailView({ projectId, onBack, initialTab = 'overview', 
               <p>Chọn Đề xuất nhân sự cho một kỹ năng hoặc Tối ưu phân bổ khi nhiều kỹ năng dùng chung quỹ giờ.</p></div>
           )}
           {recommendationsOpened && <div hidden={method !== 'recommendation'}>
-            <ProjectResourceRecommendations key={recommendationRevision} projectId={projectId} initial={recommendationInput}
+            <ProjectResourceRecommendations key={planningWeek + ':' + recommendationRevision} projectId={projectId} initial={recommendationInput}
+              weekStart={planningWeek} onWeekChange={changePlanningWeek} weekLocked={applyNeedsReconciliation}
               workflowTarget={recommendationTarget} onOpenWorkflow={() => openWorkflow('recommendation')} allocations={confirmedAllocations}
               onDecisionSaved={() => setHistoryRevision(value => value + 1)}
               onShowHistory={() => openTab('history', true)} />
           </div>}
           {optimizationOpened && <div hidden={method !== 'optimization'}>
-            <ProjectResourceOptimization projectId={projectId} allocations={confirmedAllocations} onApplied={allocationConfirmed}
+            <ProjectResourceOptimization key={planningWeek} projectId={projectId} allocations={confirmedAllocations} onApplied={allocationConfirmed}
+              weekStart={planningWeek} onWeekChange={changePlanningWeek} applyNeedsReconciliation={applyNeedsReconciliation}
+              setApplyNeedsReconciliation={setApplyNeedsReconciliation}
               workflowTarget={optimizationTarget} onOpenWorkflow={() => openWorkflow('optimization')}
               onDecisionSaved={() => setHistoryRevision(value => value + 1)}
               onShowHistory={() => openTab('history', true)}

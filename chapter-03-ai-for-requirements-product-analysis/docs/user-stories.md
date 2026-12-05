@@ -388,6 +388,10 @@ Technical Lead review Gate 1 **APPROVED WITH SCOPE ADJUSTMENT**. Người phụ 
 | US-011-02 | Là PM owner, tôi muốn xem lại, giải thích và so sánh kết quả theo Project để theo dõi biến động điểm đã lưu. | US-01, AC-US-011-02, D011-01/03. |
 | US-011-03 | Là PM, tôi muốn thấy tiến độ và trạng thái Risk trên các Project mình sở hữu để chọn Project cần xử lý. | US-07, AC-US-011-03, D011-05. |
 
+### Điều kiện phạm vi Milestone 012 (2026-12-06)
+
+Technical Lead review Gate 1 **APPROVED WITH CONDITIONS**. Người phụ trách cho phép lập hồ sơ Gate 2 theo horizon bốn tuần và các giới hạn 012. Các story đề xuất gồm HR lập kế hoạch, PM chạy workflow theo tuần và DEV xem Allocation cá nhân. Quyết định kỹ thuật chờ review hồ sơ. [D012-01–D012-06](../../specs/012-multi-week-resource-planning/decisions.md) · [US-012-01–03](../../specs/012-multi-week-resource-planning/spec.md).
+
 ## 5. Ma trận truy vết
 
 | User Story | Nhu cầu người dùng | Bước MVP | Nguồn PRD | Mức ưu tiên | Trạng thái yêu cầu |
