@@ -1,5 +1,18 @@
 # Chapter 6 — AI Lập trình
 
+## Triển khai Milestone 009
+
+Technical Lead duyệt Gate 2 và người phụ trách mở P0, hoãn rename và unlink.
+Codex nối HR vào API tạo/link hiện có, thêm PATCH Availability tuần hiện tại
+và GET phân bổ cá nhân cho DEV. PATCH khóa UserAccount rồi khóa Employee
+theo cùng thứ tự tương thích với Apply 006 và kiểm giờ exact trên quỹ đã commit.
+DEV dùng Employee từ Principal và đọc quỹ, Allocation trong một snapshot.
+
+MariaDB tái hiện race liên kết với `save()` trả hai 201. Chuyển sang `insert()`
+và giữ khóa chính kép cho kết quả 201/409, chỉ ghi một link. P0 đạt Gate 3,
+P1 deferred và chờ Final Review. [Tác vụ](../specs/009-hr-dev-workspace-completion/tasks.md) ·
+[Minh chứng](../chapter-08-ai-software-testing/README.md#milestone-009--kiểm-chứng-gate-3)
+
 ## Triển khai Milestone 008
 
 Revision V3 chuyển điều hướng Project sang sidebar và selector mobile, giữ các panel đã mở theo Project ID. Bổ sung seed showcase cô lập dùng các entity và migration hiện hành để phục vụ diễn tập. [Mã seed](../backend/src/database/seed-showcase.ts) · [Kịch bản showcase](../specs/008-professional-ui-ux/visual-revision-v3.md).

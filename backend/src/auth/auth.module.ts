@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { EmployeesModule } from '../employees/employees.module.js';
 import { EmployeeSkillsModule } from '../employee-skills/employee-skills.module.js';
 import { DevProfileService } from './dev-profile.service.js';
+import { DevAllocationsService } from './dev-allocations.service.js';
 import { AuthConfig } from './auth.config.js';
 import { AuthOriginGuard } from './auth-origin.guard.js';
 import { AuthSession } from './auth-session.entity.js';
@@ -19,7 +20,7 @@ import { PasswordHasher } from './password.js';
   imports: [TypeOrmModule.forFeature([AuthSession]), EmployeesModule, EmployeeSkillsModule],
   controllers: [AuthController],
   providers: [
-    DevProfileService, AuthConfig, AuthSessionRepository, AuthSessionService, PasswordHasher, LoginRateLimiter,
+    DevProfileService, DevAllocationsService, AuthConfig, AuthSessionRepository, AuthSessionService, PasswordHasher, LoginRateLimiter,
     { provide: APP_GUARD, useClass: AuthenticationGuard },
     { provide: APP_GUARD, useClass: AuthorizationGuard },
     { provide: APP_GUARD, useClass: AuthOriginGuard },

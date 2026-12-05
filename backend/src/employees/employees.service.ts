@@ -60,11 +60,14 @@ export class EmployeesService {
 
   async findAvailability(): Promise<EmployeeAvailabilityResponse> {
     const week = getAvailabilityWeek();
-    const employees = await this.employeesRepository.find({
-      relations: { employeeSkills: { skill: true } },
-      order: { displayName: 'ASC', id: 'ASC' },
+    const { employees, capacityByEmployee } = await this.employeesRepository.manager.transaction('REPEATABLE READ', async manager => {
+      const employees = await manager.getRepository(Employee).find({
+        relations: { employeeSkills: { skill: true } },
+        order: { displayName: 'ASC', id: 'ASC' },
+      });
+      const capacityByEmployee = await this.availability.forEmployees(employees.map(({ id }) => id), week.weekStart, manager);
+      return { employees, capacityByEmployee };
     });
-    const capacityByEmployee = await this.availability.forEmployees(employees.map(({ id }) => id), week.weekStart);
     return {
       ...week,
       employees: employees.map((employee) => {

@@ -2,6 +2,7 @@ import { HrReadStatus } from '../hr-workspace/HrReadStatus'
 import { useHrData } from '../hr-workspace/useHrData'
 import { PageHeading } from '../layout/PageHeading'
 import { Icon } from '../layout/Icon'
+import { DevAllocations } from './DevAllocations'
 
 import { devProfilePath, readDevProfile } from './dev-profile'
 
@@ -9,9 +10,20 @@ const titles = {
   'dev-overview': 'Tổng quan của tôi',
   'dev-skills': 'Kỹ năng của tôi',
   'dev-work': 'Công việc của tôi',
+  'dev-allocations': 'Phân bổ của tôi',
 } as const
 
 export function DevWorkspaceView({ view }: { view: keyof typeof titles }) {
+  if (view === 'dev-allocations') return (
+    <section aria-labelledby="dev-workspace-title">
+      <PageHeading id="dev-workspace-title" title={titles[view]} label="Chỉ xem" />
+      <DevAllocations />
+    </section>
+  )
+  return <DevProfileView view={view} />
+}
+
+function DevProfileView({ view }: { view: Exclude<keyof typeof titles, 'dev-allocations'> }) {
   const { state, retry } = useHrData(devProfilePath, readDevProfile)
   const skills = state.status === 'ready' && (
     state.data.skills.length ? (
@@ -34,6 +46,7 @@ export function DevWorkspaceView({ view }: { view: keyof typeof titles }) {
           <section className="panel" aria-label="Kỹ năng cá nhân"><h2>Kỹ năng</h2>{skills}</section>
         </div>
       )}
+      {view === 'dev-overview' && <DevAllocations overview />}
       {state.status === 'ready' && view === 'dev-skills' && (
         <div className="data-panel">{skills}</div>
       )}

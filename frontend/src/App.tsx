@@ -38,7 +38,7 @@ type PmView =
 
 type PmSection = 'projects' | 'workspace-overview'
 type HrSection = 'hr-overview' | 'employees' | 'skills'
-type DevSection = 'dev-overview' | 'dev-skills' | 'dev-work'
+type DevSection = 'dev-overview' | 'dev-skills' | 'dev-work' | 'dev-allocations'
 
 type AppState =
   | { readonly mode: 'workspace'; readonly role: 'PM'; readonly view: PmView }
@@ -58,6 +58,7 @@ const hrNavigation: readonly NavigationItem<HrSection>[] = [
 
 const devNavigation: readonly NavigationItem<DevSection>[] = [
   { label: 'Tổng quan', section: 'dev-overview', icon: 'grid' },
+  { label: 'Phân bổ của tôi', section: 'dev-allocations', icon: 'tasks' },
   { label: 'Kỹ năng', section: 'dev-skills', icon: 'skill' },
   { label: 'Công việc', section: 'dev-work', icon: 'tasks' },
 ]
