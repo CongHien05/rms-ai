@@ -1,5 +1,9 @@
 # Chapter 9 — AI trong việc sinh tài liệu kỹ thuật
 
+## Bàn giao trải nghiệm và bảo vệ
+
+Release 010 đã merge và xác minh. Hồ sơ hiện hành có hướng dẫn launcher Windows, khôi phục showcase riêng, kịch bản ba vai trò và chỉ mục evidence local. [Startup và walkthrough](docs/product-walkthrough.md) · [Truy vết hiện hành](../chapter-03-ai-for-requirements-product-analysis/docs/mvp-traceability-current.md).
+
 ## Final Review và bàn giao Milestone 010
 
 Technical Lead chấp thuận phát hành có điều kiện. Final Review đối chiếu

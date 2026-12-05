@@ -1,5 +1,7 @@
 # Chapter 3 — AI trong Phân tích Yêu cầu & Sản phẩm
 
+Đối chiếu sản phẩm đã phát hành theo [ma trận yêu cầu hiện hành 010](docs/mvp-traceability-current.md). Các mốc dưới đây lưu quyết định và kết quả theo thời điểm review.
+
 ## Quyết định Gate 2 Milestone 010
 
 Người phụ trách xác nhận PM có quyền phân công và DEV chỉ cập nhật trạng thái

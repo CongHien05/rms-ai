@@ -1,6 +1,6 @@
 # Truy vết yêu cầu và phạm vi MVP 007
 
-Bảng này bổ sung trạng thái hiện hành. Giữ nguyên [PRD](PRD.md), [User Stories](user-stories.md) và [Acceptance Criteria](acceptance-criteria.md). D3 do người phụ trách duyệt theo [Gate 2](../../specs/007-mvp-finalization/spec.md). Bằng chứng nguồn và phạm vi ca chạy gốc tại [Product Audit](../../chapter-09-ai-technical-documentation/docs/milestone-007-product-audit.md) và [Chapter 8](../../chapter-08-ai-software-testing/README.md).
+Bảng lịch sử này ghi trạng thái tại mốc **007**. Xem [ma trận yêu cầu hiện hành](mvp-traceability-current.md) để đối chiếu release 010. Nguồn yêu cầu là [PRD](PRD.md), [User Stories](user-stories.md) và [Acceptance Criteria](acceptance-criteria.md). D3 do người phụ trách duyệt theo [Gate 2](../../specs/007-mvp-finalization/spec.md). Bằng chứng nguồn và phạm vi ca chạy gốc tại [Product Audit](../../chapter-09-ai-technical-documentation/docs/milestone-007-product-audit.md) và [Chapter 8](../../chapter-08-ai-software-testing/README.md).
 
 | Yêu cầu | Hiện trạng và giới hạn | Chứng cứ và nghiệm thu 007 |
 | --- | --- | --- |

@@ -21,6 +21,6 @@ Người phụ trách cho phép phát hành sau Final Review và Technical Lead 
 
 ## Feature & UI Freeze
 
-Freeze có hiệu lực khi PR 010 được merge và xác minh trên `main`. Mốc này kết thúc chuỗi release **001–010** cho phạm vi đồ án đã duyệt. Chỉ mở hotfix nếu phát hiện lỗi ảnh hưởng demo, bảo mật hoặc tính toàn vẹn dữ liệu. Milestone 011 không thuộc phạm vi bàn giao.
+Freeze đang có hiệu lực sau khi PR 010 được merge và xác minh trên `main` tại `f1028ec6b613240cf6fd286263b3a528703a6637`. Mốc này kết thúc chuỗi release **001–010** cho phạm vi đồ án đã duyệt. Chỉ mở hotfix nếu phát hiện lỗi ảnh hưởng demo, bảo mật hoặc tính toàn vẹn dữ liệu. [Startup và walkthrough hiện hành](product-walkthrough.md).
 
 Giữ manifest, kết quả MariaDB/Chrome và ảnh minh chứng ngoài Git tại `.local/mvp010/gate3-task-workflow/evidence/`. Hồ sơ SHA và PR sau merge được lưu trong `release-verification.json` ở cùng thư mục.
