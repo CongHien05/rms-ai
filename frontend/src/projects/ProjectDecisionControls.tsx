@@ -19,12 +19,13 @@ export function ProjectDecisionControls({ projectId, evidence, onDecisionSaved, 
     if (next.status === 'saved') onDecisionSaved(next.record)
   }
 
-  return <div className="feedback-panel">
+  return <div className="feedback-panel workflow-decision">
+    <h3>Quyết định của PM</h3>
     {(state.status === 'idle' || state.status === 'pending') && <>
       <div className="row-actions">
         <button type="button" className="button button--primary" disabled={state.status === 'pending'}
           onClick={() => void request.execute('ACCEPT', publish)}>Chấp nhận</button>
-        <button type="button" className="button button--secondary" disabled={state.status === 'pending'}
+        <button type="button" className="button button--danger" disabled={state.status === 'pending'}
           onClick={() => void request.execute('REJECT', publish)}>Từ chối</button>
       </div>
       {state.status === 'pending' && <p role="status">Đang lưu quyết định…</p>}

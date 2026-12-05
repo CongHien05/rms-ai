@@ -27,6 +27,13 @@ test('selects the strongest nonzero feature in each direction using the scored p
       { label: 'Số công việc đang bị chặn', value: '1', contribution: 1.5982452756635226 },
       { label: 'Số ngày trung bình còn lại đến hạn', value: '7 ngày', contribution: -3.1844796298962996 },
     ],
+    contributions: [
+      { label: 'Số công việc mở đến hạn trong cửa sổ', value: '1', contribution: 0.38775679253811374 },
+      { label: 'Số công việc đang bị chặn', value: '1', contribution: 1.5982452756635226 },
+      { label: 'Số công việc chưa làm', value: '0', contribution: 0 },
+      { label: 'Số công việc đến hạn trong 2 ngày', value: '0', contribution: 0 },
+      { label: 'Số ngày trung bình còn lại đến hạn', value: '7 ngày', contribution: -3.1844796298962996 },
+    ],
   })
 })
 

@@ -1,10 +1,14 @@
 import { HrReadStatus } from '../hr-workspace/HrReadStatus'
+import { useState } from 'react'
 import { useHrData } from '../hr-workspace/useHrData'
 import { formatCalendarDate } from '../layout/formatCalendarDate'
 import { PageHeading } from '../layout/PageHeading'
+import { Icon } from '../layout/Icon'
 import { Pagination } from '../layout/Pagination'
 import { usePagination } from '../layout/usePagination'
 import { displayExactHours } from '../layout/exactHours'
+import { matchesVietnameseText } from '../layout/matchesVietnameseText'
+import { CapacityBar } from '../projects/CapacityBar'
 import './employees.css'
 
 type EmployeeDirectory = {
@@ -30,7 +34,10 @@ function WeekDate({ value }: { value: string }) {
 export function EmployeesView() {
   const { state, retry } = useHrData<EmployeeDirectory>('/api/employees/availability')
   const directory = state.status === 'ready' ? state.data : null
-  const { items, page, pageCount, setPage } = usePagination(directory?.employees ?? [], 8)
+  const [query, setQuery] = useState('')
+  const matches = directory?.employees.filter(employee => [employee.displayName, ...employee.skills.map(skill => skill.name)]
+    .some(value => matchesVietnameseText(value, query))) ?? []
+  const { items, page, pageCount, setPage } = usePagination(matches, 8)
 
   return (
     <section aria-labelledby="employees-view-title">
@@ -44,13 +51,25 @@ export function EmployeesView() {
       {directory && (
         <>
           <p className="employee-week" id="hr-availability-week">
-            Tuần hiện tại: <strong><WeekDate value={directory.weekStart} /> – <WeekDate value={directory.weekEnd} /></strong>
+            <Icon name="tasks" size={17} /> Tuần hiện tại <strong><WeekDate value={directory.weekStart} /> – <WeekDate value={directory.weekEnd} /></strong>
             <span className="muted"> · Giờ Việt Nam</span>
           </p>
           {directory.employees.length === 0 ? (
             <HrReadStatus status="empty" message="Chưa có nhân sự để hiển thị." />
           ) : (
             <div className="data-panel employee-directory">
+              <div className="employee-toolbar">
+                <label className="project-search">
+                  <Icon name="search" size={17} /><span className="visually-hidden">Tìm nhân sự theo tên hoặc kỹ năng</span>
+                  <input type="search" value={query} placeholder="Tìm theo tên hoặc kỹ năng" onChange={event => {
+                    setQuery(event.target.value)
+                    setPage(1)
+                  }} />
+                </label>
+                <p className="muted employee-toolbar__legend">Thanh quỹ giờ biểu diễn giờ đã phân bổ / giờ khai báo.</p>
+                <p className="muted" role="status">{matches.length} / {directory.employees.length} nhân sự</p>
+              </div>
+              {items.length === 0 ? <p className="directory-no-results">Không tìm thấy nhân sự phù hợp.</p> : <>
               <table className="table" role="table" aria-describedby="hr-availability-week">
                 <thead role="rowgroup">
                   <tr role="row">
@@ -63,7 +82,7 @@ export function EmployeesView() {
                 <tbody role="rowgroup">
                   {items.map(({ id, displayName, skills, availability, capacity }) => (
                     <tr key={id} role="row">
-                      <th scope="row" role="rowheader">{displayName}</th>
+                      <th scope="row" role="rowheader"><span className="employee-name"><Icon name="users" size={17} />{displayName}</span></th>
                       <td role="cell">
                         <span className="employee-cell-label" aria-hidden="true">Kỹ năng</span>
                         {skills.length ? skills.map(skill => skill.name).join(', ') : <span className="muted">Chưa có kỹ năng</span>}
@@ -74,10 +93,14 @@ export function EmployeesView() {
                       </td>
                       <td role="cell">
                         <span className="employee-cell-label" aria-hidden="true">Giờ trống</span>
-                        {capacity ? <div style={{ overflowWrap: 'anywhere' }}>
-                          <div>Khai báo {capacity.declaredHoursExact === null ? '—' : displayExactHours(capacity.declaredHoursExact)} giờ</div>
-                          <div>Đã phân bổ {displayExactHours(capacity.allocatedHoursExact)} giờ</div>
-                          <div>Còn lại {capacity.remainingHoursExact === null ? '—' : displayExactHours(capacity.remainingHoursExact)} giờ</div>
+                        {capacity ? <div className="employee-capacity">
+                          <dl>
+                            <div><dt>Khai báo</dt><dd>{capacity.declaredHoursExact === null ? '—' : `${displayExactHours(capacity.declaredHoursExact)} giờ`}</dd></div>
+                            <div><dt>Đã phân bổ</dt><dd>{displayExactHours(capacity.allocatedHoursExact)} giờ</dd></div>
+                            <div><dt>Còn lại</dt><dd>{capacity.remainingHoursExact === null ? '—' : `${displayExactHours(capacity.remainingHoursExact)} giờ`}</dd></div>
+                          </dl>
+                          {capacity.declaredHoursExact !== null && <CapacityBar total={Number(capacity.declaredHoursExact)}
+                            value={Number(capacity.allocatedHoursExact)} label="Giờ đã phân bổ trên số giờ khai báo" />}
                           {capacity.status === 'MISSING' && <span className="status-badge">Thiếu khai báo đúng tuần</span>}
                           {capacity.status === 'EXHAUSTED' && <span className="status-badge">Hết giờ</span>}
                           {capacity.status === 'OVER_ALLOCATED' && <span className="status-badge status-badge--warning">Vượt quỹ giờ</span>}
@@ -94,6 +117,7 @@ export function EmployeesView() {
                 </tbody>
               </table>
               <Pagination label="Phân trang nhân sự" page={page} pageCount={pageCount} setPage={setPage} />
+              </>}
             </div>
           )}
         </>

@@ -53,7 +53,7 @@ export function ProjectDecisionHistory({ projectId, onApplied }: { projectId: st
     setPage(next)
   }
 
-  return <section className="feedback-panel" aria-label="Lịch sử quyết định">
+  return <section className="panel project-history" aria-label="Lịch sử quyết định">
     <h2>Lịch sử quyết định</h2>
     {state.status === 'loading' && <p role="status">Đang tải quyết định…</p>}
     {state.status === 'error' && <>
@@ -66,9 +66,14 @@ export function ProjectDecisionHistory({ projectId, onApplied }: { projectId: st
     {state.status === 'ready' && <>
       {state.items.length === 0
         ? <p className="empty-copy">Chưa có quyết định trên trang này.</p>
-        : <ul>{state.items.map(item => <li key={item.id}>
+        : <ul className="data-list">{state.items.map(item => <li key={item.id}>
           <details>
-            <summary>{item.decision === 'ACCEPT' ? 'Chấp nhận' : 'Từ chối'} · <time dateTime={item.decidedAt}>
+            <summary><span className="history-summary">
+              <span className="history-event" data-tone={item.decision === 'ACCEPT' ? 'success' : 'neutral'}>
+                {item.decision === 'ACCEPT' ? 'Chấp nhận' : 'Từ chối'}
+              </span>
+              <span>{item.snapshotExact ? displayExactHours(item.snapshotExact.supportHoursExact) : hours.format(item.snapshot.supportHours)} giờ đề xuất · Tuần {formatCalendarDate(item.snapshot.weekStart)}</span>
+            </span><time dateTime={item.decidedAt}>
               {dateTime.format(new Date(item.decidedAt))}
             </time></summary>
             <dl style={{ overflowWrap: 'anywhere' }}>

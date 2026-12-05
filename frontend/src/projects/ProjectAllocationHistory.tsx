@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../auth/session'
 import { displayExactHours } from '../layout/exactHours'
+import { formatCalendarDate } from '../layout/formatCalendarDate'
 import { isAllocation, type Allocation } from './allocationRequest'
 
 type Entry = {
@@ -48,7 +49,7 @@ export function ProjectAllocationHistory({ projectId }: { projectId: string }) {
     return () => { controller.abort(); clearTimeout(timer) }
   }, [projectId, offset, revision])
 
-  return <section className="feedback-panel" aria-label="Lịch sử áp dụng">
+  return <section className="panel project-history" aria-label="Lịch sử áp dụng">
     <h2>Lịch sử áp dụng</h2>
     {!page && <p role="status">Đang tải lịch sử áp dụng…</p>}
     {page === 'error' && <>
@@ -60,9 +61,14 @@ export function ProjectAllocationHistory({ projectId }: { projectId: string }) {
     </>}
     {page && page !== 'error' && <>
       {page.items.length === 0 && <p>Chưa có kết quả áp dụng trên trang này.</p>}
-      <ul>{page.items.map(item => <li key={item.id} style={{ overflowWrap: 'anywhere' }}>
+      <ul className="data-list">{page.items.map(item => <li key={item.id} style={{ overflowWrap: 'anywhere' }}>
         <details>
-          <summary>{item.allocation ? `Đã áp dụng ${displayExactHours(item.allocation.hoursExact)} giờ` : 'Áp dụng thất bại'} · {dateTime.format(new Date(item.occurredAt))}</summary>
+          <summary><span className="history-summary">
+            <span className="history-event" data-tone={item.allocation ? 'success' : 'warning'}>
+              {item.allocation ? `Đã áp dụng ${displayExactHours(item.allocation.hoursExact)} giờ` : 'Áp dụng thất bại'}
+            </span>
+            {item.allocation && <span>Tuần {formatCalendarDate(item.allocation.weekStart)}</span>}
+          </span><time dateTime={item.occurredAt}>{dateTime.format(new Date(item.occurredAt))}</time></summary>
           <p>Quyết định {item.decisionId}</p>
           <p>PM quyết định {item.decidedByAccountId}</p>
           <p>PM thực hiện {item.actorAccountId}</p>

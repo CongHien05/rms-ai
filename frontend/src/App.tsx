@@ -16,6 +16,7 @@ import { ProjectRiskDetail } from './project-risk/ProjectRiskDetail'
 import { ProjectRiskOverview } from './project-risk/ProjectRiskOverview'
 import { ProjectDetailView } from './projects/ProjectDetailView'
 import { ProjectsView } from './projects/ProjectsView'
+import type { ProjectTab } from './projects/projectNavigation'
 import { mockResourceRecommendations } from './resource-recommendation/mockResourceRecommendations'
 import { ResourceRecommendationView } from './resource-recommendation/ResourceRecommendationView'
 import { WhatIfSimulationView } from './resource-recommendation/WhatIfSimulationView'
@@ -23,7 +24,8 @@ import { WhatIfSimulationView } from './resource-recommendation/WhatIfSimulation
 type PmView =
   | { readonly name: 'operations-overview' }
   | { readonly name: 'projects' }
-  | { readonly name: 'project-detail'; readonly projectId: string }
+  | { readonly name: 'workspace-overview' }
+  | { readonly name: 'project-detail'; readonly projectId: string; readonly initialTab?: ProjectTab }
   | { readonly name: 'risk-overview' }
   | { readonly name: 'risk-detail'; readonly projectId: string }
   | { readonly name: 'resource-recommendation'; readonly projectId: string }
@@ -34,7 +36,7 @@ type PmView =
       readonly stage: 'simulation' | 'decision'
     }
 
-type PmSection = 'projects'
+type PmSection = 'projects' | 'workspace-overview'
 type HrSection = 'hr-overview' | 'employees' | 'skills'
 type DevSection = 'dev-overview' | 'dev-skills' | 'dev-work'
 
@@ -44,22 +46,24 @@ type AppState =
   | { readonly mode: 'workspace'; readonly role: 'DEV'; readonly view: DevSection }
 
 const pmNavigation: readonly NavigationItem<PmSection>[] = [
-  { label: 'Dự án', section: 'projects' },
+  { label: 'Tổng quan', section: 'workspace-overview', icon: 'grid' },
+  { label: 'Dự án', section: 'projects', icon: 'folder' },
 ]
 
 const hrNavigation: readonly NavigationItem<HrSection>[] = [
-  { label: 'Tổng quan', section: 'hr-overview' },
-  { label: 'Nhân sự', section: 'employees' },
-  { label: 'Kỹ năng', section: 'skills' },
+  { label: 'Tổng quan', section: 'hr-overview', icon: 'grid' },
+  { label: 'Nhân sự', section: 'employees', icon: 'users' },
+  { label: 'Kỹ năng', section: 'skills', icon: 'skill' },
 ]
 
 const devNavigation: readonly NavigationItem<DevSection>[] = [
-  { label: 'Tổng quan', section: 'dev-overview' },
-  { label: 'Kỹ năng', section: 'dev-skills' },
-  { label: 'Công việc', section: 'dev-work' },
+  { label: 'Tổng quan', section: 'dev-overview', icon: 'grid' },
+  { label: 'Kỹ năng', section: 'dev-skills', icon: 'skill' },
+  { label: 'Công việc', section: 'dev-work', icon: 'tasks' },
 ]
 
 function pmHash(view: PmView) {
+  if (view.name === 'workspace-overview') return '#overview'
   if (view.name === 'projects') return '#projects'
   if (view.name === 'project-detail') return `#project/${view.projectId}`
   return '#prototype'
@@ -95,7 +99,7 @@ function App() {
             <button type="button" className="button button--secondary button--sm" onClick={session.dismissForbidden}>Đóng</button>
           </div>
         )}
-        <Workspace key={auth.account.accountId} role={auth.account.role} />
+        <Workspace key={auth.account.accountId} role={auth.account.role} accountId={auth.account.accountId} />
       </>
     )
   }
@@ -118,7 +122,9 @@ function App() {
   return <AuthLayout><p role="status">{auth.status === 'signing-out' ? 'Đang đăng xuất…' : 'Đang xác minh phiên…'}</p></AuthLayout>
 }
 
-function Workspace({ role }: { role: Role }) {
+function Workspace({ role, accountId }: { role: Role; accountId: string }) {
+  const [projectNavigation, setProjectNavigation] = useState<HTMLDivElement | null>(null)
+  const [projectBreadcrumb, setProjectBreadcrumb] = useState<HTMLDivElement | null>(null)
   const [appState, setAppState] = useState<AppState>(() => {
     if (role === 'PM') return { mode: 'workspace', role, view: requestedPmWorkspace(window.location.hash) }
     return role === 'HR'
@@ -149,7 +155,9 @@ function Workspace({ role }: { role: Role }) {
   }
 
   if (appState.role === 'PM') {
-    return renderPmWorkspace(appState.view, setAppState, onLogout)
+    return renderPmWorkspace(appState.view, setAppState, onLogout, accountId, {
+      navigation: projectNavigation, breadcrumb: projectBreadcrumb, setProjectNavigation, setProjectBreadcrumb,
+    })
   }
 
   if (appState.role === 'HR') {
@@ -164,6 +172,7 @@ function Workspace({ role }: { role: Role }) {
       <AppShell
         workspaceTitle="Không gian nguồn lực"
         role="HR"
+        accountId={accountId}
         navigationItems={hrNavigation}
         activeSection={appState.view}
         contextualStep={null}
@@ -180,6 +189,7 @@ function Workspace({ role }: { role: Role }) {
     <AppShell
       workspaceTitle="Không gian cá nhân"
       role="DEV"
+      accountId={accountId}
       navigationItems={devNavigation}
       activeSection={appState.view}
       contextualStep={null}
@@ -192,11 +202,19 @@ function Workspace({ role }: { role: Role }) {
 }
 
 type SetAppState = Dispatch<SetStateAction<AppState>>
+type ProjectOutlets = {
+  navigation: HTMLDivElement | null
+  breadcrumb: HTMLDivElement | null
+  setProjectNavigation: (element: HTMLDivElement | null) => void
+  setProjectBreadcrumb: (element: HTMLDivElement | null) => void
+}
 
 function renderPmWorkspace(
   view: PmView,
   setAppState: SetAppState,
   onLogout: () => void,
+  accountId: string,
+  outlets: ProjectOutlets,
 ) {
   function setPmView(nextView: PmView) {
     const hash = pmHash(nextView)
@@ -227,11 +245,13 @@ function renderPmWorkspace(
         onSelectProject={handleSelectProject}
       />
     )
-  } else if (view.name === 'projects') {
+  } else if (view.name === 'projects' || view.name === 'workspace-overview') {
     content = (
       <>
-        <ProjectsView onOpenProject={(id) => setPmView({ name: 'project-detail', projectId: id })} />
-        <p><a href="#prototype">Mở bản minh họa</a></p>
+        <ProjectsView overview={view.name === 'workspace-overview'}
+          onOpenDirectory={() => setPmView({ name: 'projects' })}
+          onOpenProject={(id, initialTab) => setPmView({ name: 'project-detail', projectId: id, initialTab })} />
+        {view.name === 'projects' && <p className="prototype-entry"><a href="#prototype">Mở bản minh họa</a></p>}
       </>
     )
   } else if (view.name === 'project-detail') {
@@ -239,6 +259,9 @@ function renderPmWorkspace(
       <ProjectDetailView
         key={view.projectId}
         projectId={view.projectId}
+        initialTab={view.initialTab}
+        navigationTarget={outlets.navigation}
+        breadcrumbTarget={outlets.breadcrumb}
         onBack={() => setPmView({ name: 'projects' })}
       />
     )
@@ -337,13 +360,17 @@ function renderPmWorkspace(
     <AppShell
       workspaceTitle="Không gian quyết định"
       role="PM"
+      accountId={accountId}
       navigationItems={pmNavigation}
-      activeSection={view.name === 'projects' || view.name === 'project-detail' ? 'projects' : null}
+      activeSection={view.name === 'workspace-overview' ? view.name : view.name === 'projects' || view.name === 'project-detail' ? 'projects' : null}
       contextualStep={getContextualStep(view)}
-      onNavigate={() => setPmView({ name: 'projects' })}
+      breadcrumb={view.name === 'project-detail' ? 'Dự án / Chi tiết' : view.name === 'projects' || view.name === 'workspace-overview' ? undefined : 'Bản minh họa'}
+      projectNavigationRef={outlets.setProjectNavigation}
+      projectBreadcrumbRef={outlets.setProjectBreadcrumb}
+      onNavigate={(name: PmSection) => setPmView({ name })}
       onLogout={onLogout}
     >
-      {view.name !== 'projects' && view.name !== 'project-detail' && (
+      {view.name !== 'projects' && view.name !== 'project-detail' && view.name !== 'workspace-overview' && (
         <div className="action-group">
           <span className="scope-note">Bản minh họa · Chỉ thao tác trên dữ liệu mẫu</span>
           <button type="button" className="button button--secondary button--sm"

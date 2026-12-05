@@ -187,6 +187,28 @@ chứng đã ghi nhận.
   P2 giữ deferred. Chờ Technical Lead Final Review.
   [Kịch bản bảo vệ](specs/007-mvp-finalization/demo-rehearsal.md).
 
+## Milestone 008 — Nâng cấp UI/UX (2026-12-05)
+
+- **GATE 3 PASS — UI/UX ENHANCEMENT READY FOR USER REVIEW**. Hoàn tất shell và
+  Login, danh sách dự án, Project Workspace sáu tab, Risk/XAI, nguồn lực,
+  What-if và lịch sử, cùng workspace HR/DEV. Chờ người phụ trách review UI thật.
+- Regression 320/320, gồm 317 ca baseline và 3 ca mới. Build/lint đạt,
+  ba checksum AI khớp. Chrome đi trọn nghiệp vụ trên MariaDB cô lập, có ảnh
+  trước/sau và kiểm ở 1920, 1440, 1280, 768 và 390 px.
+  [Hồ sơ Spec Kit](specs/008-professional-ui-ux/spec.md) ·
+  [Nghiệm thu và mở ứng dụng](specs/008-professional-ui-ux/verification.md).
+- Người phụ trách review và yêu cầu Revision V3. V3 áp dụng bố cục Sprint & Task
+  từ SVG, tổ chức lại điều hướng Project và chuẩn bị showcase có 7 Project,
+  12 nhân sự và 10 kỹ năng trên schema riêng. [Hồ sơ V3](specs/008-professional-ui-ux/visual-revision-v3.md).
+- **VISUAL REVISION V3 — READY FOR USER REVIEW**. Kiểm thử 324/324, Chrome
+  chạy luồng PM/HR/DEV trên showcase với 42 cặp ảnh. Phiên review tách khỏi
+  dữ liệu kiểm thử đã áp dụng. Chờ người phụ trách duyệt giao diện.
+  [Kết quả và cách mở](specs/008-professional-ui-ux/visual-revision-v3.md).
+- **VISUAL REVISION V4 — APPROVED BY TECHNICAL LEAD**. Tinh chỉnh Tổng quan,
+  Nguồn lực và Apply theo review V3. Kiểm thử 326/326, Chrome chạy trên
+  showcase riêng, có ZIP 15 ảnh 1366×768. Technical Lead đã duyệt giao diện.
+  [Hồ sơ V4](specs/008-professional-ui-ux/visual-refinement-v4.md).
+
 ## Mốc trước tích hợp PM (lịch sử)
 
 - Cơ sở phân tích yêu cầu và sản phẩm đã có PRD, User Stories, Acceptance

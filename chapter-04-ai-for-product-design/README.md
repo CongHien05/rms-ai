@@ -1,5 +1,13 @@
 # Chapter 4 — AI trong Thiết kế Sản phẩm
 
+## Milestone 008 — Giao diện quản trị nguồn lực
+
+Người phụ trách đã review và yêu cầu Revision V3. SVG tham chiếu dẫn bố cục Sprint & Task gồm sidebar hai cấp, bốn chỉ số của Sprint, thanh tiến độ và bảng công việc. Codex dùng các trường API có thật khi áp dụng bố cục cho các màn hình còn lại. [Revision V3](../specs/008-professional-ui-ux/visual-revision-v3.md).
+
+Technical Lead yêu cầu V4 tập trung vào vùng nhìn 1366×768. Codex tinh chỉnh hai màn Tổng quan, mẫu số của thanh đáp ứng và thứ tự hiển thị sau ACCEPT. Chờ duyệt ảnh V4. [Đối chiếu V4](../specs/008-professional-ui-ux/visual-refinement-v4.md).
+
+Người phụ trách chốt hướng Enterprise Professional và Minimal SaaS. Codex dùng concept thị giác để triển khai shell chung, màn đăng nhập, danh sách dự án, Project Workspace sáu tab và màn HR/DEV. Bố cục **PROPOSED UI** dùng dữ liệu từ hợp đồng đã **CONFIRMED**. Risk giữ **PROPOSED DEMO** và phạm vi Task. Ngưỡng phân loại và dự báo bàn giao Project tiếp tục là **TBD**. [Đặc tả và truy vết](../specs/008-professional-ui-ux/spec.md) · [Kiểm chứng giao diện](../specs/008-professional-ui-ux/verification.md).
+
 ## Điều hướng MVP 007
 
 PM mặc định mở Dự án thật. Bản minh họa có lối vào riêng và ghi rõ lựa chọn chỉ hiển thị trong phiên. Chrome kiểm đường Project, back/forward, reload và đối chiếu prototype bằng network/SQL. Giữ lịch sử wireframe và quyết định Human Design Review ở các mục phía dưới. [Kiểm chứng 007](../chapter-08-ai-software-testing/README.md#milestone-007--kiểm-chứng-gate-3).

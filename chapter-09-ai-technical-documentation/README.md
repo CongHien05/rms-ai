@@ -1,5 +1,13 @@
 # Chapter 9 — AI trong việc sinh tài liệu kỹ thuật
 
+## Bàn giao Milestone 008
+
+Phiên review V3 có URL, tài khoản demo và kịch bản riêng, giữ nguyên bằng chứng của Gate 3 kỹ thuật. [Bàn giao Revision V3](../specs/008-professional-ui-ux/visual-revision-v3.md).
+
+Technical Lead đã duyệt giao diện V4. Phiên review riêng và ZIP ảnh lưu bằng chứng nghiệm thu. [Bàn giao V4](../specs/008-professional-ui-ux/visual-refinement-v4.md).
+
+Brief của người phụ trách khóa bảng màu, vai trò và phạm vi UI. Hồ sơ Spec Kit ghi tiêu chí, cấu trúc triển khai và cách kiểm. Báo cáo nối các ảnh local, kết quả tự động và bước mở ứng dụng để người phụ trách review giao diện. [Hồ sơ](../specs/008-professional-ui-ux/spec.md) · [Bàn giao](../specs/008-professional-ui-ux/verification.md).
+
 ## Bàn giao MVP 007
 
 Technical Lead duyệt Gate 2, người phụ trách cho phép triển khai D1–D4.

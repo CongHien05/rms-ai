@@ -1,11 +1,14 @@
 import { apiFetch } from '../auth/session.ts'
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import './project-detail.css'
 import { formatCalendarDate } from '../layout/formatCalendarDate'
+import { Icon } from '../layout/Icon'
+import { PageHeading } from '../layout/PageHeading'
+import { projectTabs, keyboardProjectTab, type ProjectTab } from './projectNavigation'
 import { Pagination } from '../layout/Pagination'
-import { usePagination } from '../layout/usePagination'
 import { TaskLoadGuard } from './taskLoadGuard'
-import { ProjectResourceRecommendations, resourceRecommendationsPanelId } from './ProjectResourceRecommendations'
+import { ProjectResourceRecommendations } from './ProjectResourceRecommendations'
 import { ProjectResourceOptimization } from './ProjectResourceOptimization'
 import type { Allocation } from './allocationRequest'
 import { ProjectDecisionHistory } from './ProjectDecisionHistory'
@@ -47,9 +50,12 @@ const taskHoursFormat = new Intl.NumberFormat('vi-VN', { maximumSignificantDigit
 
 interface SprintWorkspaceProps {
   readonly sprint: Sprint
+  readonly overviewProgressTarget: HTMLDivElement | null
+  readonly selector: ReactNode
+  readonly onOpenRisk: () => void
 }
 
-function SelectedSprintWorkspace({ sprint }: SprintWorkspaceProps) {
+function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onOpenRisk }: SprintWorkspaceProps) {
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -259,434 +265,440 @@ function SelectedSprintWorkspace({ sprint }: SprintWorkspaceProps) {
   const totalPages = Math.max(1, Math.ceil(tasks.length / PAGE_SIZE))
   const displayedTasks = tasks.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
+  const progressMessage = loading ? 'Đang tải công việc…' : loadError ? 'Chưa tải được tiến độ công việc'
+    : progress.total ? `${progress.completed}/${progress.total} công việc hoàn thành` : 'Sprint này chưa có công việc.'
+  const ready = !loading && !loadError
+  const sprintSummary = (
+    <>
+      {ready && <dl className="sprint-metrics" aria-label="Chỉ số Sprint đang chọn">
+        <div><dt>Tổng công việc</dt><dd>{progress.total}</dd></div>
+        <div data-tone="success"><dt>Hoàn thành</dt><dd>{progress.completed}</dd></div>
+        <div data-tone="warning"><dt>Bị chặn</dt><dd>{progress.blocked}</dd></div>
+        <div data-tone="primary"><dt>Tiến độ Sprint</dt><dd>{progress.completionRate}%</dd></div>
+      </dl>}
+      <section className="panel sprint-progress-panel" aria-label="Tiến độ Sprint">
+        <div className="sprint-progress-panel__header">
+          <div><h2>{sprint.name}</h2><p>{progressMessage}</p></div>
+          {selector}
+        </div>
+        {ready && !!progress.total && <progress className="sprint-progress-bar" max={100} value={progress.completionRate}
+          aria-label={`Tiến độ hoàn thành ${sprint.name}`} />}
+      </section>
+    </>
+  )
+
   return (
-    <div className="sprint-workspace-card" data-sprint-id={sprint.id}>
-      {/* Tiêu đề Sprint đang chọn có tiến độ và nút Thêm Task */}
-      <div className="sprint-workspace-header">
-        <div className="sprint-workspace-header__title-group">
-          <h2 className="sprint-workspace-title">{sprint.name}</h2>
-
-          {/* Tiến độ Sprint: Không hiển thị 0% khi Task còn đang tải */}
-          <div className="sprint-progress-indicator">
-            {loading ? (
-              <span className="sprint-progress-text sprint-progress-text--loading">Đang tải công việc…</span>
-            ) : tasks.length === 0 ? (
-              <span className="sprint-progress-text sprint-progress-text--empty">Chưa có công việc</span>
-            ) : (
-              <div className="sprint-progress-detail">
-                <span className="sprint-progress-rate">
-                  {progress.completed}/{progress.total} hoàn thành ({progress.completionRate}%)
-                </span>
-                {progress.blocked > 0 && (
-                  <span className="sprint-blocked-tag">
-                    {progress.blocked} bị chặn
-                  </span>
-                )}
-                <span
-                  className="sprint-progress-bar"
-                  role="progressbar"
-                  aria-label={`Tiến độ hoàn thành: ${progress.completionRate}%`}
-                  aria-valuenow={progress.completionRate}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
-                  <span
-                    className="sprint-progress-fill"
-                    style={{ width: `${progress.completionRate}%` }}
-                  />
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="sprint-workspace-header__actions">
-          <button
-            type="button"
-            className="button button--secondary button--sm"
-            onClick={() => void load()}
-            disabled={loading || saving || isAnyTaskUpdating}
-            title="Tải lại danh sách công việc"
-          >
-            Tải lại
-          </button>
-          <button
-            type="button"
-            className="button button--primary button--sm"
-            aria-expanded={showCreateTask}
-            onClick={() => setShowCreateTask(show => !show)}
-            disabled={saving || loading || isAnyTaskUpdating}
-          >
-            {showCreateTask ? 'Đóng biểu mẫu' : 'Tạo công việc'}
-          </button>
-        </div>
-      </div>
-
-      {/* Form thêm Task chỉ mở khi bấm */}
-      {showCreateTask && (
-        <form className="task-inline-create" onSubmit={create} noValidate>
-          <div className="task-form-row">
-            <div className="task-form-field task-form-field--title">
-              <label htmlFor={`task-title-${sprint.id}`}>Tên công việc</label>
-              <input
-                id={`task-title-${sprint.id}`}
-                placeholder="Nhập tên công việc…"
-                value={title}
-                onChange={e => setTitle(e.target.value)}
-                disabled={saving || isAnyTaskUpdating}
-                aria-invalid={!!formError}
-                aria-describedby={formError ? `task-err-${sprint.id}` : undefined}
-                autoFocus
-              />
-            </div>
-            <div className="task-form-field">
-              <label htmlFor={`task-due-date-${sprint.id}`}>Hạn hoàn thành</label>
-              <input
-                id={`task-due-date-${sprint.id}`}
-                type="date"
-                value={dueDate}
-                onChange={e => setDueDate(e.target.value)}
-                disabled={saving || isAnyTaskUpdating}
-              />
-            </div>
-            <div className="task-form-field">
-              <label htmlFor={`task-estimated-hours-${sprint.id}`}>Giờ ước tính</label>
-              <input
-                id={`task-estimated-hours-${sprint.id}`}
-                type="number"
-                min="0"
-                step="any"
-                placeholder="Ví dụ: 3.5"
-                value={estimatedHours}
-                onChange={e => setEstimatedHours(e.target.value)}
-                disabled={saving || isAnyTaskUpdating}
-              />
-            </div>
-          </div>
-          <div className="task-create-actions">
+    <div className="sprint-workspace" data-sprint-id={sprint.id}>
+      {overviewProgressTarget && createPortal(
+        ready ? <>
+          <dl className="overview-metrics">
+            <div><dt>Công việc</dt><dd>{progress.total}</dd></div>
+            <div><dt>Hoàn thành</dt><dd>{progress.completed}</dd></div>
+            <div><dt>Bị chặn</dt><dd>{progress.blocked}</dd></div>
+            <div><dt>Tiến độ Sprint</dt><dd>{progress.completionRate}%</dd></div>
+          </dl>
+          {!!progress.total && <progress className="sprint-progress-bar" max={100} value={progress.completionRate}
+            aria-label={`Tiến độ hoàn thành ${sprint.name}`} />}
+          <p className="muted">{progressMessage}</p>
+        </> : <p className="muted" role="status">{progressMessage}</p>,
+        overviewProgressTarget,
+      )}
+      {sprintSummary}
+      <section className="sprint-workspace-card" aria-labelledby="sprint-task-title">
+        <div className="sprint-workspace-header">
+          <h2 id="sprint-task-title" className="sprint-workspace-title">Danh sách công việc</h2>
+          <div className="sprint-workspace-header__actions">
             <button
-              className="button button--primary button--sm"
-              disabled={saving || loading || isAnyTaskUpdating}
-              type="submit"
-            >
-              {saving ? 'Đang tạo…' : 'Tạo công việc'}
-            </button>
-            <button
-              className="button button--secondary button--sm"
               type="button"
-              onClick={() => {
-                setShowCreateTask(false)
-                setFormError('')
-              }}
-              disabled={saving}
+              className="button button--secondary button--sm"
+              onClick={() => void load()}
+              disabled={loading || saving || isAnyTaskUpdating}
+              title="Tải lại danh sách công việc"
             >
-              Hủy
+              <Icon name="reload" size={16} /> Tải lại
+            </button>
+            <button
+              type="button"
+              className="button button--primary button--sm"
+              aria-expanded={showCreateTask}
+              onClick={() => setShowCreateTask(show => !show)}
+              disabled={saving || loading || isAnyTaskUpdating}
+            >
+              {!showCreateTask && <Icon name="plus" size={16} />} {showCreateTask ? 'Đóng biểu mẫu' : 'Tạo công việc'}
             </button>
           </div>
-          {formError && (
-            <p id={`task-err-${sprint.id}`} role="alert" className="field-error">
-              {formError}
-            </p>
-          )}
-        </form>
-      )}
-
-      {/* Thông báo tải / lỗi */}
-      {loading && (
-        <p role="status" className="status-text task-status-notice">
-          Đang tải công việc…
-        </p>
-      )}
-
-      {!loading && loadError && (
-        <div role="alert" className="task-error-box">
-          <p className="field-error">{loadError}</p>
-          <button className="button button--secondary button--sm" type="button" onClick={() => void load()}>
-            Thử lại
-          </button>
         </div>
-      )}
 
-      {!loading && !loadError && tasks.length === 0 && (
-        <div className="task-empty-box">
-          <p className="empty-hint">Sprint này chưa có công việc.</p>
-        </div>
-      )}
+        {/* Form thêm Task chỉ mở khi bấm */}
+        {showCreateTask && (
+          <form className="task-inline-create" onSubmit={create} noValidate>
+            <div className="task-form-row">
+              <div className="task-form-field task-form-field--title">
+                <label htmlFor={`task-title-${sprint.id}`}>Tên công việc</label>
+                <input
+                  id={`task-title-${sprint.id}`}
+                  placeholder="Nhập tên công việc…"
+                  value={title}
+                  onChange={e => setTitle(e.target.value)}
+                  disabled={saving || isAnyTaskUpdating}
+                  aria-invalid={!!formError}
+                  aria-describedby={formError ? `task-err-${sprint.id}` : undefined}
+                  autoFocus
+                />
+              </div>
+              <div className="task-form-field">
+                <label htmlFor={`task-due-date-${sprint.id}`}>Hạn hoàn thành</label>
+                <input
+                  id={`task-due-date-${sprint.id}`}
+                  type="date"
+                  value={dueDate}
+                  onChange={e => setDueDate(e.target.value)}
+                  disabled={saving || isAnyTaskUpdating}
+                />
+              </div>
+              <div className="task-form-field">
+                <label htmlFor={`task-estimated-hours-${sprint.id}`}>Giờ ước tính</label>
+                <input
+                  id={`task-estimated-hours-${sprint.id}`}
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="Ví dụ: 3.5"
+                  value={estimatedHours}
+                  onChange={e => setEstimatedHours(e.target.value)}
+                  disabled={saving || isAnyTaskUpdating}
+                />
+              </div>
+            </div>
+            <div className="task-create-actions">
+              <button
+                className="button button--primary button--sm"
+                disabled={saving || loading || isAnyTaskUpdating}
+                type="submit"
+              >
+                {saving ? 'Đang tạo…' : 'Tạo công việc'}
+              </button>
+              <button
+                className="button button--secondary button--sm"
+                type="button"
+                onClick={() => {
+                  setShowCreateTask(false)
+                  setFormError('')
+                }}
+                disabled={saving}
+              >
+                Hủy
+              </button>
+            </div>
+            {formError && (
+              <p id={`task-err-${sprint.id}`} role="alert" className="field-error">
+                {formError}
+              </p>
+            )}
+          </form>
+        )}
 
-      {/* Task hiển thị thành bảng gọn: tên, trạng thái, hạn, giờ ước tính, thao tác */}
-      {!loading && !loadError && tasks.length > 0 && (
-        <div className="task-table-wrapper">
-          {/* Desktop Table View */}
-          <table className="table task-table" aria-label={`Danh sách công việc của ${sprint.name}`}>
-            <thead>
-              <tr role="row">
-                <th scope="col" className="task-th task-th--title">Tên công việc</th>
-                <th scope="col" className="task-th task-th--status">Trạng thái</th>
-                <th scope="col" className="task-th task-th--date">Hạn</th>
-                <th scope="col" className="task-th task-th--hours">Ước tính</th>
-                <th scope="col" className="task-th task-th--actions">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
+        {/* Thông báo tải / lỗi */}
+        {loading && (
+          <p role="status" className="status-text task-status-notice">
+            Đang tải công việc…
+          </p>
+        )}
+
+        {!loading && loadError && (
+          <div role="alert" className="task-error-box">
+            <p className="field-error">{loadError}</p>
+            <button className="button button--secondary button--sm" type="button" onClick={() => void load()}>
+              Thử lại
+            </button>
+          </div>
+        )}
+
+        {!loading && !loadError && tasks.length === 0 && (
+          <div className="task-empty-box">
+            <p className="empty-hint">Sprint này chưa có công việc.</p>
+          </div>
+        )}
+
+        {/* Task hiển thị thành bảng gọn: tên, trạng thái, hạn, giờ ước tính, thao tác */}
+        {!loading && !loadError && tasks.length > 0 && (
+          <div className="task-table-wrapper">
+            {/* Desktop Table View */}
+            <table className="table task-table" aria-label={`Danh sách công việc của ${sprint.name}`}>
+              <thead>
+                <tr role="row">
+                  <th scope="col" className="task-th task-th--title">Tên công việc</th>
+                  <th scope="col" className="task-th task-th--status">Trạng thái</th>
+                  <th scope="col" className="task-th task-th--date">Hạn hoàn thành</th>
+                  <th scope="col" className="task-th task-th--hours">Ước tính</th>
+                  <th scope="col" className="task-th task-th--actions">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {displayedTasks.map(task => {
+                  const isUpdating = !!updatingTaskIds[task.id]
+                  const error = taskErrors[task.id]
+                  const isBlocked = task.status === 'BLOCKED'
+                  const isEditing = editingTaskId === task.id
+
+                  return (
+                    <tr
+                      key={task.id}
+                      role="row"
+                      data-task-id={task.id}
+                      data-status={task.status}
+                      className={`task-tr ${isBlocked ? 'task-tr--blocked' : ''}`}
+                    >
+                      {/* Cột 1: Tên Task (ưu tiên chiều rộng) */}
+                      <td className="task-td task-td--title">
+                        <span className="task-name">{task.title}</span>
+                        {isEditing && (
+                          <form
+                            className="task-edit-subform"
+                            onSubmit={e => void updatePlanning(e, task.id)}
+                            noValidate
+                          >
+                            <div className="task-edit-fields">
+                              <div className="task-form-field">
+                                <label htmlFor={`edit-due-${task.id}`}>Hạn hoàn thành</label>
+                                <input
+                                  id={`edit-due-${task.id}`}
+                                  type="date"
+                                  value={editDueDate}
+                                  onChange={e => setEditDueDate(e.target.value)}
+                                  disabled={isUpdating}
+                                />
+                              </div>
+                              <div className="task-form-field">
+                                <label htmlFor={`edit-hours-${task.id}`}>Số giờ ước tính</label>
+                                <input
+                                  id={`edit-hours-${task.id}`}
+                                  type="number"
+                                  min="0"
+                                  step="any"
+                                  placeholder="Để trống để xóa"
+                                  value={editEstimatedHours}
+                                  onChange={e => setEditEstimatedHours(e.target.value)}
+                                  disabled={isUpdating}
+                                />
+                              </div>
+                              <div className="task-edit-btns">
+                                <button
+                                  className="button button--primary button--sm"
+                                  type="submit"
+                                  disabled={isUpdating}
+                                >
+                                  {isUpdating ? 'Lưu…' : 'Lưu'}
+                                </button>
+                                <button
+                                  className="button button--secondary button--sm"
+                                  type="button"
+                                  onClick={() => setEditingTaskId(null)}
+                                  disabled={isUpdating}
+                                >
+                                  Hủy
+                                </button>
+                              </div>
+                            </div>
+                          </form>
+                        )}
+                        {error && <p role="alert" className="field-error task-row-error">{error}</p>}
+                      </td>
+
+                      {/* Cột 2: Trạng thái */}
+                      <td className="task-td task-td--status">
+                        <div className="task-status-wrap">
+                          <label htmlFor={`task-status-${task.id}`} className="sr-only">
+                            Trạng thái công việc {task.title}
+                          </label>
+                          <select
+                            id={`task-status-${task.id}`}
+                            className={`task-status-select task-status-select--${task.status.toLowerCase()}`}
+                            value={task.status}
+                            disabled={saving || isUpdating}
+                            aria-busy={isUpdating}
+                            onChange={e =>
+                              void handleStatusChange(
+                                task.id,
+                                e.target.value as TaskStatus,
+                              )
+                            }
+                          >
+                            {TASK_STATUS_OPTIONS.map(opt => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                          {isUpdating && <span className="status-saving-hint">Lưu…</span>}
+                        </div>
+                      </td>
+
+                      {/* Cột 3: Hạn */}
+                      <td className="task-td task-td--date">
+                        {task.dueDate
+                          ? <time dateTime={task.dueDate}>{formatCalendarDate(task.dueDate)}</time>
+                          : <span className="task-empty-val">Chưa đặt</span>}
+                      </td>
+
+                      {/* Cột 4: Giờ ước tính */}
+                      <td className="task-td task-td--hours">
+                        <span className={task.estimatedHours !== null ? 'task-hours-val' : 'task-empty-val'}>
+                          {task.estimatedHours !== null ? `${taskHoursFormat.format(task.estimatedHours)} giờ` : '—'}
+                        </span>
+                      </td>
+
+                      {/* Cột 5: Thao tác */}
+                      <td className="task-td task-td--actions">
+                        <button
+                          className="button button--quiet button--sm task-edit-btn"
+                          type="button"
+                          onClick={() => {
+                            if (isEditing) setEditingTaskId(null)
+                            else beginPlanningEdit(task)
+                          }}
+                          disabled={saving || isAnyTaskUpdating}
+                          aria-expanded={isEditing}
+                        >
+                          {isEditing ? 'Đóng' : 'Sửa'}
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+
+            {/* Mobile View: Mỗi Task thành một hàng hai dòng, không tràn ngang */}
+            <div className="task-mobile-list" role="list">
               {displayedTasks.map(task => {
                 const isUpdating = !!updatingTaskIds[task.id]
                 const error = taskErrors[task.id]
-                const isBlocked = task.status === 'BLOCKED'
                 const isEditing = editingTaskId === task.id
 
                 return (
-                  <tr
+                  <div
                     key={task.id}
-                    role="row"
+                    className="task-mobile-card"
+                    role="listitem"
                     data-task-id={task.id}
                     data-status={task.status}
-                    className={`task-tr ${isBlocked ? 'task-tr--blocked' : ''}`}
                   >
-                    {/* Cột 1: Tên Task (ưu tiên chiều rộng) */}
-                    <td className="task-td task-td--title">
+                    {/* Dòng 1: Tên Task + Trạng thái */}
+                    <div className="task-mobile-row1">
                       <span className="task-name">{task.title}</span>
-                      {isEditing && (
-                        <form
-                          className="task-edit-subform"
-                          onSubmit={e => void updatePlanning(e, task.id)}
-                          noValidate
-                        >
-                          <div className="task-edit-fields">
-                            <div className="task-form-field">
-                              <label htmlFor={`edit-due-${task.id}`}>Hạn hoàn thành</label>
-                              <input
-                                id={`edit-due-${task.id}`}
-                                type="date"
-                                value={editDueDate}
-                                onChange={e => setEditDueDate(e.target.value)}
-                                disabled={isUpdating}
-                              />
-                            </div>
-                            <div className="task-form-field">
-                              <label htmlFor={`edit-hours-${task.id}`}>Số giờ ước tính</label>
-                              <input
-                                id={`edit-hours-${task.id}`}
-                                type="number"
-                                min="0"
-                                step="any"
-                                placeholder="Để trống để xóa"
-                                value={editEstimatedHours}
-                                onChange={e => setEditEstimatedHours(e.target.value)}
-                                disabled={isUpdating}
-                              />
-                            </div>
-                            <div className="task-edit-btns">
-                              <button
-                                className="button button--primary button--sm"
-                                type="submit"
-                                disabled={isUpdating}
-                              >
-                                {isUpdating ? 'Lưu…' : 'Lưu'}
-                              </button>
-                              <button
-                                className="button button--secondary button--sm"
-                                type="button"
-                                onClick={() => setEditingTaskId(null)}
-                                disabled={isUpdating}
-                              >
-                                Hủy
-                              </button>
-                            </div>
-                          </div>
-                        </form>
-                      )}
-                      {error && <p role="alert" className="field-error task-row-error">{error}</p>}
-                    </td>
+                      <label htmlFor={`m-task-status-${task.id}`} className="visually-hidden">
+                        Trạng thái công việc {task.title}
+                      </label>
+                      <select
+                        id={`m-task-status-${task.id}`}
+                        className={`task-status-select task-status-select--${task.status.toLowerCase()}`}
+                        value={task.status}
+                        disabled={saving || isUpdating}
+                        aria-busy={isUpdating}
+                        onChange={e =>
+                          void handleStatusChange(
+                            task.id,
+                            e.target.value as TaskStatus,
+                          )
+                        }
+                      >
+                        {TASK_STATUS_OPTIONS.map(opt => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                    {/* Cột 2: Trạng thái */}
-                    <td className="task-td task-td--status">
-                      <div className="task-status-wrap">
-                        <label htmlFor={`task-status-${task.id}`} className="sr-only">
-                          Trạng thái công việc {task.title}
-                        </label>
-                        <select
-                          id={`task-status-${task.id}`}
-                          className={`task-status-select task-status-select--${task.status.toLowerCase()}`}
-                          value={task.status}
-                          disabled={saving || isUpdating}
-                          aria-busy={isUpdating}
-                          onChange={e =>
-                            void handleStatusChange(
-                              task.id,
-                              e.target.value as TaskStatus,
-                            )
-                          }
-                        >
-                          {TASK_STATUS_OPTIONS.map(opt => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
-                        {isUpdating && <span className="status-saving-hint">Lưu…</span>}
+                    {/* Dòng 2: Hạn hoàn thành + Giờ ước tính + Nút Sửa */}
+                    <div className="task-mobile-row2">
+                      <div className="task-mobile-meta">
+                        <span>Hạn: {task.dueDate
+                          ? <time dateTime={task.dueDate}>{formatCalendarDate(task.dueDate)}</time>
+                          : 'Chưa đặt'}</span>
+                        <span>·</span>
+                        <span>{task.estimatedHours !== null ? `${taskHoursFormat.format(task.estimatedHours)} giờ` : 'Chưa ước tính'}</span>
                       </div>
-                    </td>
-
-                    {/* Cột 3: Hạn */}
-                    <td className="task-td task-td--date">
-                      {task.dueDate
-                        ? <time dateTime={task.dueDate}>{formatCalendarDate(task.dueDate)}</time>
-                        : <span className="task-empty-val">Chưa đặt</span>}
-                    </td>
-
-                    {/* Cột 4: Giờ ước tính */}
-                    <td className="task-td task-td--hours">
-                      <span className={task.estimatedHours !== null ? 'task-hours-val' : 'task-empty-val'}>
-                        {task.estimatedHours !== null ? `${taskHoursFormat.format(task.estimatedHours)} giờ` : '—'}
-                      </span>
-                    </td>
-
-                    {/* Cột 5: Thao tác */}
-                    <td className="task-td task-td--actions">
                       <button
-                        className="button button--secondary button--sm task-edit-btn"
+                        className="button button--quiet button--sm task-edit-btn"
                         type="button"
+                        aria-expanded={isEditing}
                         onClick={() => {
                           if (isEditing) setEditingTaskId(null)
                           else beginPlanningEdit(task)
                         }}
                         disabled={saving || isAnyTaskUpdating}
-                        aria-expanded={isEditing}
                       >
                         {isEditing ? 'Đóng' : 'Sửa'}
                       </button>
-                    </td>
-                  </tr>
+                    </div>
+
+                    {/* Form sửa inline trên mobile */}
+                    {isEditing && (
+                      <form
+                        className="task-edit-subform task-edit-subform--mobile"
+                        onSubmit={e => void updatePlanning(e, task.id)}
+                        noValidate
+                      >
+                        <div className="task-form-field">
+                          <label htmlFor={`m-edit-due-${task.id}`}>Hạn hoàn thành</label>
+                          <input
+                            id={`m-edit-due-${task.id}`}
+                            type="date"
+                            value={editDueDate}
+                            onChange={e => setEditDueDate(e.target.value)}
+                            disabled={isUpdating}
+                          />
+                        </div>
+                        <div className="task-form-field">
+                          <label htmlFor={`m-edit-hours-${task.id}`}>Số giờ ước tính</label>
+                          <input
+                            id={`m-edit-hours-${task.id}`}
+                            type="number"
+                            min="0"
+                            step="any"
+                            placeholder="Để trống để xóa"
+                            value={editEstimatedHours}
+                            onChange={e => setEditEstimatedHours(e.target.value)}
+                            disabled={isUpdating}
+                          />
+                        </div>
+                        <div className="task-edit-btns">
+                          <button
+                            className="button button--primary button--sm"
+                            type="submit"
+                            disabled={isUpdating}
+                          >
+                            {isUpdating ? 'Lưu…' : 'Lưu'}
+                          </button>
+                          <button
+                            className="button button--secondary button--sm"
+                            type="button"
+                            onClick={() => setEditingTaskId(null)}
+                            disabled={isUpdating}
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      </form>
+                    )}
+
+                    {error && <p role="alert" className="field-error task-row-error">{error}</p>}
+                  </div>
                 )
               })}
-            </tbody>
-          </table>
+            </div>
 
-          {/* Mobile View: Mỗi Task thành một hàng hai dòng, không tràn ngang */}
-          <div className="task-mobile-list" role="list">
-            {displayedTasks.map(task => {
-              const isUpdating = !!updatingTaskIds[task.id]
-              const error = taskErrors[task.id]
-              const isEditing = editingTaskId === task.id
-
-              return (
-                <div
-                  key={task.id}
-                  className="task-mobile-card"
-                  role="listitem"
-                  data-task-id={task.id}
-                  data-status={task.status}
-                >
-                  {/* Dòng 1: Tên Task + Trạng thái */}
-                  <div className="task-mobile-row1">
-                    <span className="task-name">{task.title}</span>
-                    <label htmlFor={`m-task-status-${task.id}`} className="visually-hidden">
-                      Trạng thái công việc {task.title}
-                    </label>
-                    <select
-                      id={`m-task-status-${task.id}`}
-                      className={`task-status-select task-status-select--${task.status.toLowerCase()}`}
-                      value={task.status}
-                      disabled={saving || isUpdating}
-                      aria-busy={isUpdating}
-                      onChange={e =>
-                        void handleStatusChange(
-                          task.id,
-                          e.target.value as TaskStatus,
-                        )
-                      }
-                    >
-                      {TASK_STATUS_OPTIONS.map(opt => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Dòng 2: Hạn hoàn thành + Giờ ước tính + Nút Sửa */}
-                  <div className="task-mobile-row2">
-                    <div className="task-mobile-meta">
-                      <span>Hạn: {task.dueDate
-                        ? <time dateTime={task.dueDate}>{formatCalendarDate(task.dueDate)}</time>
-                        : 'Chưa đặt'}</span>
-                      <span>·</span>
-                      <span>{task.estimatedHours !== null ? `${taskHoursFormat.format(task.estimatedHours)} giờ` : 'Chưa ước tính'}</span>
-                    </div>
-                    <button
-                      className="button button--secondary button--sm task-edit-btn"
-                      type="button"
-                      aria-expanded={isEditing}
-                      onClick={() => {
-                        if (isEditing) setEditingTaskId(null)
-                        else beginPlanningEdit(task)
-                      }}
-                      disabled={saving || isAnyTaskUpdating}
-                    >
-                      {isEditing ? 'Đóng' : 'Sửa'}
-                    </button>
-                  </div>
-
-                  {/* Form sửa inline trên mobile */}
-                  {isEditing && (
-                    <form
-                      className="task-edit-subform task-edit-subform--mobile"
-                      onSubmit={e => void updatePlanning(e, task.id)}
-                      noValidate
-                    >
-                      <div className="task-form-field">
-                        <label htmlFor={`m-edit-due-${task.id}`}>Hạn hoàn thành</label>
-                        <input
-                          id={`m-edit-due-${task.id}`}
-                          type="date"
-                          value={editDueDate}
-                          onChange={e => setEditDueDate(e.target.value)}
-                          disabled={isUpdating}
-                        />
-                      </div>
-                      <div className="task-form-field">
-                        <label htmlFor={`m-edit-hours-${task.id}`}>Số giờ ước tính</label>
-                        <input
-                          id={`m-edit-hours-${task.id}`}
-                          type="number"
-                          min="0"
-                          step="any"
-                          placeholder="Để trống để xóa"
-                          value={editEstimatedHours}
-                          onChange={e => setEditEstimatedHours(e.target.value)}
-                          disabled={isUpdating}
-                        />
-                      </div>
-                      <div className="task-edit-btns">
-                        <button
-                          className="button button--primary button--sm"
-                          type="submit"
-                          disabled={isUpdating}
-                        >
-                          {isUpdating ? 'Lưu…' : 'Lưu'}
-                        </button>
-                        <button
-                          className="button button--secondary button--sm"
-                          type="button"
-                          onClick={() => setEditingTaskId(null)}
-                          disabled={isUpdating}
-                        >
-                          Hủy
-                        </button>
-                      </div>
-                    </form>
-                  )}
-
-                  {error && <p role="alert" className="field-error task-row-error">{error}</p>}
-                </div>
-              )
-            })}
+            <Pagination label="Phân trang công việc" page={currentPage}
+              pageCount={totalPages} setPage={setCurrentPage} />
           </div>
-
-          <Pagination label="Phân trang công việc" page={currentPage}
-            pageCount={totalPages} setPage={setCurrentPage} />
-        </div>
-      )}
+        )}
+      </section>
+      {ready && progress.blocked > 0 && <div className="sprint-risk-callout">
+        <p><Icon name="pulse" size={17} /> Có {progress.blocked} công việc bị chặn trong Sprint này.</p>
+        <button className="button button--quiet button--sm" type="button" onClick={onOpenRisk}>Mở đánh giá rủi ro <Icon name="arrow" size={16} /></button>
+      </div>}
     </div>
   )
 }
@@ -698,21 +710,64 @@ type Project = { id: string; name: string }
 interface Props {
   readonly projectId: string
   readonly onBack: () => void
+  readonly initialTab?: ProjectTab
+  readonly navigationTarget: HTMLDivElement | null
+  readonly breadcrumbTarget: HTMLDivElement | null
 }
 
-export function ProjectDetailView({ projectId, onBack }: Props) {
+type ResourceMethod = 'recommendation' | 'optimization'
+
+const tabDescriptions: Record<ProjectTab, string> = {
+  overview: 'Theo dõi kế hoạch và mở các bước đánh giá, phân bổ của dự án.',
+  sprints: 'Quản lý công việc và theo dõi tiến độ Sprint.',
+  risk: 'Đánh giá tín hiệu trễ hạn công việc trong 7 ngày tới.',
+  resources: 'Đối chiếu nhu cầu kỹ năng với quỹ giờ của tuần làm việc.',
+  workflow: 'So sánh phương án giả định trước khi quyết định và áp dụng.',
+  history: 'Xem lại quyết định của PM và kết quả áp dụng phân bổ.',
+}
+
+export function ProjectDetailView({ projectId, onBack, initialTab = 'overview', navigationTarget, breadcrumbTarget }: Props) {
+  const [tab, setTab] = useState<ProjectTab>(initialTab)
+  const [historyOpened, setHistoryOpened] = useState(initialTab === 'history')
+  const [method, setMethod] = useState<ResourceMethod>('recommendation')
+  const [workflow, setWorkflow] = useState<ResourceMethod>('recommendation')
+  const [overviewProgressTarget, setOverviewProgressTarget] = useState<HTMLDivElement | null>(null)
+  const [recommendationTarget, setRecommendationTarget] = useState<HTMLDivElement | null>(null)
+  const [optimizationTarget, setOptimizationTarget] = useState<HTMLDivElement | null>(null)
+  const tabs = useRef<Partial<Record<ProjectTab, HTMLButtonElement | null>>>({})
+  const mobileNavigation = useRef<HTMLSelectElement>(null)
+
+  function openTab(next: ProjectTab, focus = false) {
+    setTab(next)
+    if (next === 'history') setHistoryOpened(true)
+    if (next !== tab) window.scrollTo(0, 0)
+    if (focus) {
+      const desktop = tabs.current[next]
+      const control = desktop?.getClientRects().length ? desktop : mobileNavigation.current
+      control?.focus({ preventScroll: true })
+    }
+  }
+
+  function openWorkflow(source: ResourceMethod) {
+    setWorkflow(source)
+    openTab('workflow', true)
+  }
+
   const [project, setProject] = useState<Project | null>(null)
   const [projectError, setProjectError] = useState('')
-  const [showRecommendations, setShowRecommendations] = useState(false)
+  const [recommendationsOpened, setRecommendationsOpened] = useState(false)
   const [recommendationInput, setRecommendationInput] = useState<{ skillId: string; weekStart: string; hours: string }>()
   const [recommendationRevision, setRecommendationRevision] = useState(0)
   const [optimizationOpened, setOptimizationOpened] = useState(false)
-  const [showOptimization, setShowOptimization] = useState(false)
   const [confirmedAllocations, setConfirmedAllocations] = useState<Allocation[]>([])
-  const [historyProject, setHistoryProject] = useState<string | null>(null)
   const [historyRevision, setHistoryRevision] = useState(0)
-  const [showAllocations, setShowAllocations] = useState(false)
   const [allocationRevision, setAllocationRevision] = useState(0)
+  function openResourceMethod(source: ResourceMethod) {
+    setMethod(source)
+    if (source === 'recommendation') setRecommendationsOpened(true)
+    else setOptimizationOpened(true)
+    openTab('resources', true)
+  }
   function allocationConfirmed(allocation: Allocation) {
     setConfirmedAllocations(rows => rows.some(row => row.id === allocation.id) ? rows : [...rows, allocation])
     setAllocationRevision(value => value + 1)
@@ -727,8 +782,6 @@ export function ProjectDetailView({ projectId, onBack }: Props) {
   const [sprintFormError, setSprintFormError] = useState('')
   const [showCreateSprint, setShowCreateSprint] = useState(false)
   const [sprintNotice, setSprintNotice] = useState('')
-  const sprintPageSize = 6
-  const sprintPage = usePagination(sprints, sprintPageSize)
 
   const submitting = useRef(false)
   const request = useRef<AbortController | null>(null)
@@ -770,7 +823,7 @@ export function ProjectDetailView({ projectId, onBack }: Props) {
     } finally {
       if (!ctrl.signal.aborted) setLoading(false)
     }
-  }, [projectId])
+  }, [projectId, setSelectedSprintId])
 
   useEffect(() => {
     // eslint-disable-next-line react/set-state-in-effect
@@ -805,7 +858,6 @@ export function ProjectDetailView({ projectId, onBack }: Props) {
       setShowCreateSprint(false)
       setSprints(prev => [...prev, newSprint])
       setSelectedSprintId(newSprint.id)
-      sprintPage.setPage(Math.ceil((sprints.length + 1) / sprintPageSize))
       setSprintNotice(`Đã tạo Sprint ${newSprint.name}.`)
     } catch {
       setSprintFormError('Chưa xác nhận kết quả. Tải lại danh sách trước khi thử lại.')
@@ -833,69 +885,49 @@ export function ProjectDetailView({ projectId, onBack }: Props) {
 
   return (
     <section className="project-detail" aria-labelledby="project-detail-title">
-      <button className="back-button" type="button" onClick={onBack}>Danh sách dự án</button>
-      <header className="page-heading project-detail-topbar">
-        <h1 id="project-detail-title">
-          {project?.id === projectId ? project.name : (loading ? 'Đang tải…' : 'Dự án')}
-        </h1>
-        {project?.id === projectId && (
-          <div className="action-group project-detail-actions">
-            <button className="button button--secondary" type="button" aria-expanded={showRecommendations}
-              aria-controls={showRecommendations ? resourceRecommendationsPanelId : undefined}
-              onClick={() => setShowRecommendations(open => !open)}>
-              Đề xuất nhân sự
-            </button>
-            <button className="button button--secondary" type="button" aria-expanded={showOptimization}
-              aria-controls={optimizationOpened ? 'project-resource-optimization' : undefined}
-              onClick={() => { setOptimizationOpened(true); setShowOptimization(open => !open) }}>
-              Tối ưu phân bổ
-            </button>
-            <ProjectRiskAssessment key={projectId} projectId={projectId} />
-          </div>
-        )}
-      </header>
+      <PageHeading id="project-detail-title"
+        title={project?.id === projectId ? project.name : (loading ? 'Đang tải…' : 'Dự án')}
+        description={project?.id === projectId ? tabDescriptions[tab] : undefined}
+        actions={tab === 'sprints' && project?.id === projectId && !loadError ? (
+          <button className="button button--primary" type="button" aria-expanded={showCreateSprint}
+            disabled={showCreateSprint || loading} onClick={() => setShowCreateSprint(true)}>
+            <Icon name="plus" size={17} /> Tạo Sprint
+          </button>
+        ) : undefined} />
 
-      {showRecommendations && project?.id === projectId && (
-        <ProjectResourceRecommendations key={`${projectId}:${recommendationRevision}`} projectId={projectId} initial={recommendationInput}
-          onDecisionSaved={() => setHistoryRevision(value => value + 1)}
-          onShowHistory={() => {
-            setHistoryProject(projectId)
-            setHistoryRevision(value => value + 1)
-          }} />
-      )}
-      {optimizationOpened && project?.id === projectId && <div hidden={!showOptimization}>
-        <ProjectResourceOptimization key={projectId} projectId={projectId} allocations={confirmedAllocations}
-          onApplied={allocationConfirmed}
-          onDecisionSaved={() => setHistoryRevision(value => value + 1)}
-          onShowHistory={() => setHistoryProject(projectId)}
-          onRecommendation={initial => {
-            setRecommendationInput(initial)
-            setRecommendationRevision(value => value + 1)
-            setShowRecommendations(true)
-            setShowOptimization(false)
-          }} />
-      </div>}
-      {project?.id === projectId && <>
-        <div className="action-group project-history-actions" role="group" aria-label="Lịch sử dự án">
-          <button type="button" className="button button--secondary" aria-expanded={historyProject === projectId}
-            aria-controls={historyProject === projectId ? 'project-decision-history' : undefined}
-            onClick={() => setHistoryProject(value => value === projectId ? null : projectId)}>
-            {historyProject === projectId ? 'Ẩn lịch sử quyết định' : 'Xem lịch sử quyết định'}
-          </button>
-          <button type="button" className="button button--secondary" aria-expanded={showAllocations}
-            aria-controls={showAllocations ? 'project-allocation-history' : undefined}
-            onClick={() => setShowAllocations(value => !value)}>
-            {showAllocations ? 'Ẩn lịch sử áp dụng' : 'Xem lịch sử áp dụng'}
-          </button>
+      {project?.id === projectId && breadcrumbTarget && createPortal(<>
+        <button className="breadcrumb-link" type="button" onClick={onBack} aria-label="Danh sách dự án">Dự án</button>
+        <Icon name="chevron" size={14} />
+        <span className="app-breadcrumb__project-name" title={project.name}>{project.name}</span>
+        <Icon name="chevron" size={14} />
+        <strong>{projectTabs.find(item => item.id === tab)?.label}</strong>
+      </>, breadcrumbTarget)}
+      {project?.id === projectId && navigationTarget && createPortal(<>
+        <p className="app-sidebar__label">Dự án hiện tại</p>
+        <div className="project-tabs" role="tablist" aria-orientation="vertical" aria-label="Dự án hiện tại">
+          {projectTabs.map(item => (
+            <button className="app-nav__item" key={item.id} ref={element => { tabs.current[item.id] = element }}
+              id={`project-tab-${item.id}`} role="tab" type="button" tabIndex={item.id === tab ? 0 : -1}
+              aria-label={item.label} title={item.label} aria-selected={item.id === tab} aria-controls={`project-panel-${item.id}`}
+              onClick={() => openTab(item.id)}
+              onKeyDown={event => {
+                const next = keyboardProjectTab(item.id, event.key)
+                if (next) { event.preventDefault(); openTab(next, true) }
+              }}>
+              <Icon name={item.icon} size={17} /> <span>{item.label}</span>
+            </button>
+          ))}
         </div>
-        {historyProject === projectId && <div id="project-decision-history">
-          <ProjectDecisionHistory key={`${projectId}:${historyRevision}`} projectId={projectId} onApplied={allocationConfirmed} />
-        </div>}
-        {showAllocations && <div id="project-allocation-history">
-          <ProjectAllocationHistory key={`${projectId}:${allocationRevision}`} projectId={projectId} />
-        </div>}
-      </>}
-      {sprintNotice && <p role="status" className="feedback-panel feedback-panel--success">{sprintNotice}</p>}
+        <label className="mobile-project-navigation">Dự án hiện tại
+          <select ref={mobileNavigation} value={tab} aria-controls={`project-panel-${tab}`}
+            onChange={event => {
+              const selected = projectTabs.find(item => item.id === event.target.value)
+              if (selected) openTab(selected.id)
+            }}>
+            {projectTabs.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </label>
+      </>, navigationTarget)}
       {loading && <p role="status" className="feedback-panel">Đang tải dữ liệu dự án…</p>}
       {!loading && loadError && (
         <div className="feedback-panel feedback-panel--error">
@@ -904,70 +936,132 @@ export function ProjectDetailView({ projectId, onBack }: Props) {
         </div>
       )}
 
-      {!loading && !loadError && (
-        <div className="project-detail-body">
-          <aside className="sprint-sidebar data-panel" aria-label="Danh sách Sprint">
-            <div className="sprint-sidebar__header">
-              <h2>Sprint <span className="muted">({sprints.length})</span></h2>
-              <button className="button button--secondary button--sm" type="button"
-                aria-expanded={showCreateSprint} disabled={showCreateSprint}
-                onClick={() => setShowCreateSprint(true)}>
-                Tạo Sprint
+      {project?.id === projectId && <>
+        <div role="tabpanel" id="project-panel-overview" aria-labelledby="project-tab-overview" tabIndex={0} hidden={tab !== 'overview'}>
+          <div className="project-overview-grid">
+            <section className="panel overview-sprint">
+              <div className="overview-heading"><h2>Kế hoạch Sprint</h2><span>{sprints.length} Sprint trong dự án</span></div>
+              {selectedSprint ? <>
+                <h3>{selectedSprint.name}</h3>
+                <p className="muted">Chỉ số của Sprint đang chọn</p>
+                <div className="project-overview__progress" ref={setOverviewProgressTarget} />
+              </> : <p className="empty-copy">Dự án chưa có Sprint.</p>}
+              <button type="button" className="button button--secondary" onClick={() => openTab('sprints', true)}>
+                Xem Sprint và Task <Icon name="arrow" size={16} />
               </button>
+            </section>
+            <section className="panel overview-risk">
+              <div className="overview-heading"><h2><Icon name="pulse" /> Risk Intelligence</h2></div>
+              <p>Đánh giá công việc đang mở đến hạn trong 7 ngày tới.</p>
+              <button type="button" className="button button--primary" onClick={() => openTab('risk', true)}>Mở rủi ro AI <Icon name="arrow" size={16} /></button>
+              <div className="overview-resource">
+                <h3>Phương án nguồn lực</h3>
+                <div className="action-group">
+                  <button type="button" className="button button--secondary button--sm" onClick={() => openResourceMethod('recommendation')}>Đề xuất nhân sự</button>
+                  <button type="button" className="button button--secondary button--sm" onClick={() => openResourceMethod('optimization')}>Tối ưu phân bổ</button>
+                </div>
+              </div>
+            </section>
+          </div>
+          <section className="panel overview-flow">
+            <div className="overview-heading"><h2>Quy trình quyết định</h2>
+              <button type="button" className="button button--quiet button--sm" onClick={() => openTab('workflow', true)}>Mở What-if <Icon name="arrow" size={16} /></button>
             </div>
+            <ol aria-label="Các bước từ đánh giá đến áp dụng">
+              {['Rủi ro AI', 'Nguồn lực', 'What-if', 'Quyết định', 'Áp dụng'].map(step => <li key={step}>{step}</li>)}
+            </ol>
+          </section>
+        </div>
 
+        <div role="tabpanel" id="project-panel-risk" aria-labelledby="project-tab-risk" tabIndex={0} hidden={tab !== 'risk'}>
+          <ProjectRiskAssessment projectId={projectId} onOpenResources={() => openTab('resources', true)} />
+        </div>
+
+        <div role="tabpanel" id="project-panel-resources" aria-labelledby="project-tab-resources" tabIndex={0} hidden={tab !== 'resources'}>
+          <div className="resource-method" role="group" aria-label="Cách lập phương án">
+            <button type="button" className="button button--secondary" aria-pressed={recommendationsOpened && method === 'recommendation'}
+              onClick={() => { setMethod('recommendation'); setRecommendationsOpened(true) }}>Đề xuất nhân sự</button>
+            <button type="button" className="button button--secondary" aria-pressed={method === 'optimization'}
+              onClick={() => { setMethod('optimization'); setOptimizationOpened(true) }}>Tối ưu phân bổ</button>
+          </div>
+          {!recommendationsOpened && !optimizationOpened && (
+            <div className="empty-state"><h2>Lập phương án nguồn lực</h2>
+              <p>Chọn Đề xuất nhân sự cho một kỹ năng hoặc Tối ưu phân bổ khi nhiều kỹ năng dùng chung quỹ giờ.</p></div>
+          )}
+          {recommendationsOpened && <div hidden={method !== 'recommendation'}>
+            <ProjectResourceRecommendations key={recommendationRevision} projectId={projectId} initial={recommendationInput}
+              workflowTarget={recommendationTarget} onOpenWorkflow={() => openWorkflow('recommendation')} allocations={confirmedAllocations}
+              onDecisionSaved={() => setHistoryRevision(value => value + 1)}
+              onShowHistory={() => openTab('history', true)} />
+          </div>}
+          {optimizationOpened && <div hidden={method !== 'optimization'}>
+            <ProjectResourceOptimization projectId={projectId} allocations={confirmedAllocations} onApplied={allocationConfirmed}
+              workflowTarget={optimizationTarget} onOpenWorkflow={() => openWorkflow('optimization')}
+              onDecisionSaved={() => setHistoryRevision(value => value + 1)}
+              onShowHistory={() => openTab('history', true)}
+              onReturnToResources={() => openTab('resources', true)}
+              onRecommendation={initial => {
+                setRecommendationInput(initial)
+                setRecommendationRevision(value => value + 1)
+                setRecommendationsOpened(true)
+                setMethod('recommendation')
+              }} />
+          </div>}
+        </div>
+
+        <div role="tabpanel" id="project-panel-workflow" aria-labelledby="project-tab-workflow" tabIndex={0} hidden={tab !== 'workflow'}>
+          {(recommendationsOpened || optimizationOpened) && <div className="resource-method" role="group" aria-label="Nguồn phương án What-if">
+            {recommendationsOpened && <button type="button" className="button button--secondary"
+              aria-pressed={workflow === 'recommendation'} onClick={() => setWorkflow('recommendation')}>Từ đề xuất nhân sự</button>}
+            {optimizationOpened && <button type="button" className="button button--secondary"
+              aria-pressed={workflow === 'optimization'} onClick={() => setWorkflow('optimization')}>Từ tối ưu phân bổ</button>}
+          </div>}
+          <div ref={setRecommendationTarget} className="workflow-content" hidden={workflow !== 'recommendation'} />
+          <div ref={setOptimizationTarget} className="workflow-content" hidden={workflow !== 'optimization'} />
+          <div className="empty-state workflow-empty">
+            <h2>Chọn phương án để mô phỏng</h2>
+            <p>Mở một ứng viên hoặc phương án tối ưu từ tab Nguồn lực.</p>
+            <button type="button" className="button button--secondary" onClick={() => openTab('resources', true)}>Về nguồn lực</button>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="project-panel-history" aria-labelledby="project-tab-history" tabIndex={0} hidden={tab !== 'history'}>
+          {historyOpened && <>
+            <ProjectDecisionHistory key={historyRevision} projectId={projectId} onApplied={allocationConfirmed} />
+            <ProjectAllocationHistory key={allocationRevision} projectId={projectId} />
+          </>}
+        </div>
+
+        <div role="tabpanel" id="project-panel-sprints" aria-labelledby="project-tab-sprints" tabIndex={0} hidden={tab !== 'sprints'}>
+          {sprintNotice && <p role="status" className="feedback-panel feedback-panel--success">{sprintNotice}</p>}
+          {!loading && !loadError && <>
             {showCreateSprint && (
-              <form className="sprint-add-form" onSubmit={createSprint} noValidate>
+              <form className="panel sprint-add-form" onSubmit={createSprint} noValidate>
                 <label htmlFor="sprint-name-input">Tên Sprint</label>
                 <input id="sprint-name-input" value={sprintName} onChange={e => setSprintName(e.target.value)}
                   disabled={savingSprint} required autoFocus
                   aria-invalid={!!sprintFormError} aria-describedby={sprintFormError ? 'sprint-form-error' : undefined} />
                 <div className="action-group">
-                  <button className="button button--primary button--sm" type="submit" disabled={savingSprint}>
+                  <button className="button button--primary" type="submit" disabled={savingSprint}>
                     {savingSprint ? 'Đang tạo…' : 'Tạo Sprint'}
                   </button>
-                  <button className="button button--secondary button--sm" type="button"
-                    onClick={cancelCreateSprint} disabled={savingSprint}>Hủy</button>
+                  <button className="button button--secondary" type="button" onClick={cancelCreateSprint} disabled={savingSprint}>Hủy</button>
                 </div>
                 {sprintFormError && <p role="alert" className="field-error" id="sprint-form-error">{sprintFormError}</p>}
               </form>
             )}
-
-            {selectedSprint && (
-              <>
-                <div className="mobile-sprint-bar">
-                  <label htmlFor="mobile-sprint-select" className="visually-hidden">Chọn Sprint</label>
-                  <select id="mobile-sprint-select" value={selectedSprint.id}
-                    onChange={e => setSelectedSprintId(e.target.value)}>
+            {selectedSprint ? (
+              <SelectedSprintWorkspace key={selectedSprint.id} sprint={selectedSprint}
+                overviewProgressTarget={overviewProgressTarget} onOpenRisk={() => openTab('risk', true)}
+                selector={<label className="sprint-select">Sprint đang xem
+                  <select value={selectedSprint.id} onChange={event => setSelectedSprintId(event.target.value)}>
                     {sprints.map(sprint => <option key={sprint.id} value={sprint.id}>{sprint.name}</option>)}
                   </select>
-                </div>
-                <div className="sprint-sidebar__list">
-                  {sprintPage.items.map(sprint => {
-                    const isSelected = selectedSprint.id === sprint.id
-                    return (
-                      <button key={sprint.id} type="button" aria-pressed={isSelected}
-                        className="sprint-sidebar__item" onClick={() => setSelectedSprintId(sprint.id)}>
-                        {sprint.name}
-                      </button>
-                    )
-                  })}
-                  <Pagination label="Phân trang Sprint" page={sprintPage.page}
-                    pageCount={sprintPage.pageCount} setPage={sprintPage.setPage} />
-                </div>
-              </>
-            )}
-          </aside>
-
-          <div className="sprint-main-area">
-            {selectedSprint ? (
-              <SelectedSprintWorkspace key={selectedSprint.id} sprint={selectedSprint} />
-            ) : (
-              <p className="feedback-panel" role="status">Dự án này chưa có Sprint.</p>
-            )}
-          </div>
+                </label>} />
+            ) : <div className="empty-state"><h2>Chưa có Sprint</h2><p>Tạo Sprint để lên kế hoạch công việc cho dự án.</p></div>}
+          </>}
         </div>
-      )}
+      </>}
     </section>
   )
 }

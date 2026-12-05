@@ -1,5 +1,13 @@
 # Chapter 8 — AI trong Kiểm thử Phần mềm
 
+## Milestone 008 — Kiểm chứng UI/UX
+
+Bằng chứng Revision V3 được lưu riêng, với Chrome trên cùng cấu trúc fixture showcase giữa bản trước và sau. [Môi trường và kết quả V3](../specs/008-professional-ui-ux/visual-revision-v3.md).
+
+V4 đạt 326/326, xác minh Chrome trên schema showcase riêng và xuất 15 ảnh 1366×768. [Kiểm chứng V4](../specs/008-professional-ui-ux/visual-refinement-v4.md).
+
+Codex chạy regression, build/lint, SHA-256 và Chrome trên MariaDB cô lập. Bộ bằng chứng đối chiếu BEFORE/AFTER, kiểm bàn phím và kích thước màn hình, theo dõi request khi đổi tab, kiểm phân quyền và đối chiếu What-if/Decision/Apply với SQL. [Kết quả và giới hạn](../specs/008-professional-ui-ux/verification.md).
+
 ## Milestone 007 — Kiểm chứng Gate 3
 
 ### Phase A — Bốn P0

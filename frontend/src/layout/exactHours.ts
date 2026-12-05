@@ -31,3 +31,47 @@ export function parseHoursInput(value: string): string | undefined {
   const exact = `${digits}e${exponent}`
   return exact.length <= 672 && Number.isFinite(Number(exact)) ? exact : undefined
 }
+
+export function displayHoursGap(required: number, supported: number, supportedExact?: string) {
+  const gap = hoursDifference(supported, required, supportedExact)
+  return gap ? displayHourUnits(gap.units < 0n ? 0n : gap.units, gap.exponent) : '—'
+}
+
+export function displayHourUnits(units: bigint, exponent: number) {
+  if (units === 0n) return '0'
+  const digits = (units < 0n ? -units : units).toString()
+  const coefficient = digits.replace(/0+$/, '')
+  return displayExactHours(`${units < 0n ? '-' : ''}${coefficient}e${exponent + digits.length - coefficient.length}`)
+}
+
+function hoursDifference(before: number, after: number, beforeExact?: string, afterExact?: string) {
+  const from = beforeExact ?? (before === 0 ? '0' : parseHoursInput(String(before)))
+  const to = afterExact ?? (after === 0 ? '0' : parseHoursInput(String(after)))
+  if (!from || !to || !exactHoursInput(from) || !exactHoursInput(to)) return null
+  const [fromDigits, fromPower = '0'] = from.split('e')
+  const [toDigits, toPower = '0'] = to.split('e')
+  const exponent = Math.min(Number(fromPower), Number(toPower))
+  return { exponent, units: BigInt(toDigits) * 10n ** BigInt(Number(toPower) - exponent) -
+    BigInt(fromDigits) * 10n ** BigInt(Number(fromPower) - exponent) }
+}
+
+export function displayHoursDelta(before: number, after: number, beforeExact?: string, afterExact?: string) {
+  const delta = hoursDifference(before, after, beforeExact, afterExact)
+  if (!delta) return '—'
+  const displayed = displayHourUnits(delta.units, delta.exponent)
+  return displayed === '—' ? displayed : `${delta.units > 0n ? '+' : ''}${displayed} giờ`
+}
+
+export function summarizeHourUnits(fulfilled: string, unmet: string, exponent: number) {
+  if (!/^\d{1,672}$/.test(fulfilled) || !/^\d{1,672}$/.test(unmet) ||
+    !Number.isInteger(exponent) || exponent < -324 || exponent > 999) return null
+  const supported = BigInt(fulfilled)
+  const missing = BigInt(unmet)
+  const requested = supported + missing
+  return {
+    requested: displayHourUnits(requested, exponent),
+    fulfilled: displayHourUnits(supported, exponent),
+    unmet: displayHourUnits(missing, exponent),
+    ratio: requested > 0n ? Number((supported * 1000n + requested / 2n) / requested) / 1000 : null,
+  }
+}

@@ -1,19 +1,22 @@
 import type { FormEvent, ReactNode } from 'react'
 import { PageHeading } from '../layout/PageHeading'
+import { BrandMark } from '../layout/Icon'
 import './login.css'
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="role-preview">
-      <header className="role-preview__topbar">
-        <div className="role-preview__bar-content">
+    <div className="auth-shell">
+      <header className="auth-identity">
+        <div className="auth-identity__copy">
           <div className="brand">
-            <span className="brand__mark" aria-hidden="true">R</span>
+            <BrandMark />
             <strong>RMS-AI</strong>
           </div>
+          <p>Quản lý rủi&nbsp;ro, tiến&nbsp;độ và nguồn&nbsp;lực dự&nbsp;án</p>
         </div>
+        <div className="auth-motif" aria-hidden="true"><i /><i /><i /></div>
       </header>
-      <main className="role-preview__layout auth-layout">{children}</main>
+      <main className="auth-layout">{children}</main>
     </div>
   )
 }
@@ -35,8 +38,8 @@ export function LoginView({ pending, message, onLogin }: {
 
   return (
     <AuthLayout>
-      <section className="panel auth-panel" aria-labelledby="login-title">
-        <PageHeading id="login-title" title="Đăng nhập" />
+      <section className="auth-panel" aria-labelledby="login-title">
+        <PageHeading id="login-title" title="Đăng nhập" description="Sử dụng tài khoản đã được cấp để vào không gian làm việc RMS-AI." />
         <form className="auth-form" onSubmit={submit}>
           <label>Email<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
           <label>Mật khẩu<input name="password" type="password" autoComplete="current-password" required /></label>

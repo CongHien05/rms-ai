@@ -1,5 +1,13 @@
 # Chapter 6 — AI Lập trình
 
+## Triển khai Milestone 008
+
+Revision V3 chuyển điều hướng Project sang sidebar và selector mobile, giữ các panel đã mở theo Project ID. Bổ sung seed showcase cô lập dùng các entity và migration hiện hành để phục vụ diễn tập. [Mã seed](../backend/src/database/seed-showcase.ts) · [Kịch bản showcase](../specs/008-professional-ui-ux/visual-revision-v3.md).
+
+V4 dùng dữ liệu đã tải cho chỉ số Sprint, tính chênh lệch What-if và tổng kết giờ Optimization ở tầng hiển thị. Phiếu Apply dùng phản hồi xác nhận và ngữ cảnh đã đối chiếu. [Nguồn dữ liệu V4](../specs/008-professional-ui-ux/visual-refinement-v4.md).
+
+Theo phạm vi UI/UX đã chốt, Codex triển khai React/CSS trên các entry point thật, giữ URL Project, đặt vòng đời workspace theo Project ID và dùng dữ liệu đã tải để tổng hợp tiến độ Sprint. Kiểm Chrome đối chiếu các thao tác PM, HR và DEV với dịch vụ local. [Tác vụ](../specs/008-professional-ui-ux/tasks.md) · [Minh chứng](../specs/008-professional-ui-ux/verification.md).
+
 ## Phạm vi code 007
 
 Technical Lead duyệt D1–D4. Codex triển khai điều hướng PM và CLI seed local theo đặc tả, bổ sung test cho các hành vi thay đổi. Review giữ nguyên các API và migration nghiệp vụ. [Tác vụ và ca kiểm](../specs/007-mvp-finalization/tasks.md) · [CLI demo](../specs/007-mvp-finalization/contracts/demo-seed-cli.md).
