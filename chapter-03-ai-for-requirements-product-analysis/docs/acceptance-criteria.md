@@ -394,7 +394,7 @@ Thứ hạng hỗ trợ cân nhắc, không chứng minh ứng viên đầu tiê
 
 **Liên quan:** US-06
 
-**Trạng thái:** ĐÃ XÁC NHẬN
+**Trạng thái:** ĐẠT tại Gate 3 trong phạm vi 010, AT-010-05/07/10/12. [Minh chứng](../../chapter-08-ai-software-testing/README.md#milestone-010--kiểm-chứng-gate-3).
 
 **Nguồn:** Quyết định sản phẩm ba vai trò; PRD — Người dùng mục tiêu — DEV; Phạm vi MVP.
 
@@ -402,7 +402,7 @@ Thứ hạng hỗ trợ cân nhắc, không chứng minh ứng viên đầu tiê
 
 **When:** DEV xem ngữ cảnh công việc của mình.
 
-**Then:** DEV có thể xem đúng Project/Sprint/Task context được cung cấp cho mình. Tiêu chí không mở rộng RMS-AI thành bộ quản lý dự án tổng quát.
+**Then:** DEV thấy Task đang được giao cho Employee gắn với tài khoản đăng nhập, cùng ngữ cảnh Project/Sprint cần cho Task đó. Quyền hết khi Task được chuyển người hoặc bỏ phân công. Quyền này không cấp truy cập toàn bộ Project/Sprint.
 
 ### AC-US-06-03 — Không có ngữ cảnh công việc — ĐÃ XÁC NHẬN
 
@@ -418,19 +418,19 @@ Thứ hạng hỗ trợ cân nhắc, không chứng minh ứng viên đầu tiê
 
 **Then:** Hệ thống thể hiện trạng thái không có dữ liệu phù hợp và không tự tạo Project, Sprint, Task hoặc assignment để lấp khoảng trống.
 
-### AC-US-06-04 — Write action của DEV — TBD
+### AC-US-06-04 — DEV cập nhật trạng thái Task được giao — ĐÃ XÁC NHẬN PHẠM VI 010
 
 **Liên quan:** US-06
 
-**Trạng thái:** TBD
+**Trạng thái:** ĐẠT tại Gate 3 trong phạm vi cập nhật status, AT-010-02/06/14. [Minh chứng](../../chapter-08-ai-software-testing/README.md#milestone-010--kiểm-chứng-gate-3).
 
-**Nguồn khoảng trống:** TBD-12.
+**Nguồn:** TBD-12 được giải quyết theo D010-03. [Decision Log](user-stories.md#quyết-định-task-assignment-cho-milestone-010-2026-12-05).
 
-**Given:** DEV đang xem thông tin, Skills hoặc ngữ cảnh công việc của mình.
+**Given:** DEV đang hoạt động, Task hiện được giao cho Employee gắn với tài khoản đó và DEV có revision của Task.
 
-**When:** DEV muốn sửa Skill, gửi tiến độ, thay đổi allocation hoặc tự nhận task.
+**When:** DEV gửi một chuyển trạng thái theo ma trận D010-03.
 
-**Then:** TBD — các write action này chưa được xác nhận là capability của DEV; không dùng story xem dữ liệu để suy ra quyền ghi.
+**Then:** Lưu `status` nếu quyền và revision còn hiệu lực. Trạng thái hiện tại với revision đúng có thể no-op. Chuyển tiếp sai, revision cũ hoặc mất phân công không được ghi. DEV không có quyền reopen Task DONE hoặc sửa các trường và dữ liệu nghiệp vụ khác.
 
 ### AC-US-06-05 — DEV không quyết định recommendation — ĐÃ XÁC NHẬN
 

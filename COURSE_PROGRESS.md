@@ -244,6 +244,38 @@ chứng đã ghi nhận.
   Huấn luyện và hiệu chỉnh AI bằng dữ liệu thật thuộc Post-MVP.
   [Phạm vi phát hành](specs/009-hr-dev-workspace-completion/spec.md#phạm-vi-phát-hành).
 
+## Milestone 010 — Gate 1 Task Assignment & Closed-loop Workflow (2026-12-05)
+
+- **GATE 1 READY.** Hoàn tất audit trên merge 009, chạy lại 343/343 tests và
+  xác minh hai snapshot synthetic bằng FastAPI. Đề xuất phạm vi tối thiểu để
+  PM giao Task, DEV cập nhật status và PM chủ động đánh giá lại Risk.
+- AC-US-06-02 còn **OPEN**. AC-US-06-04/TBD-12 và các quyết định về eligibility,
+  chuyển trạng thái, concurrency chờ Technical Lead khóa ở Gate 2.
+  [Báo cáo Gate 1](chapter-09-ai-technical-documentation/docs/milestone-010-task-assignment-audit.md).
+
+## Milestone 010 — Gate 2 Task Assignment & Closed-loop Workflow (2026-12-05)
+
+- **GATE 2 READY.** Chốt một assignee, kiểm eligibility dựa trên Apply và
+  quyền ghi `status` của DEV trên Task được giao. 11 FR/AC, 16 AT, 18 task P0.
+- Chạy lại 343/343 ca baseline 009. AC-US-06-02/04 chờ nghiệm thu. Hồ sơ
+  migration, transaction/revision và kịch bản E2E thật chờ Technical Lead
+  review trước khi triển khai. [Hồ sơ Gate 2](specs/010-task-assignment-closed-loop/spec.md).
+
+## Milestone 010 — Gate 3 Task Assignment & Closed-loop Workflow (2026-12-05)
+
+- **GATE 3 PASS.** 18/18 task P0, 16/16 AT, regression 347/347. PM phân công,
+  DEV cập nhật status, PM thấy tiến độ mới và chủ động đánh giá lại Risk.
+- AC-US-06-02 và AC-US-06-04 đạt trong phạm vi đã duyệt. MariaDB riêng và
+  Chrome/FastAPI có bằng chứng. Chờ Technical Lead Final Review.
+  [Minh chứng Gate 3](chapter-08-ai-software-testing/README.md#milestone-010--kiểm-chứng-gate-3).
+
+## Milestone 010 — Release và Feature & UI Freeze
+
+Khi PR Milestone 010 được merge và xác minh trên `main`, chuỗi **001–010**
+hoàn tất phát hành và **RMS-AI — FEATURE & UI FREEZE** có hiệu lực cho phạm vi
+đồ án hiện tại. Chỉ mở hotfix cho lỗi ảnh hưởng demo, bảo mật hoặc tính toàn
+vẹn dữ liệu. Phạm vi bàn giao kết thúc ở 010. [Bàn giao release](chapter-09-ai-technical-documentation/docs/milestone-010-release-and-freeze.md).
+
 ## Mốc trước tích hợp PM (lịch sử)
 
 - Cơ sở phân tích yêu cầu và sản phẩm đã có PRD, User Stories, Acceptance

@@ -20,7 +20,7 @@ it('filters Project list and checks direct and inherited ownership before task a
       await state.client.get(path).set('Cookie', cookie).expect(403);
     }
     await state.client.patch(`/sprints/${sprint}/tasks/${task}`).set('Cookie', cookie)
-      .set('Origin', testOrigin).send({status:'DONE'}).expect(403);
+      .set('Origin', testOrigin).send({status:'DONE', expectedRevision: 0}).expect(403);
     await state.client.post(`/projects/${privateProject}/simulations`).set('Cookie', cookie).set('Origin', testOrigin)
       .send({ runId: task, scenario: { employeeId: task, skillId: task, weekStart: '2026-11-16',
         requiredHours: 8, supportHours: 4, recommendationContext: 'v1.' + 'A'.repeat(43) } }).expect(403);

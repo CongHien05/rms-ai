@@ -6,6 +6,7 @@ import { App } from 'supertest/types';
 import request from 'supertest';
 import { configureApp } from '../src/app-config.js';
 import { AuthSession } from '../src/auth/auth-session.entity.js';
+import { UserAccount } from '../src/auth/user-account.entity.js';
 import { baselineRequest, configureAuthTestEnv, createAuthFixture, devId, fixtureCookie, hrId, pmId, secondPmId, testOrigin } from './auth-test-fixtures.js';
 import { AppModule } from './../src/app.module.js';
 import { EmployeeSkill } from './../src/employee-skills/employee-skill.entity.js';
@@ -90,10 +91,10 @@ describe('Backend foundations (e2e)', () => {
 
     const taskRepository = {
       find: vi.fn(
-        async ({ where }: { where: { sprint: { projectId: string } } }) =>
+        async ({ where }: { where: { sprint?: { projectId: string }; sprintId?: string } }) =>
           [...tasks.values()].filter(
             (task) =>
-              sprints.get(task.sprintId)?.projectId === where.sprint.projectId,
+              where.sprint ? sprints.get(task.sprintId)?.projectId === where.sprint.projectId : task.sprintId === where.sprintId,
           ),
       ),
       create: vi.fn(
@@ -118,6 +119,12 @@ describe('Backend foundations (e2e)', () => {
           return task;
         },
       ),
+      update: vi.fn(async (where: Partial<Task>, patch: Partial<Task>) => {
+        const task = where.id && tasks.get(where.id);
+        if (!task || Object.entries(where).some(([key, value]) => task[key as keyof Task] !== value)) return { affected: 0 };
+        tasks.set(task.id, { ...task, ...patch });
+        return { affected: 1 };
+      }),
     };
 
     employeeRead = vi.fn(async ({ where: { id } }: { where: { id: string } }) => {
@@ -227,6 +234,22 @@ describe('Backend foundations (e2e)', () => {
     })
       .overrideProvider(getDataSourceToken())
       .useValue({
+        createQueryRunner: () => ({
+          connect: async () => {}, startTransaction: async () => {}, commitTransaction: async () => {}, release: async () => {},
+          manager: { query(sql: string, [id]: [string]) {
+            if (sql.includes('FROM user_accounts')) return [auth.accounts.get(id)];
+            if (sql.includes('FROM auth_sessions')) return [auth.sessions.get(id)];
+            if (sql.includes('FROM projects')) return [projects.get(id)];
+            return [sprints.get(id)];
+          }, getRepository(entity: unknown) {
+            if (entity === Task) return { ...taskRepository, findOne: ({ where }: { where: Task }) => taskRepository.findOneBy(where) };
+            if (entity === Sprint) return { ...sprintRepository, findOne: ({ where }: { where: Sprint }) => sprintRepository.findOneBy(where) };
+            if (entity === Project) return { findOne: ({ where }: { where: Project }) => projectRepository.findOneBy(where) };
+            if (entity === UserAccount) return { findOne: ({ where }: { where: UserAccount }) => auth.accounts.get(where.id) };
+            if (entity === AuthSession) return { findOne: ({ where }: { where: AuthSession }) => auth.sessions.get(where.tokenDigest) };
+            return employeeRepository;
+          } },
+        }),
         manager: {
           query: async (_sql: string, [_week, ids]: [string, readonly string[]]) => ids.flatMap(id => {
             const row = employees.get(id);
@@ -297,7 +320,7 @@ describe('Backend foundations (e2e)', () => {
 
     const updatedTask = await baselineRequest(app)
       .patch(`/sprints/${sprintResponse.body.id}/tasks/${taskResponse.body.id}`)
-      .send({ status: 'IN_PROGRESS' })
+      .send({ status: 'IN_PROGRESS', expectedRevision: taskResponse.body.workflowRevision })
       .expect(200);
     expect(updatedTask.body).toMatchObject({
       id: taskResponse.body.id,
@@ -310,7 +333,7 @@ describe('Backend foundations (e2e)', () => {
 
     const clearedEstimate = await baselineRequest(app)
       .patch(`/sprints/${sprintResponse.body.id}/tasks/${taskResponse.body.id}`)
-      .send({ estimatedHours: null })
+      .send({ estimatedHours: null, expectedRevision: updatedTask.body.workflowRevision })
       .expect(200);
     expect(clearedEstimate.body).toMatchObject({
       status: 'IN_PROGRESS',
@@ -320,7 +343,7 @@ describe('Backend foundations (e2e)', () => {
 
     const clearedDueDate = await baselineRequest(app)
       .patch(`/sprints/${sprintResponse.body.id}/tasks/${taskResponse.body.id}`)
-      .send({ dueDate: null })
+      .send({ dueDate: null, expectedRevision: clearedEstimate.body.workflowRevision })
       .expect(200);
     expect(clearedDueDate.body).toMatchObject({
       status: 'IN_PROGRESS',
@@ -357,6 +380,8 @@ describe('Backend foundations (e2e)', () => {
           status: 'IN_PROGRESS',
           dueDate: null,
           estimatedHours: null,
+          workflowRevision: clearedDueDate.body.workflowRevision,
+          assignee: null,
         },
       ]);
   });
@@ -396,24 +421,24 @@ describe('Backend foundations (e2e)', () => {
       .expect(400);
     await baselineRequest(app)
       .patch(`/sprints/${randomUUID()}/tasks/${randomUUID()}`)
-      .send({ status: 'INVALID_STATUS' })
+      .send({ status: 'INVALID_STATUS', expectedRevision: 0 })
       .expect(400);
     await baselineRequest(app)
       .patch(`/sprints/${randomUUID()}/tasks/not-a-uuid`)
-      .send({ status: 'DONE' })
+      .send({ status: 'DONE', expectedRevision: 0 })
       .expect(400);
     await baselineRequest(app)
       .patch(`/sprints/${randomUUID()}/tasks/${randomUUID()}`)
-      .send({ status: 'DONE' })
+      .send({ status: 'DONE', expectedRevision: 0 })
       .expect(404);
     await baselineRequest(app)
       .patch(`/sprints/${randomUUID()}/tasks/${randomUUID()}`)
-      .send({ status: null })
+      .send({ status: null, expectedRevision: 0 })
       .expect(400);
     await baselineRequest(app)
       .patch(`/sprints/${randomUUID()}/tasks/${randomUUID()}`)
       .set('Content-Type', 'application/json')
-      .send('{"estimatedHours":1e309}')
+      .send('{"estimatedHours":1e309,"expectedRevision":0}')
       .expect(400);
   });
 
@@ -446,11 +471,11 @@ describe('Backend foundations (e2e)', () => {
     // Attempt to update task1 using sprint2 ID
     await baselineRequest(app)
       .patch(`/sprints/${sprint2.body.id}/tasks/${task1.body.id}`)
-      .send({ status: 'DONE' })
+      .send({ status: 'DONE', expectedRevision: task1.body.workflowRevision })
       .expect(404);
     await baselineRequest(app)
       .patch(`/sprints/${sprint2.body.id}/tasks/${task1.body.id}`)
-      .send({ dueDate: '2026-12-20', estimatedHours: 8.25 })
+      .send({ dueDate: '2026-12-20', estimatedHours: 8.25, expectedRevision: task1.body.workflowRevision })
       .expect(404);
 
     await baselineRequest(app)

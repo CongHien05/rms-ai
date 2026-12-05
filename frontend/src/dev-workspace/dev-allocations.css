@@ -49,3 +49,6 @@
   display: grid;
   gap: 0.25rem;
 }
+.dev-tasks { display: grid; gap: var(--space-3, 12px); overflow-wrap: anywhere; }
+.dev-tasks__list li { display: grid; gap: 6px; }
+.dev-tasks__list h3, .dev-tasks__list p { margin: 0; }

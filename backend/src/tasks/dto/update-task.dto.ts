@@ -9,8 +9,9 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { TaskStatus } from '../task-status.enum.js';
+import { TaskRevisionDto } from './task-workflow.dto.js';
 
-export class UpdateTaskDto {
+export class UpdateTaskDto extends TaskRevisionDto {
   @ValidateIf((_object, value) => value !== undefined)
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsNotEmpty({ message: 'Trạng thái Task không được để trống.' })

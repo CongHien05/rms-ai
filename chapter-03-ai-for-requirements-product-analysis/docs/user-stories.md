@@ -170,7 +170,7 @@ thiếu vẫn thuộc TBD-01 và TBD-03.
 
 **Là một:** DEV
 
-**Tôi muốn:** Xem thông tin cá nhân liên quan tới RMS-AI, bộ kỹ năng của mình và ngữ cảnh Project/Sprint/Task được cung cấp cho mình khi dữ liệu đó tồn tại.
+**Tôi muốn:** Xem thông tin cá nhân, bộ kỹ năng và ngữ cảnh Project/Sprint/Task được giao cho mình, đồng thời cập nhật trạng thái của Task hiện đang được giao.
 
 **Để:** Hiểu ngữ cảnh công việc của bản thân trong phạm vi RMS-AI.
 
@@ -182,11 +182,11 @@ thiếu vẫn thuộc TBD-01 và TBD-03.
 
 **Trạng thái yêu cầu:** ĐÃ XÁC NHẬN
 
-Bao phủ N-06. Story chỉ xác nhận quyền xem ngữ cảnh của chính DEV và trạng thái
-không có dữ liệu khi ngữ cảnh chưa tồn tại. Việc DEV sửa Skill, gửi tiến độ,
-thay đổi allocation, tự nhận task hoặc chạy simulation chưa được xác nhận và
-vẫn thuộc TBD-12. Quyền Chấp nhận/Từ chối recommendation không thuộc DEV; PM
-giữ quyền quyết định cuối cùng theo AC-US-06-05 và AC-US-07-02.
+Bao phủ N-06. Gate 2 Milestone 010 xác nhận quyền đọc Task được giao, trạng thái
+rỗng khi chưa có Assignment và quyền cập nhật `status` giới hạn theo AC-US-06-04.
+Sửa Skill, thay đổi Allocation, tự nhận Task, chạy simulation và các quyền ghi
+DEV khác tiếp tục ngoài phạm vi đã duyệt. PM giữ quyền quyết định theo
+AC-US-06-05 và AC-US-07-02. [Quyết định Gate 2](#quyết-định-task-assignment-cho-milestone-010-2026-12-05).
 
 ### US-07 — Truy cập workspace theo role
 
@@ -242,7 +242,7 @@ Không có story Nên có trong bộ này. Không suy ra ngưỡng rủi ro, gi�
 | TBD-09 | Hành vi khi PM không tiếp tục phương án ngoài việc không được tự áp dụng | US-03, US-04 | Không tự thêm hủy, lưu nháp hoặc hết hạn |
 | TBD-10 | Nhãn huấn luyện rủi ro, chỉ số đánh giá, cách tính điểm/mô hình ghép nối, quy mô demo, dữ liệu thật/kết hợp trong tương lai | Đánh giá chất lượng và dữ liệu | Giữ nguyên các TBD tương ứng của PRD; không quyết định trong tài liệu này |
 | TBD-11 | Cơ chế xác thực, kiểm tra role và thực thi quyền chi tiết thuộc thiết kế kỹ thuật | US-05, US-06, US-07 | D1–D3 chốt nguồn tài khoản, role, quyền Project và dữ liệu DEV cho Milestone 002 |
-| TBD-12 | Các capability chưa được xác định của DEV: sửa Skill, gửi tiến độ, thay đổi allocation, tự nhận task và chạy simulation | US-06 | Không có căn cứ xác nhận trong quyết định sản phẩm hiện tại |
+| TBD-12 | **RESOLVED trong phạm vi 010.** DEV được cập nhật `status` của Task hiện đang được giao. Sửa Skill, thay đổi Allocation, tự nhận Task, chạy simulation và các quyền ghi DEV khác còn ngoài phạm vi đã duyệt. | US-06, AC-US-06-04 | [Quyết định Gate 2](#quyết-định-task-assignment-cho-milestone-010-2026-12-05) |
 
 Các khoảng trống không làm thay đổi bốn kết quả cốt lõi, nhưng giới hạn mức độ
 hoàn chỉnh của AC. Chưa dùng tài liệu này để tuyên bố sẵn sàng triển khai toàn
@@ -356,6 +356,18 @@ Project có mục tiêu riêng. US-01 và AC-US-01-01 vẫn theo yêu cầu bàn
 Người phụ trách duyệt D1–D3 cho Synthetic MVP ở mức **PROPOSED DEMO**.
 D4 về giải thích điểm mô hình được duyệt có điều kiện sau nghiệm thu Phase A.
 [Hồ sơ Gate 2](../../specs/004-ai-risk-prediction-enhancement/spec.md#quyết-định-phê-duyệt).
+
+### Quyết định Task Assignment cho Milestone 010 (2026-12-05)
+
+Technical Lead duyệt Gate 1 có điều kiện. Người phụ trách xác nhận các quyết định dưới đây khi yêu cầu Gate 2. Hồ sơ 010 chờ Technical Lead review trước implementation.
+
+| ID | Quyết định đã xác nhận | Truy vết |
+| --- | --- | --- |
+| D010-01 | Một Task có tối đa một Employee được giao. PM chủ Project có quyền giao, đổi hoặc bỏ phân công trên Task chưa DONE và giữ quyền sửa kế hoạch/trạng thái PM hiện hành. | PRD Phạm vi MVP, US-07 |
+| D010-02 | Người nhận mới có tài khoản DEV active liên kết Employee và Allocation đã Apply của đúng Project trong tuần Việt Nam hiện tại. ACCEPT chưa Apply không đủ điều kiện. Assignment cũ giữ hiệu lực qua tuần. | PRD Phạm vi MVP, US-04/06/07 |
+| D010-03 | DEV chỉ đọc ngữ cảnh Project/Sprint/Task được giao và cập nhật `status` của chính Task đang được giao. TODO → IN_PROGRESS/BLOCKED. IN_PROGRESS → TODO/BLOCKED/DONE. BLOCKED → TODO/IN_PROGRESS. DONE chỉ PM có thể reopen. Request cùng trạng thái và revision hiện hành có thể no-op. | US-06, AC-US-06-02/03/04/05, TBD-12 |
+| D010-04 | Assignment không thay đổi Allocation/Availability. PM làm mới tiến độ rồi chủ động chạy Risk trên snapshot Task mới. Giữ mô hình, artifact và feature schema, phân biệt lần đánh giá trước. | US-01/04/07, AC-US-01-02, AC-US-04-04/05 |
+| D010-05 | Mọi Task writer dùng một hợp đồng kiểm quyền, revision và cập nhật theo cột. Đồng bộ các caller của PM PATCH khi đưa revision vào hợp đồng. | US-06/07, Constitution III/IV/XI |
 
 ## 5. Ma trận truy vết
 

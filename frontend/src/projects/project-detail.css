@@ -63,7 +63,11 @@
 .task-table :is(th, td) { vertical-align: middle; padding: 10px 16px; }
 .task-table tbody tr:hover { background: var(--surface-soft); }
 .task-table thead th { border-radius: 0; }
-.task-table .task-th--title { width: 43%; }
+.task-table .task-th--title { width: 30%; }
+.task-assignee-cell { overflow-wrap: anywhere; }
+.task-assignment-form { display: grid; gap: 10px; }
+.task-assignment-form h3 { margin: 0; }
+.task-assignment-form select { max-width: 100%; }
 .task-table :is(.task-th--actions, .task-td--actions) { text-align: right; }
 .task-td--title { min-width: 0; font-weight: 650; }
 .task-name { display: block; overflow-wrap: anywhere; color: var(--text-strong); font-weight: 650; }

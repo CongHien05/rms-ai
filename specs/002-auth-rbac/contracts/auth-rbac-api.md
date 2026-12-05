@@ -4,6 +4,8 @@ Gate 2 · [Spec](../spec.md) · [Plan](../plan.md) · [What-if 001](../../001-wh
 
 Các đường dẫn trong ma trận là NestJS. Trình duyệt gọi cùng origin với prefix `/api`, proxy bỏ prefix, giữ Origin và cookie, chuyển Set-Cookie nguyên nghĩa. Đây là thiết kế 002; caller tích hợp phải gửi phiên hợp lệ và Origin phù hợp khi chuyển tiếp.
 
+Thiết kế Gate 2 Milestone 010 bổ sung quyền Task theo Assignment và `expectedRevision` cho PM Task PATCH. Giữ quyền Project và Auth của 002. Hợp đồng mới có hiệu lực sau khi triển khai và đồng bộ caller theo kế hoạch 010. [Task API 010](../../010-task-assignment-closed-loop/contracts/task-workflow-api.md).
+
 ## Cookie, Origin và lỗi
 
 - HTTPS phát cookie `__Host-rms_session`, `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, host-only không có `Domain`. Loopback ở chế độ local dùng tên khác `rms_session_dev` và chỉ bỏ `Secure` cho HTTP loopback. Cookie mang opaque token base64url không padding, đúng 43 ký tự từ 32 byte ngẫu nhiên. Backend từ chối cookie cùng tên xuất hiện nhiều lần, ngoài định dạng hoặc không khớp phiên đang hoạt động.

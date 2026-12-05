@@ -1,8 +1,16 @@
 # Chapter 3 — AI trong Phân tích Yêu cầu & Sản phẩm
 
+## Quyết định Gate 2 Milestone 010
+
+Người phụ trách xác nhận PM có quyền phân công và DEV chỉ cập nhật trạng thái
+Task đang được giao. Codex cập nhật PRD, US-06, AC-US-06-02/04 và Decision Log.
+TBD-12 được giải quyết trong phạm vi cập nhật trạng thái. Gate 3 xác minh
+AC-US-06-02/04 trong phạm vi 010. [Quyết định Gate 2](docs/user-stories.md#quyết-định-task-assignment-cho-milestone-010-2026-12-05) ·
+[Minh chứng Gate 3](../chapter-08-ai-software-testing/README.md#milestone-010--kiểm-chứng-gate-3).
+
 ## Trạng thái MVP 007
 
-Bảng truy vết hiện hành nối từng nhóm AC tới phạm vi đã triển khai và bằng chứng. AC-US-01-01 còn mở, AC-US-05-02 partial, AC-US-06-02 chưa triển khai. PRD và AC gốc vẫn là nguồn yêu cầu. [Ma trận 007](docs/mvp-traceability-007.md).
+Bảng truy vết 007 ghi lại các AC và bằng chứng ở mốc đó. AC-US-01-01 còn mở, AC-US-05-02 partial, AC-US-06-02 chưa triển khai tại 007. PRD và AC gốc vẫn là nguồn yêu cầu. [Ma trận 007](docs/mvp-traceability-007.md).
 
 ## 1. Mục tiêu theo đề cương
 
