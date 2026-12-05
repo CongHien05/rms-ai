@@ -6,13 +6,17 @@ import { parseRiskAssessment, type RiskAssessment } from './riskAssessmentRespon
 
 type State =
   | { status: 'idle' | 'loading' | 'error' }
-  | { status: 'ready'; assessment: RiskAssessment }
+  | { status: 'ready'; assessment: RiskAssessment; taskDataVersion: number; receivedAt: Date }
 
 const percent = new Intl.NumberFormat('vi-VN', { style: 'percent', maximumFractionDigits: 2 })
 
 const signed = new Intl.NumberFormat('vi-VN', { signDisplay: 'exceptZero', maximumSignificantDigits: 3 })
 
-export function ProjectRiskAssessment({ projectId, onOpenResources }: { readonly projectId: string; onOpenResources: () => void }) {
+const receivedTime = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'medium' })
+
+export function ProjectRiskAssessment({ projectId, taskDataVersion, onOpenResources }: {
+  readonly projectId: string; readonly taskDataVersion: number; onOpenResources: () => void;
+}) {
   const [state, setState] = useState<State>({ status: 'idle' })
   const active = useRef<AbortController | null>(null)
 
@@ -32,7 +36,7 @@ export function ProjectRiskAssessment({ projectId, onOpenResources }: { readonly
       if (!response.ok) throw new Error('Risk assessment failed.')
       const result = parseRiskAssessment(await response.json(), projectId)
       if (!result) throw new Error('Invalid risk assessment.')
-      if (!request.signal.aborted) setState({ status: 'ready', assessment: result })
+      if (!request.signal.aborted) setState({ status: 'ready', assessment: result, taskDataVersion, receivedAt: new Date() })
     } catch {
       if (!request.signal.aborted) setState({ status: 'error' })
     } finally {
@@ -55,7 +59,7 @@ export function ProjectRiskAssessment({ projectId, onOpenResources }: { readonly
           <p className="muted">Ước lượng khả năng có ít nhất một Task mở đến hạn D+1–D+7 và chưa xong vào cuối ngày hạn.</p>
         </div>
         <button className="button button--primary" type="button" disabled={state.status === 'loading'} onClick={() => void assess()}>
-          <Icon name="pulse" size={16} /> {state.status === 'loading' ? 'Đang đánh giá…' : 'Đánh giá rủi ro'}
+          <Icon name="pulse" size={16} /> {state.status === 'loading' ? 'Đang đánh giá…' : assessment ? 'Đánh giá lại' : 'Đánh giá rủi ro'}
         </button>
       </div>
 
@@ -73,6 +77,10 @@ export function ProjectRiskAssessment({ projectId, onOpenResources }: { readonly
       {assessment && (
         <div className="project-risk-panel__content">
           <div className="project-risk-summary" role="status">
+            {state.status === 'ready' && <p className="muted">
+              {state.taskDataVersion === taskDataVersion ? 'Kết quả tại lượt đánh giá' : 'Kết quả lần đánh giá trước'} · nhận lúc{' '}
+              <time dateTime={state.receivedAt.toISOString()}>{receivedTime.format(state.receivedAt)}</time> (giờ Việt Nam).
+            </p>}
             {scored && <div className="risk-score">
               <div className="muted">Xác suất mô hình ước lượng</div>
               <strong>{percent.format(scored.probability)}</strong>

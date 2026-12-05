@@ -1,5 +1,102 @@
 # Chapter 8 — AI trong Kiểm thử Phần mềm
 
+## Milestone 010 — Kiểm chứng Gate 3
+
+**GATE 3 PASS — CLOSED-LOOP WORKFLOW COMPLETE · 05/12/2026.** Người phụ trách
+xác nhận triển khai sau Gate 2 APPROVED. Codex hoàn tất 18 task P0, kiểm tra
+11 FR/AC với 16 AT trên ứng viên local tại baseline 009
+`3383bc3bb0f1a018d7b9e2ed909d51559b442565`. [Spec Kit](../specs/010-task-assignment-closed-loop/spec.md) ·
+[Checklist](../specs/010-task-assignment-closed-loop/checklists/acceptance.md) ·
+[Runner và môi trường](../specs/010-task-assignment-closed-loop/quickstart.md#5-runner-gate-3-trên-windows).
+
+### Regression và caller PM PATCH
+
+| Lớp | 009 | 010 | Lệnh |
+| --- | ---: | ---: | --- |
+| Frontend | 63 | 65 | `npm test` |
+| Backend unit | 211 | 213 | `npm test` |
+| Backend HTTP E2E dùng doubles | 54 | 54 | `npm run test:e2e` |
+| AI | 15 | 15 | `python -B -m unittest discover -q` |
+| Tổng | 343 | 347 | Tất cả đạt |
+
+Build/lint Backend và Frontend đạt. Bốn ca mới kiểm revision/no-op và parser/ma
+trận DEV. Bảo toàn các assertion về ngày, giờ, omit/null, Task thuộc đúng
+Sprint, trạng thái và ownership. Trước 010, hai thao tác PM trong
+`ProjectDetailView` gửi status hoặc planning không kèm revision. 010 dùng
+`workflowRevision` vừa đọc cho cả hai. Unit/HTTP fixture dùng cùng luồng, ba
+PATCH nối tiếp dùng revision từ response, kỳ vọng cũ giữ nguyên và response
+có thêm assignee/revision. Test sai path/payload vẫn giữ lỗi baseline. Runner
+MariaDB thêm ca client thiếu revision `428` và stale `409` với cùng dữ liệu.
+[PM caller](../frontend/src/projects/ProjectDetailView.tsx) ·
+[HTTP fixture](../backend/test/app.e2e-spec.ts) · [Rollout](../specs/010-task-assignment-closed-loop/plan.md#tương-thích-pm-task-api-và-rollout).
+
+### Migration, MariaDB và RBAC
+
+Hai instance MariaDB 10.4.32 loopback có datadir riêng, do runner kiểm cổng và
+đường dẫn trước mỗi run. Runner MariaDB dựng lại schema từ build 009 và seed
+showcase 008/009. Bản sao snapshot restore giữ digest của các bảng legacy.
+Migration 8 → 9 giữ 18 Task và một Allocation lịch sử. Cả 18 Task có assignee
+`NULL` và revision `0`. Kiểm FK `RESTRICT`, index, lỗi FK với Employee không
+tồn tại, `down`, nâng lại, recovery khi DDL và ledger lệch. Backend 009 vẫn
+đọc được Task khi giữ schema additive. Schema 007 riêng seed `created` rồi
+`unchanged`. Chrome seed showcase 010 mới thành công.
+
+| Thử nghiệm | Kết quả trên MariaDB thật |
+| --- | --- |
+| PM edit trước DEV và DEV trước PM edit | `200` rồi `409` ở cả hai thứ tự. Refresh và xác nhận lại giữ đủ status, deadline `null` và 8,25 giờ, revision `3`. |
+| PM đổi hoặc bỏ assignee trước DEV cũ | PM `200`, DEV cũ `404`. A→B→A làm revision của A cũ stale `409`. |
+| DEV trước PM đổi hoặc bỏ assignee | DEV `200`, PM `409`. Nếu DEV vừa DONE, assignment bị chặn cho tới khi PM reopen. |
+| Hai ghi cùng revision, no-op, replay | Tối đa một ghi thật. Replay stale bị `409`, no-op hợp lệ giữ revision. |
+| Rollback, lock timeout, deadlock, mất xác nhận | Lỗi sau DML và lock timeout trả `503`, row/revision giữ nguyên. Hai giao dịch InnoDB biệt lập xác nhận `ER_LOCK_DEADLOCK` và rollback. Mất xác nhận sau commit trả lỗi outcome unknown, GET thấy trạng thái commit và replay không ghi thêm. |
+| Tuần và eligibility | Request đang chờ khóa hoặc đã DML nhưng còn rollback qua tuần nhận `409`. Assignment cũ vẫn hoạt động. Apply trước assignment cho phép ghi sau lock. Assignment trước Apply bị từ chối rồi cho phép sau Apply. Apply replay giữ một Allocation. |
+| Scope và validation | PM khác, HR và DEV trái scope bị chặn. DEV khác và Task không tồn tại có cùng `404`, query giả Employee và body thừa `400`. Kiểm đủ 16 ô chuyển trạng thái và No-Store. |
+| Fingerprint | Assignment, status và các lỗi giữ nguyên dữ liệu quỹ, Allocation và quyết định đã ghi, bao gồm exact legacy. |
+
+Task writer dùng Account → Session → Project → Sprint → Task, khóa đọc bằng
+`LOCK IN SHARE MODE` tương thích MariaDB, khóa Task bằng `FOR UPDATE`.
+Runner quan sát `INNODB_LOCK_WAITS` trước khi nhả barrier. Bằng chứng JSON lưu
+cùng thư mục `evidence/mariadb` ngoài Git. [Ca chạy MariaDB](../backend/test/runtime/task-workflow.mariadb.mjs).
+
+### Chrome và hai snapshot Risk
+
+Chrome 158.0.8127.108 chạy V4 qua Vite, NestJS, MariaDB và FastAPI thật. Cùng
+Project, HR gắn Skill và cập nhật Availability. PM chạy Risk lần đầu, đọc
+Recommendation và Optimization, What-if → ACCEPT → Apply rồi giao Task.
+DEV khác thấy danh sách rỗng. DEV được giao chuyển Task sang DONE, reload còn
+dữ liệu. PM refresh thấy tiến độ **0/2 → 1/2** và nhãn kết quả lần trước, sau
+đó đánh giá lại. Response đến trễ sau refresh vẫn được đánh dấu là lần trước.
+Hai UI đi qua conflict và tải lại mà không gửi lại mutation. Chrome kiểm
+loading, empty, lỗi đọc và hồi phục, success, bàn phím và tràn ngang. Digest
+Allocation/Availability giữ nguyên qua Assignment/status.
+
+| Cùng Project và ngày D `2026-12-05` | Risk lần 1 | Risk lần 2 |
+| --- | --- | --- |
+| Task đến hạn `2026-12-07` | IN_PROGRESS | DONE |
+| Task đến hạn `2026-12-12` | TODO | TODO |
+| Feature theo thứ tự artifact | `[2,0,1,1,4.5]` | `[1,0,1,0,7]` |
+| Logit | `0.28036716848662485` | `-1.5849059749974865` |
+| Probability | `0.5696362378858801` | `0.1701017980677232` |
+
+Cả hai lượt `scored` bằng `synthetic-logreg-v1`. Runner ghi snapshot thực từ
+Backend và đối chiếu từng feature, contribution, logit và probability theo
+artifact. Kiểm thêm hai kết quả `missing_deadlines` và `no_tasks_due_in_window`.
+Thay đổi đo được đến từ trạng thái Task trong fixture, model/schemas giữ nguyên.
+Lưu tám PNG cho PM Assignment, DEV Work, Risk trước/sau ở 1366×768 và 390 px
+trong `.local/mvp010/gate3-task-workflow/evidence/chrome/`. JSON có hai snapshot
+và giải thích đã lọc. [Ca chạy Chrome](../backend/test/runtime/task-workflow.chrome.mjs).
+
+### Artifact kiểm tra tại Windows
+
+| Artifact | SHA-256 của working tree, khớp 009 |
+| --- | --- |
+| `input-schema.json` | `2f2b01f21425b9a74a330abcfba9b2d6a394f7f83f96ad464cf0cef885f33c7d` |
+| `metrics.json` | `7adfe4e51bc1887cff1e7464cbc34468e9cc43ded4abf570cc791201bd20151e` |
+| `model.json` | `2b5063fce9352e2207d30fbdcdac9b3cfa49bc807be92bf4713c0dd0b9cc8139` |
+
+`git diff --check` và liên kết tài liệu đạt. Content manifest và kết quả chạy
+nằm ngoài Git. AI dùng dữ liệu synthetic, Availability một tuần và các tính
+năng hoãn tiếp tục ghi trong [closeout 010](../specs/010-task-assignment-closed-loop/spec.md#kết-quả-gate-3).
+
 ## Milestone 009 — Kiểm chứng Gate 3
 
 **GATE 3 PASS — P0 COMPLETE, P1 DEFERRED · 05/12/2026.** Người phụ trách

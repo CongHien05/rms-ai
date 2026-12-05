@@ -1,122 +1,9 @@
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
-import { start, stop, waitFor, withRuntime } from './hr-dev-workspace-runtime.mjs';
+import { withRuntime } from './hr-dev-workspace-runtime.mjs';
+import { withChrome } from './showcase-chrome.mjs';
 
-await withRuntime('chrome', async ({ root, evidencePath, evidence, backendRoot, ports, base, origin, risk,
-  email, password, projectId, week, devId, db, http }) => {
-  const frontRoot = resolve(backendRoot, '../frontend');
-  const aiRoot = resolve(process.env.RMS009_AI_ROOT ?? resolve(root, '../../../ai-service'));
-  const python = process.env.RMS009_AI_PYTHON ?? resolve(aiRoot, '.venv/Scripts/python.exe');
-  const ai = start(python, ['-B', '-m', 'uvicorn', 'main:app', '--host', '127.0.0.1', '--port', String(ports.risk)], aiRoot);
-  const web = start(process.execPath, ['--input-type=module', '-e',
-    "import { createServer } from 'vite'; " +
-    "const server = await createServer({cacheDir: process.env.RMS009_VITE_CACHE, server: {host: '127.0.0.1', port: Number(process.env.RMS009_WEB_PORT), strictPort: true}}); " +
-    'await server.listen();'], frontRoot, { ...process.env, BACKEND_URL: base, RMS009_VITE_CACHE: resolve(root, 'vite-cache'), RMS009_WEB_PORT: String(ports.web) });
-  let chrome, socket;
-  try {
-    await waitFor(async () => (await fetch(risk + '/health')).ok, 'FastAPI', ai);
-    await waitFor(async () => (await fetch(origin)).ok, 'Vite', web);
-    const profile = await mkdtemp(resolve(evidencePath, 'profile-'));
-    const executable = process.env.RMS009_CHROME ?? resolve(process.env.ProgramFiles ?? 'C:/Program Files', 'Google/Chrome/Application/chrome.exe');
-    chrome = start(executable, ['--headless=new','--disable-gpu','--no-sandbox','--disable-dev-shm-usage',
-      '--disable-background-networking','--no-first-run','--no-default-browser-check','--remote-debugging-port=0',
-      '--user-data-dir=' + profile, 'about:blank'], evidencePath);
-    const [port] = await waitFor(() => readFile(resolve(profile, 'DevToolsActivePort'), 'utf8').then(data => data.split('\n')), 'Chrome', chrome);
-    const debug = `http://127.0.0.1:${port.trim()}`;
-    const [tab] = await (await fetch(debug + '/json/list')).json();
-    evidence.browser = (await (await fetch(debug + '/json/version')).json()).Browser;
-    socket = new WebSocket(tab.webSocketDebuggerUrl);
-    await once(socket, 'open');
-    const pending = new Map(), network = [], exceptions = [];
-    let next = 0;
-    socket.addEventListener('message', ({ data }) => {
-      const m = JSON.parse(data);
-      pending.get(m.id)?.(m);
-      if (m.method === 'Network.requestWillBeSent' && m.params.request.url.startsWith(origin + '/api/')) {
-        network.push({ method: m.params.request.method, path: new URL(m.params.request.url).pathname });
-      }
-      if (m.method === 'Runtime.exceptionThrown') exceptions.push(m.params.exceptionDetails.text);
-    });
-    const send = (method, params = {}) => new Promise((resolve, reject) => {
-      const id = ++next;
-      const timeout = setTimeout(() => { pending.delete(id); reject(new Error(method)); }, 12000);
-      pending.set(id, message => {
-        pending.delete(id); clearTimeout(timeout);
-        if (message.error) reject(new Error(message.error.message));
-        else resolve(message.result);
-      });
-      socket.send(JSON.stringify({ id, method, params }));
-    });
-    async function evaluate(fn, ...args) {
-      const result = await send('Runtime.evaluate', {
-        expression: `(${fn})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true,
-      });
-      if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'Chrome evaluation failed');
-      return result.result.value;
-    }
-    async function visible(selector, text = '') {
-      try {
-        return await waitFor(() => evaluate((s, t) => {
-          const element = document.querySelector(s);
-          return !!element?.getClientRects().length && element.innerText?.includes(t);
-        }, selector, text), `Chrome: ${selector} ${text}`, chrome);
-      } catch (error) {
-        const dom = await evaluate(() => document.body?.innerText.slice(0, 1700));
-        throw new Error(`${error.message}\n${dom}`);
-      }
-    }
-    const click = label => waitFor(() => evaluate(text => {
-      const button = [...document.querySelectorAll('button')].find(item => item.textContent.trim() === text && !item.disabled && item.getClientRects().length);
-      if (!button) return false;
-      button.click();
-      return true;
-    }, label), label, chrome);
-    const by = selector => waitFor(() => evaluate(s => {
-      const element = document.querySelector(s);
-      if (!element?.getClientRects().length || element.disabled) return false;
-      element.click();
-      return true;
-    }, selector), selector, chrome);
-    const field = (selector, value) => waitFor(() => evaluate((s, v) => {
-      const el = document.querySelector(s);
-      if (!el || el.disabled) return false;
-      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, v);
-      el.dispatchEvent(new Event(el instanceof HTMLSelectElement || el.type === 'date' ? 'change' : 'input', { bubbles: true }));
-      return true;
-    }, selector, value), selector, chrome);
-    const navigate = path => send('Page.navigate', { url: origin + path });
-    async function login(role, path = '/') {
-      await navigate(path);
-      await visible('#login-title', 'Đăng nhập');
-      await evaluate((emailValue, secret) => {
-        document.querySelector('input[name=email]').value = emailValue;
-        document.querySelector('input[name=password]').value = secret;
-      }, email(role), password);
-      await click('Đăng nhập');
-      await visible('.role-code', role === 'dev-other' ? 'DEV' : role.toUpperCase());
-    }
-    async function logout() {
-      await by('.sidebar-logout');
-      await visible('#login-title', 'Đăng nhập');
-    }
-    const resize = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
-    async function pair(name, selector) {
-      for (const [width, height] of [[1366,768],[390,844]]) {
-        await resize(width, height);
-        await delay(180);
-        await evaluate(s => { document.activeElement?.blur(); document.querySelector(s)?.scrollIntoView({ block: 'start' }); }, selector);
-        const sizes = await evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
-        assert.ok(sizes.content <= sizes.viewport, `${name} ${JSON.stringify(sizes)}`);
-        const png = await send('Page.captureScreenshot', { format: 'png' });
-        const file = `${name}-${width}.png`;
-        await writeFile(resolve(evidencePath, file), Buffer.from(png.data, 'base64'));
-        evidence.screenshots.push(file);
-      }
-      await resize(1366, 768);
-    }
+await withRuntime('chrome', async runtime => withChrome(runtime, async ({ send, evaluate, visible, click, by, field, login, logout, pair, network, exceptions }) => {
+    const { evidence, http, db, devId, projectId, week } = runtime;
     const count = async table => Number((await db.query(`SELECT COUNT(*) AS n FROM ${table}`))[0][0].n);
     const [[operator]] = await db.execute('SELECT displayName FROM employees WHERE id=?', [devId]);
     const employeeName = 'Nhân sự nghiệm thu 009';
@@ -124,10 +11,6 @@ await withRuntime('chrome', async ({ root, evidencePath, evidence, backendRoot, 
     const search = '.employee-toolbar input[type=search]';
     const rec = '#project-resource-recommendations', opt = '#project-resource-optimization', workflow = '#project-panel-workflow';
     const selectTab = tab => by('#project-tab-' + tab);
-    evidence.screenshots = [];
-    await send('Network.enable');
-    await send('Runtime.enable');
-    await resize(1366, 768);
     await login('hr');
     const accountCount = await count('user_accounts');
     await click('Xem nhân sự');
@@ -266,7 +149,7 @@ await withRuntime('chrome', async ({ root, evidencePath, evidence, backendRoot, 
     await click('Phân bổ của tôi');
     await visible('.dev-allocation-list', skillName);
     await click('Công việc');
-    await visible('main', 'Chưa có ngữ cảnh công việc');
+    await visible('main', 'Chưa có công việc được giao.');
     await logout();
     await login('dev-other');
     await click('Phân bổ của tôi');
@@ -278,8 +161,4 @@ await withRuntime('chrome', async ({ root, evidencePath, evidence, backendRoot, 
       newDataInRecommendationAndOptimization: true, riskFromFastApi: true, rejectAndAcceptOnlyAllocations: 0,
       appliedExactlyOnce: true, staleApplyRejectedAndReplanned: true, declared: 11, allocated: 2, remaining: 9, belowAllocatedRejected: true,
       reloadHrAndDev: true, personalAllocations: 1, otherDev: 0 };
-  } finally {
-    socket?.close();
-    await Promise.all([stop(chrome), stop(web), stop(ai)]);
-  }
-});
+}));

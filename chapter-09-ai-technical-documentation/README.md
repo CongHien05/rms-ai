@@ -1,5 +1,41 @@
 # Chapter 9 — AI trong việc sinh tài liệu kỹ thuật
 
+## Final Review và bàn giao Milestone 010
+
+Technical Lead chấp thuận phát hành có điều kiện. Final Review đối chiếu
+manifest Gate 3, test baseline, điều kiện migration và hồ sơ nghiệm thu.
+Feature & UI Freeze có hiệu lực khi xác minh merge 010 trên `main`.
+[Bàn giao release](docs/milestone-010-release-and-freeze.md).
+
+## Bàn giao Gate 3 Milestone 010
+
+**GATE 3 PASS — CLOSED-LOOP WORKFLOW COMPLETE.** Technical Lead duyệt Gate 2,
+người phụ trách xác nhận triển khai. Codex hoàn tất 18 task P0 và 16 AT, chạy
+347/347 regression, kiểm migration/rollback và tranh khóa trên MariaDB riêng,
+kiểm Chrome ba vai trò và so hai kết quả inference. AC-US-06-02/04 đạt trong
+phạm vi đã duyệt. Chờ Technical Lead Final Review. [Closeout](../specs/010-task-assignment-closed-loop/spec.md#kết-quả-gate-3) ·
+[Minh chứng](../chapter-08-ai-software-testing/README.md#milestone-010--kiểm-chứng-gate-3).
+
+## Bàn giao Gate 2 Milestone 010
+
+**GATE 2 READY — TASK ASSIGNMENT & CLOSED-LOOP WORKFLOW.** Người phụ trách
+duyệt phạm vi nghiệp vụ sau review có điều kiện của Technical Lead. Codex
+cập nhật yêu cầu nguồn, lập 11 FR/AC, 16 AT và 18 task P0. Baseline chạy lại
+343/343. Hồ sơ mô tả migration additive, đồng bộ caller PM PATCH theo revision
+và nghiệm thu MariaDB/Chrome/FastAPI. Chờ Technical Lead review trước Gate 3.
+[Đặc tả](../specs/010-task-assignment-closed-loop/spec.md) ·
+[Kế hoạch](../specs/010-task-assignment-closed-loop/plan.md) ·
+[Checklist](../specs/010-task-assignment-closed-loop/checklists/acceptance.md).
+
+## Bàn giao Gate 1 Milestone 010
+
+**GATE 1 READY — TASK ASSIGNMENT & CLOSED-LOOP WORKFLOW.** Codex đối chiếu
+PRD, quyền DEV, đường ghi Task và hợp đồng Allocation trên baseline 009.
+Đã chạy lại 343/343 ca và gọi FastAPI với hai snapshot Task synthetic. Hồ sơ
+đề xuất một assignee, kiểm quyền dưới khóa và vòng lặp PM đánh giá lại Risk.
+AC-US-06-02 vẫn OPEN và AC-US-06-04/TBD-12 chờ Technical Lead quyết định ở
+Gate 2. [Báo cáo audit](docs/milestone-010-task-assignment-audit.md).
+
 ## Final Review Milestone 009
 
 Technical Lead chấp thuận phạm vi release có điều kiện và người phụ trách

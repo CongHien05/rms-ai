@@ -14,6 +14,7 @@ import type { Allocation } from './allocationRequest'
 import { ProjectDecisionHistory } from './ProjectDecisionHistory'
 import { ProjectAllocationHistory } from './ProjectAllocationHistory'
 import { ProjectRiskAssessment } from './ProjectRiskAssessment'
+import { TaskAssignmentForm, type TaskAssignee } from './TaskAssignmentForm'
 import {
   applyConfirmedTaskUpdate,
   buildTaskPlanningPayload,
@@ -41,6 +42,8 @@ type Task = {
   status: TaskStatus
   dueDate: string | null
   estimatedHours: number | null
+  workflowRevision: number
+  assignee: TaskAssignee | null
 }
 
 const PAGE_SIZE = 10
@@ -53,9 +56,10 @@ interface SprintWorkspaceProps {
   readonly overviewProgressTarget: HTMLDivElement | null
   readonly selector: ReactNode
   readonly onOpenRisk: () => void
+  readonly onTaskDataChanged: () => void
 }
 
-function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onOpenRisk }: SprintWorkspaceProps) {
+function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onOpenRisk, onTaskDataChanged }: SprintWorkspaceProps) {
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -68,9 +72,12 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
   const [editDueDate, setEditDueDate] = useState('')
   const [editEstimatedHours, setEditEstimatedHours] = useState('')
+  const initialPlanning = useRef<TaskPlanningPayload | null>(null)
   const [updatingTaskIds, setUpdatingTaskIds] = useState<Record<string, boolean>>({})
   const [taskErrors, setTaskErrors] = useState<Record<string, string>>({})
   const [currentPage, setCurrentPage] = useState(1)
+  const [assignmentTaskId, setAssignmentTaskId] = useState<string | null>(null)
+  const [taskNotice, setTaskNotice] = useState('')
 
   const submitting = useRef(false)
   const updatingTasksRef = useRef<Set<string>>(new Set())
@@ -80,7 +87,7 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
   const isAnyTaskUpdating = Object.keys(updatingTaskIds).length > 0
   const progress: TaskProgress = summarizeTaskProgress(tasks)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (keepDraft = false) => {
     const loadRevision = loadGuardRef.current.beginLoad()
     if (loadRevision === null) return
 
@@ -103,8 +110,10 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
           dueDate: item.dueDate ?? null,
           estimatedHours: item.estimatedHours ?? null,
         })))
-        setEditingTaskId(null)
-        setCurrentPage(1)
+        if (!keepDraft) {
+          setEditingTaskId(null)
+          setCurrentPage(1)
+        }
       }
     } catch {
       if (!ctrl.signal.aborted) setLoadError('Không tải được danh sách công việc.')
@@ -121,6 +130,12 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
     void load()
     return () => request.current?.abort()
   }, [load])
+
+  async function refreshTasks(notice = '') {
+    onTaskDataChanged()
+    setTaskNotice(notice)
+    await load(true)
+  }
 
   async function create(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -161,6 +176,7 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
       setDueDate('')
       setEstimatedHours('')
       setShowCreateTask(false)
+      onTaskDataChanged()
     } catch {
       setFormError('Chưa xác nhận kết quả. Tải lại trước khi thử lại.')
     } finally {
@@ -174,7 +190,8 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
     payload: Partial<Pick<Task, 'status' | 'dueDate' | 'estimatedHours'>>,
     fallbackError: string,
   ): Promise<Task | null> {
-    if (submitting.current || updatingTasksRef.current.has(taskId)) return null
+    const task = tasks.find(item => item.id === taskId)
+    if (!task || submitting.current || updatingTasksRef.current.has(taskId)) return null
     loadGuardRef.current.beginUpdate()
     request.current?.abort()
     request.current = null
@@ -188,13 +205,15 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
       return next
     })
 
+    let refresh = false
     try {
       const res = await apiFetch(`/api/sprints/${sprint.id}/tasks/${taskId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, expectedRevision: task.workflowRevision }),
       })
       if (!res.ok) {
+        refresh = res.status === 409 || res.status === 503
         const err = await res.json().catch(() => ({}))
         const msg = Array.isArray(err?.message)
           ? err.message.join('; ')
@@ -208,8 +227,10 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
         dueDate: updated.dueDate ?? null,
         estimatedHours: updated.estimatedHours ?? null,
       }))
+      onTaskDataChanged()
       return updated
     } catch (err: unknown) {
+      if (!(err instanceof Error) || err instanceof TypeError) refresh = true
       const message = err instanceof Error ? err.message : fallbackError
       setTaskErrors(prev => ({ ...prev, [taskId]: message }))
       return null
@@ -221,6 +242,7 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
         delete next[taskId]
         return next
       })
+      if (refresh) void refreshTasks()
     }
   }
 
@@ -233,6 +255,7 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
     setEditingTaskId(task.id)
     setEditDueDate(task.dueDate ?? '')
     setEditEstimatedHours(task.estimatedHours?.toString() ?? '')
+    initialPlanning.current = { dueDate: task.dueDate, estimatedHours: task.estimatedHours }
     setTaskErrors(prev => {
       const next = { ...prev }
       delete next[task.id]
@@ -253,9 +276,14 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
       return
     }
 
+    const initial = initialPlanning.current
+    const changed = {
+      ...(planning.dueDate !== initial?.dueDate ? { dueDate: planning.dueDate } : {}),
+      ...(planning.estimatedHours !== initial?.estimatedHours ? { estimatedHours: planning.estimatedHours } : {}),
+    }
     const updated = await patchTask(
       taskId,
-      planning,
+      changed,
       'Cập nhật hạn và số giờ ước tính thất bại. Đã giữ dữ liệu cũ.',
     )
     if (updated) setEditingTaskId(current => current === taskId ? null : current)
@@ -264,6 +292,7 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
   // Phân trang 10 dòng
   const totalPages = Math.max(1, Math.ceil(tasks.length / PAGE_SIZE))
   const displayedTasks = tasks.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const assignmentTask = tasks.find(task => task.id === assignmentTaskId)
 
   const progressMessage = loading ? 'Đang tải công việc…' : loadError ? 'Chưa tải được tiến độ công việc'
     : progress.total ? `${progress.completed}/${progress.total} công việc hoàn thành` : 'Sprint này chưa có công việc.'
@@ -311,11 +340,11 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
             <button
               type="button"
               className="button button--secondary button--sm"
-              onClick={() => void load()}
+              onClick={() => void refreshTasks()}
               disabled={loading || saving || isAnyTaskUpdating}
               title="Tải lại danh sách công việc"
             >
-              <Icon name="reload" size={16} /> Tải lại
+              <Icon name="reload" size={16} /> Làm mới tiến độ
             </button>
             <button
               type="button"
@@ -420,7 +449,11 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
           </div>
         )}
 
-        {/* Task hiển thị thành bảng gọn: tên, trạng thái, hạn, giờ ước tính, thao tác */}
+        {taskNotice && <p className="task-status-notice" role="status">{taskNotice}</p>}
+        {assignmentTask && assignmentTask.status !== 'DONE' && <TaskAssignmentForm key={assignmentTask.id}
+          path={`/api/sprints/${sprint.id}/tasks/${assignmentTask.id}`} title={assignmentTask.title}
+          assignee={assignmentTask.assignee} revision={assignmentTask.workflowRevision}
+          onRefresh={refreshTasks} onClose={() => setAssignmentTaskId(null)} />}
         {!loading && !loadError && tasks.length > 0 && (
           <div className="task-table-wrapper">
             {/* Desktop Table View */}
@@ -431,6 +464,7 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
                   <th scope="col" className="task-th task-th--status">Trạng thái</th>
                   <th scope="col" className="task-th task-th--date">Hạn hoàn thành</th>
                   <th scope="col" className="task-th task-th--hours">Ước tính</th>
+                  <th scope="col">Người phụ trách</th>
                   <th scope="col" className="task-th task-th--actions">Thao tác</th>
                 </tr>
               </thead>
@@ -548,7 +582,13 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
                         </span>
                       </td>
 
-                      {/* Cột 5: Thao tác */}
+                      <td className="task-assignee-cell">
+                        <span>{task.assignee?.displayName ?? 'Chưa phân công'}</span>
+                        {task.status !== 'DONE' && <button type="button" className="button button--quiet button--sm"
+                          aria-label={`Phân công ${task.title}`} disabled={saving || isAnyTaskUpdating}
+                          onClick={() => setAssignmentTaskId(task.id)}>{task.assignee ? 'Đổi người' : 'Phân công'}</button>}
+                      </td>
+
                       <td className="task-td task-td--actions">
                         <button
                           className="button button--quiet button--sm task-edit-btn"
@@ -632,6 +672,13 @@ function SelectedSprintWorkspace({ sprint, overviewProgressTarget, selector, onO
                       >
                         {isEditing ? 'Đóng' : 'Sửa'}
                       </button>
+                    </div>
+
+                    <div className="task-mobile-row2 task-assignee-cell">
+                      <span>{task.assignee?.displayName ?? 'Chưa phân công'}</span>
+                      {task.status !== 'DONE' && <button type="button" className="button button--quiet button--sm"
+                        aria-label={`Phân công ${task.title}`} disabled={saving || isAnyTaskUpdating}
+                        onClick={() => setAssignmentTaskId(task.id)}>{task.assignee ? 'Đổi người' : 'Phân công'}</button>}
                     </div>
 
                     {/* Form sửa inline trên mobile */}
@@ -781,6 +828,7 @@ export function ProjectDetailView({ projectId, onBack, initialTab = 'overview', 
   const [savingSprint, setSavingSprint] = useState(false)
   const [sprintFormError, setSprintFormError] = useState('')
   const [showCreateSprint, setShowCreateSprint] = useState(false)
+  const [taskDataVersion, setTaskDataVersion] = useState(0)
   const [sprintNotice, setSprintNotice] = useState('')
 
   const submitting = useRef(false)
@@ -974,7 +1022,8 @@ export function ProjectDetailView({ projectId, onBack, initialTab = 'overview', 
         </div>
 
         <div role="tabpanel" id="project-panel-risk" aria-labelledby="project-tab-risk" tabIndex={0} hidden={tab !== 'risk'}>
-          <ProjectRiskAssessment projectId={projectId} onOpenResources={() => openTab('resources', true)} />
+          <ProjectRiskAssessment key={projectId} projectId={projectId} taskDataVersion={taskDataVersion}
+            onOpenResources={() => openTab('resources', true)} />
         </div>
 
         <div role="tabpanel" id="project-panel-resources" aria-labelledby="project-tab-resources" tabIndex={0} hidden={tab !== 'resources'}>
@@ -1052,6 +1101,7 @@ export function ProjectDetailView({ projectId, onBack, initialTab = 'overview', 
             )}
             {selectedSprint ? (
               <SelectedSprintWorkspace key={selectedSprint.id} sprint={selectedSprint}
+                onTaskDataChanged={() => setTaskDataVersion(current => current + 1)}
                 overviewProgressTarget={overviewProgressTarget} onOpenRisk={() => openTab('risk', true)}
                 selector={<label className="sprint-select">Sprint đang xem
                   <select value={selectedSprint.id} onChange={event => setSelectedSprintId(event.target.value)}>

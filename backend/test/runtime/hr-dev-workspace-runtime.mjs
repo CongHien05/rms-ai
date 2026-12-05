@@ -62,6 +62,7 @@ function instrument(app) {
     runner.query = async (...args) => {
       const [sql] = args;
       const employeeLock = /\bFROM\s+`?employees`?\s/i.test(sql) && /\bFOR UPDATE\b/i.test(sql);
+      await hook.beforeQuery?.(sql);
       if (employeeLock) await hook.beforeEmployeeLock?.();
       const result = await query(...args);
       if (employeeLock) await hook.afterEmployeeLock?.();
@@ -92,9 +93,9 @@ function instrument(app) {
   return hooks;
 }
 
-export async function withRuntime(mode, scenario) {
-  const root = await realpath(resolve(process.env.RMS009_RUN_DIR ?? '.'));
-  assert.match(root.replaceAll('\\', '/'), /\/\.local\/mvp009\/gate3-[a-z0-9]+$/i);
+export async function withRuntime(mode, scenario, options = {}) {
+  const root = await realpath(resolve(options.root ?? process.env.RMS009_RUN_DIR ?? '.'));
+  assert.match(root.replaceAll('\\', '/'), /\/\.local\/(?:mvp009\/gate3-[a-z0-9]+|mvp010\/gate3-[a-z0-9-]+)$/i);
   const dbName = mode === 'chrome' ? 'db-chrome' : 'db';
   const datadir = await realpath(resolve(root, dbName));
   assert.equal(datadir, resolve(root, dbName));
@@ -103,13 +104,13 @@ export async function withRuntime(mode, scenario) {
   const backendRoot = process.cwd();
   assert.ok(process.env.RMS009_XAMPP_MYSQL, 'Set RMS009_XAMPP_MYSQL to the XAMPP MariaDB installation.');
   const xampp = await realpath(process.env.RMS009_XAMPP_MYSQL);
-  const ports = mode === 'chrome' ? { db: 33330, api: 3030, web: 5200, risk: 8030 }
-    : { db: 33329, api: 3029, web: 5199, risk: 8029 };
+  const ports = options.ports ?? (mode === 'chrome' ? { db: 33330, api: 3030, web: 5200, risk: 8030 }
+    : { db: 33329, api: 3029, web: 5199, risk: 8029 });
   const host = '127.0.0.1';
   const base = `http://${host}:${ports.api}`;
   const origin = `http://${host}:${ports.web}`;
   const risk = `http://${host}:${ports.risk}`;
-  const schema = `rms_ai_showcase_008_009_${randomBytes(6).toString('hex')}`;
+  const schema = `rms_ai_showcase_${options.root ? '008_010' : '008_009'}_${randomBytes(6).toString('hex')}`;
   const secret = () => randomBytes(32).toString('base64url');
   const password = secret();
   const rootConfig = { host, port: ports.db, user: 'root', password: '', connectTimeout: 1800 };
@@ -141,12 +142,13 @@ export async function withRuntime(mode, scenario) {
     db = await createConnection(dbConfig);
     const [[target]] = await db.query('SELECT DATABASE() AS name');
     assert.equal(target.name, schema);
-    const run = args => execFileSync(process.execPath, args, { cwd: backendRoot, encoding: 'utf8', windowsHide: true });
+    const run = (args, cwd = backendRoot) => execFileSync(process.execPath, args, { cwd, encoding: 'utf8', windowsHide: true });
+    const baselineSeed = await options.setup?.({ db, admin, user, run, schema, evidence, backendRoot, password });
     run(['node_modules/typeorm/cli.js', 'migration:run', '-d', 'dist/database/data-source.js', '--transaction', 'each']);
-    const seed = JSON.parse(run(['dist/database/seed-showcase.js', '--schema', schema]).trim());
+    const seed = baselineSeed ?? JSON.parse(run(['dist/database/seed-showcase.js', '--schema', schema]).trim());
     assert.equal(seed.schema, schema);
     const [[migrationCount]] = await db.query('SELECT COUNT(*) AS n FROM migrations');
-    assert.equal(Number(migrationCount.n), 8);
+    assert.equal(Number(migrationCount.n), 9);
     const [engines] = await db.execute(
       "SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME IN ('employees','project_allocations','employee_skills')", [schema]);
     assert.equal(engines.length, 3);
@@ -174,7 +176,7 @@ export async function withRuntime(mode, scenario) {
         method, headers: { Origin: origin, 'Content-Type': 'application/json', Cookie: sessions.get(role) ?? '', ...headers },
         ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
         signal: AbortSignal.timeout(18000),
-      });
+      }).catch(error => { throw new Error(`${role} ${method} ${path} failed: ${error.message}`, { cause: error }); });
       const text = await response.text();
       const data = text ? JSON.parse(text) : null;
       assert.ok([expected].flat().includes(response.status), `${role} ${method} ${path} returned ${response.status} ${data?.code ?? data?.message ?? ''}`);
@@ -184,10 +186,15 @@ export async function withRuntime(mode, scenario) {
     for (const role of ['hr','hr-other','pm','pm-other','dev','dev-other']) {
       await http(role, 'POST', '/auth/login', 200, { email: email(role), password });
     }
-    evidence.migrations = 8;
-    await scenario({ root, dataDirectory: datadir, evidencePath, evidence, backendRoot, ports, base, origin, risk, config,
-      email, password, projectId: seed.projectId, otherProjectId: otherProject.id, week, devId: dev.employeeId,
-      secondDevId: second.id, db, admin, hooks, http, connect: () => createConnection(dbConfig) });
+    evidence.migrations = Number(migrationCount.n);
+    try {
+      await scenario({ root, dataDirectory: datadir, evidencePath, evidence, backendRoot, ports, base, origin, risk, config,
+        email, password, projectId: seed.projectId, otherProjectId: otherProject.id, week, devId: dev.employeeId,
+        secondDevId: second.id, app, db, admin, hooks, http, connect: () => createConnection(dbConfig) });
+    } catch (error) {
+      if (options.root) await writeFile(resolve(evidencePath, 'partial-result.json'), JSON.stringify(evidence, null, 2) + '\n');
+      throw error;
+    }
     await writeFile(resolve(evidencePath, 'result.json'), JSON.stringify(evidence, null, 2) + '\n');
     console.log(`PASS ${mode} ${schema} on ${server.version}`);
   } finally {

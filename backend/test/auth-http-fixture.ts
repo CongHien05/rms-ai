@@ -104,7 +104,20 @@ export async function openAuthApp(
   const dataSource = {
     manager, isInitialized: false, transaction,
     getRepository: manager.getRepository,
-    createQueryRunner: () => configureRunner?.({ manager: decisionManager, isTransactionActive: false, isReleased: false }),
+    createQueryRunner: () => configureRunner?.({ manager: decisionManager, isTransactionActive: false, isReleased: false }) ?? ({
+      connect: async () => {}, startTransaction: async () => {}, release: async () => {},
+      manager: { query(sql: string, [id]: [string]) {
+        if (sql.includes('FROM user_accounts')) return [fixture.accounts.get(id)];
+        if (sql.includes('FROM auth_sessions')) return [fixture.sessions.get(id)];
+        if (sql.includes('FROM projects')) return [projects.get(id)];
+        return [sprints.get(id)];
+      }, getRepository(entity: unknown) {
+        if (entity === Sprint) return { findOneBy: ({ id }: Sprint) => sprints.get(id), findOne: ({ where }: { where: Sprint }) => sprints.get(where.id) };
+        if (entity === Project) return { findOne: ({ where }: { where: Project }) => projects.get(where.id) };
+        if (entity === AuthSession) return { findOne: ({ where }: { where: AuthSession }) => fixture.sessions.get(where.tokenDigest) };
+        return accountsRepository;
+      } },
+    }),
   };
   const testing = Test.createTestingModule({ imports: [AppModule], controllers: [UnclassifiedController] })
     .overrideProvider(getDataSourceToken()).useValue(dataSource)
@@ -118,7 +131,7 @@ export async function openAuthApp(
       findBy: async ({ projectId }: { projectId: string }) => [...sprints.values()].filter(it => it.projectId === projectId),
     })
     .overrideProvider(getRepositoryToken(Task)).useValue({
-      findBy: taskReads, findOneBy: async () => null, save: taskWrites,
+      findBy: taskReads, find: taskReads, findOneBy: async () => null, save: taskWrites,
     })
     .overrideProvider(getRepositoryToken(Employee)).useValue({
       ...employeeRepository,

@@ -45,7 +45,7 @@ Trong PRD v0.1, rủi ro tiến độ bàn giao dự án là khả năng một d
 
 - PM — người dùng chính và người ra quyết định: xem/nghiên cứu dự án, xem đánh giá và yếu tố giải thích rủi ro, yêu cầu đề xuất nhân sự, xem ứng viên, thử phương án mô phỏng, xem tác động dự kiến, và chấp nhận hoặc từ chối phương án. AI không tự quyết định hoặc tự áp dụng thay PM.
 - HR — người dùng hỗ trợ nguồn lực: xem và duy trì dữ liệu Employee, Skill và mối quan hệ Employee ↔ Skill ở mức cần thiết cho RMS-AI, để cung cấp dữ liệu nguồn lực cho luồng Đề xuất nhân sự về sau. Vai trò này không mở rộng thành quản lý toàn bộ vòng đời nhân sự.
-- DEV — nhân sự tham gia dự án: xem thông tin cá nhân liên quan tới RMS-AI, bộ kỹ năng của chính mình, và ngữ cảnh Project/Sprint/Task được cung cấp cho mình khi dữ liệu đó tồn tại. Các hành động ghi dữ liệu của DEV chưa được xác nhận.
+- DEV — nhân sự tham gia dự án: xem thông tin cá nhân, bộ kỹ năng và ngữ cảnh Project/Sprint/Task được giao cho chính mình. Trong phạm vi 010, DEV được cập nhật trạng thái của Task đang được giao cho mình theo quy tắc đã duyệt. [Quyết định Gate 2](user-stories.md#quyết-định-task-assignment-cho-milestone-010-2026-12-05).
 
 Sau khi danh tính và role của người dùng được xác định, sản phẩm phải cung cấp workspace, điều hướng và capability phù hợp với role DEV, PM hoặc HR. Đây là yêu cầu sản phẩm; cơ chế xác thực và phân quyền kỹ thuật vẫn là TBD.
 
@@ -68,18 +68,19 @@ MVP bao gồm:
 - Mô phỏng giả định: xem trước tác động có thể có của một thay đổi phân bổ được đề xuất mà không thay đổi dữ liệu phân bổ thật.
 - PM chấp nhận / từ chối: cho phép PM ghi nhận quyết định chấp nhận hoặc từ chối phương án được đề xuất. Chấp nhận là quyết định của PM, không mặc định rằng việc áp dụng đã thành công.
 - HR xem và duy trì dữ liệu Employee, Skill và Employee ↔ Skill ở mức tối thiểu cần thiết để cung cấp dữ liệu nguồn lực cho RMS-AI.
-- DEV xem thông tin cá nhân, Skills và ngữ cảnh Project/Sprint/Task của chính mình khi dữ liệu đó tồn tại.
+- PM chủ Project phân công tối đa một Employee cho mỗi Task, có thể đổi hoặc bỏ phân công khi Task chưa DONE. Người nhận mới phải có tài khoản DEV đang hoạt động và Allocation đã Apply cho đúng Project trong tuần Việt Nam hiện tại. Assignment đã lưu tiếp tục có hiệu lực khi chuyển tuần. Apply và Assignment là hai thao tác riêng, Assignment không thay đổi Allocation hoặc Availability.
+- DEV xem thông tin cá nhân, Skills và ngữ cảnh Project/Sprint/Task của chính mình. DEV chỉ được ghi trạng thái của Task hiện đang được giao. PM giữ quyền quản lý kế hoạch, phân công và quyết định AI. PM có thể làm mới tiến độ Sprint và chủ động đánh giá lại Risk dựa trên Task mới nhất.
 - Workspace và capability được trình bày phù hợp với role DEV, PM hoặc HR sau khi danh tính/role được xác định.
 
-Mô phỏng giả định phải có tính không phá hủy dữ liệu. Kết quả mô phỏng không được thay đổi dữ liệu phân bổ thật. Quyết định Chấp nhận của PM và việc áp dụng thành công là hai ranh giới khác nhau; điều kiện, thời điểm và hành vi áp dụng vẫn là TBD.
+Mô phỏng giả định phải bảo toàn dữ liệu phân bổ thật. Quyết định Chấp nhận của PM và việc áp dụng thành công là hai bước riêng. Milestone 010 dùng điều kiện và hành vi Apply hiện hành của 006/009. [Hợp đồng Apply](../../specs/006-apply-allocation/spec.md).
 
 Luồng liên vai trò ở mức sản phẩm:
 
 ```text
 HR -> duy trì dữ liệu nguồn lực được phép -> đầu vào downstream cho RMS-AI
-DEV -> là nguồn lực tham gia dự án -> xem ngữ cảnh công việc của chính mình
+DEV -> xem công việc được giao -> cập nhật trạng thái Task của mình
 PM -> dùng ngữ cảnh dự án và nguồn lực -> Risk -> Recommendation
-   -> Simulation -> Decision
+   -> Simulation -> Decision -> Apply -> giao Task -> xem tiến độ -> đánh giá lại Risk
 ```
 
 Luồng này không khẳng định rằng PM Chấp nhận sẽ tự động thay đổi phân bổ hoặc DEV lập tức nhận assignment mới.
