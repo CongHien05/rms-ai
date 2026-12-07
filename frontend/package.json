@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --test test/task-load-guard.test.mjs test/task-planning.test.mjs test/task-progress.test.mjs test/simulation-run.test.mjs test/auth-session.test.mjs test/dev-workspace.test.mjs test/decision-request.test.mjs test/allocation-request.test.mjs test/optimization-draft.test.mjs test/risk-assessment-response.test.mjs test/project-navigation.test.mjs test/hr-dev-allocations.test.mjs test/risk-history.test.mjs test/resource-planning.test.mjs",
+    "test": "node --test test/task-load-guard.test.mjs test/task-planning.test.mjs test/task-progress.test.mjs test/simulation-run.test.mjs test/auth-session.test.mjs test/dev-workspace.test.mjs test/decision-request.test.mjs test/allocation-request.test.mjs test/optimization-draft.test.mjs test/risk-assessment-response.test.mjs test/project-navigation.test.mjs test/hr-dev-allocations.test.mjs test/risk-history.test.mjs test/resource-planning.test.mjs test/portfolio-overview.test.mjs",
     "test:race": "node --test test/task-load-guard.test.mjs",
     "preview": "vite preview"
   },

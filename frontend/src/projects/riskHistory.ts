@@ -64,6 +64,8 @@ export function readRiskPage(value: unknown, projectId: string) {
   return { items: items as RiskItem[], nextCursor: data.nextCursor, asOf: data.asOf, latest, freshness }
 }
 
+export const RISK_TREND_AXIS_TICKS = [0, 0.5, 1] as const
+
 export function riskScore(assessment: RiskItem['assessment']) {
   if (assessment.probability !== null) return percent.format(assessment.probability)
   return assessment.status === 'missing_deadlines' ? 'Thiếu hạn Task' : 'Không có Task mở đến hạn'

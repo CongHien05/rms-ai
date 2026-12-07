@@ -22,6 +22,36 @@ function count(value: unknown, max = Number.MAX_SAFE_INTEGER): number {
   return value
 }
 
+export function formatDevTasksCountLabel({
+  offset,
+  pageSize = 20,
+  pageItemCount,
+  filteredCount,
+  totalCount,
+  hasMore,
+  hasFilter,
+}: {
+  offset: number
+  pageSize?: number
+  pageItemCount: number
+  filteredCount: number
+  totalCount: number
+  hasMore: boolean
+  hasFilter: boolean
+}): string {
+  const isPaginated = offset > 0 || hasMore
+  if (!isPaginated) {
+    return hasFilter ? `Khớp ${filteredCount} / ${totalCount} công việc` : `${totalCount} công việc`
+  }
+  const pageNumber = Math.floor(offset / pageSize) + 1
+  const rangeStart = offset + 1
+  const rangeEnd = offset + pageItemCount
+  if (!hasFilter) {
+    return `Trang ${pageNumber}: ${rangeStart}–${rangeEnd} / ${totalCount} công việc`
+  }
+  return `Khớp ${filteredCount} trên trang ${pageNumber} (${rangeStart}–${rangeEnd} / ${totalCount})`
+}
+
 export function readDevTasks(value: unknown): DevTasksPage {
   const { items, counts, hasMore } = object(value)
   if (!Array.isArray(items) || typeof hasMore !== 'boolean') throw new Error('Invalid DEV tasks response')

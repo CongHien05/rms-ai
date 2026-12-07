@@ -1,5 +1,19 @@
 # Chapter 9 — AI trong việc sinh tài liệu kỹ thuật
 
+## Bàn giao Enterprise Showcase Data & Final Product Polish (2026-12-07 · Chờ review)
+
+- **Mục tiêu**: Mở rộng môi trường showcase `rms_ai_showcase_008_local` lên quy mô doanh nghiệp giả lập (`4` PM, `2` HR, `24` DEV, `30` Employee, `31` Skill, `20` Project, `73` Sprint, `360` Task, `106` Risk Assessment, `124` PM Decision, `96` Allocation) thông qua cơ chế chính thức của repository, kết hợp tối ưu UX bảng/tìm kiếm/lọc/phân trang/responsive cho dữ liệu lớn.
+- **Tài liệu bàn giao**: [Báo cáo Enterprise Showcase & Final Product Polish](docs/enterprise-showcase-report.md) và bộ runner idempotent tại [scripts/showcase/README.md](../scripts/showcase/README.md).
+- **Bằng chứng kiểm tra sau chỉnh sửa cuối**: Tổng hồi quy đạt `368/368` (`75/75` Frontend unit, `223/223` Backend unit, `55/55` Backend E2E, `15/15` AI unittest; build và `oxlint` hai app sạch; `0` dependency mới), kết hợp kiểm thử luồng ghi thật + RBAC/stale revision/over-allocation và kiểm chứng Browser 16 màn hình tại 5 độ phân giải (`1920×1080`, `1440×900`, `1366×768`, `768×900`, `390×844`) với `0` console error, `0` HTTP `>= 500` và `0` tràn ngang.
+- **Trạng thái**: **Chờ người phụ trách / Technical Lead review** (không chứa mật khẩu/secret, không tự động commit/push).
+
+## Bàn giao Cải tổ UI/UX Frontend (Post-012 · 2026-12-06 · Chờ review)
+
+- **Mục tiêu**: Cải tổ toàn diện `frontend/` từ nền Milestone `012` (`main`, commit `e7a623051e105c58b0ce1ebcca58428c332d11b2`) theo hướng Enterprise SaaS đồng nhất, bảo toàn nguyên vẹn backend, AI service, DB schema, Auth/RBAC và đường dẫn nghiệp vụ.
+- **Tài liệu bàn giao**: [Báo cáo Cải tổ Giao diện & Trải nghiệm Người dùng](docs/ui-ux-overhaul-report.md) (ghi nhận phát hiện audit, kiến trúc token & component `frontend/src/components/ui/`, danh sách file thay đổi, lệnh chạy và ảnh Before/After local tại `.local/ui-overhaul/`).
+- **Bằng chứng kiểm tra sau chỉnh sửa cuối**: Tổng hồi quy đạt `366/366` (`73/73` Frontend unit, `223/223` Backend unit, `55/55` Backend E2E, `15/15` AI unittest; build và `oxlint` hai app sạch), kết hợp kiểm chứng Browser E2E tuần tự cho Login, PM, HR và DEV trên stack MariaDB/NestJS/FastAPI thật với `0` console error và `0` HTTP 5xx.
+- **Trạng thái**: **Chờ người phụ trách / Technical Lead review**.
+
 ## Bàn giao Gate 3 và Final Review Milestone 012
 
 **MULTI-WEEK RESOURCE PLANNING · 06/12/2026.** Technical Lead chấp thuận Gate 2 có điều kiện. Codex triển khai hồ sơ 012, đối chiếu 18/18 P0, 13/13 FR/AC, 20/20 AT và 364/364 test. Migration, concurrency, Browser E2E và tương thích 011/012 có bằng chứng trên môi trường cô lập. Người phụ trách cho phép phát hành sau Final Review. [Release notes](docs/milestone-012-release-notes.md) · [Evidence](../chapter-08-ai-software-testing/README.md#milestone-012--kiểm-chứng-gate-3) · [Walkthrough](docs/product-walkthrough.md).

@@ -1,0 +1,1138 @@
+{
+  "version": "1.0.0",
+  "targetSchemaPattern": "^rms_ai_showcase_008_[a-z0-9_]{1,32}$",
+  "skills": [
+    "React",
+    "Next.js",
+    "TypeScript",
+    "JavaScript",
+    "HTML/CSS",
+    "UI/UX",
+    "Java",
+    "Spring Boot",
+    "Node.js",
+    "NestJS",
+    "Python",
+    "FastAPI",
+    "REST API",
+    "MySQL",
+    "PostgreSQL",
+    "Redis",
+    "Database Design",
+    "Docker",
+    "Kubernetes",
+    "AWS",
+    "CI/CD",
+    "Git",
+    "Machine Learning",
+    "Data Analysis",
+    "Software Testing"
+  ],
+  "accounts": {
+    "pm": [
+      { "email": "pm@showcase.rms-ai.invalid", "passwordEnv": "SHOWCASE_PM_PASSWORD" },
+      { "email": "pm-other@showcase.rms-ai.invalid", "passwordEnv": "SHOWCASE_OTHER_PM_PASSWORD" },
+      { "email": "pm-enterprise@showcase.rms-ai.invalid", "passwordEnv": "SHOWCASE_ENTERPRISE_PASSWORD" },
+      { "email": "pm-platform@showcase.rms-ai.invalid", "passwordEnv": "SHOWCASE_ENTERPRISE_PASSWORD" }
+    ],
+    "hr": [
+      { "email": "hr@showcase.rms-ai.invalid", "passwordEnv": "SHOWCASE_HR_PASSWORD" },
+      { "email": "hr-ops@showcase.rms-ai.invalid", "passwordEnv": "SHOWCASE_HR_PASSWORD" }
+    ]
+  },
+  "employees": [
+    {
+      "displayName": "Nguyễn Minh Anh",
+      "devEmail": "dev@showcase.rms-ai.invalid",
+      "passwordEnv": "SHOWCASE_DEV_PASSWORD",
+      "skills": ["Thanh toán", "Kiểm thử CI", "NestJS", "Thiết kế API", "Node.js", "PostgreSQL", "Docker"],
+      "weeks": [42, 36, 32, 30]
+    },
+    {
+      "displayName": "Trần Gia Huy",
+      "devEmail": "dev-02@showcase.rms-ai.invalid",
+      "skills": ["Thanh toán", "NestJS", "MySQL", "Java", "Spring Boot", "Redis"],
+      "weeks": [36, 32, 28, 24]
+    },
+    {
+      "displayName": "Lê Phương Linh",
+      "devEmail": "dev-03@showcase.rms-ai.invalid",
+      "skills": ["Thanh toán", "Kiểm thử CI", "TypeScript", "React", "Next.js", "Git"],
+      "weeks": [32, 32, 28, 24]
+    },
+    {
+      "displayName": "Phạm Quang Hưng",
+      "devEmail": "dev-04@showcase.rms-ai.invalid",
+      "skills": ["Kiểm thử CI", "Thiết kế API", "Quan sát hệ thống", "Python", "FastAPI", "Docker"],
+      "weeks": [28.5, 30, 26.5, 22]
+    },
+    {
+      "displayName": "Đỗ Thảo Vy",
+      "devEmail": "dev-05@showcase.rms-ai.invalid",
+      "skills": ["TypeScript", "React", "Trải nghiệm người dùng", "Next.js", "HTML/CSS", "UI/UX"],
+      "weeks": [34, 30, 28, 24]
+    },
+    {
+      "displayName": "Hoàng Đức An",
+      "devEmail": "dev-06@showcase.rms-ai.invalid",
+      "skills": ["React", "Hạ tầng đám mây", "Quan sát hệ thống", "Docker", "Kubernetes", "AWS", "CI/CD"],
+      "weeks": [32, 30, 26, 22]
+    },
+    {
+      "displayName": "Vũ Ngọc Hà",
+      "devEmail": "dev-07@showcase.rms-ai.invalid",
+      "skills": ["React", "Trải nghiệm người dùng", "JavaScript", "HTML/CSS", "UI/UX", "Git"],
+      "weeks": [24, 24, 20, 18]
+    },
+    {
+      "displayName": "Ngô Hải Nam",
+      "devEmail": "dev-08@showcase.rms-ai.invalid",
+      "skills": ["Thiết kế API", "MySQL", "Hạ tầng đám mây", "PostgreSQL", "Database Design", "REST API"],
+      "weeks": [30, 28, 24, 20]
+    },
+    {
+      "displayName": "Bùi Khánh Chi",
+      "devEmail": "dev-09@showcase.rms-ai.invalid",
+      "skills": ["Kiểm thử CI", "MySQL", "Quan sát hệ thống", "Software Testing", "CI/CD", "Git"],
+      "weeks": [26, 24, 20, 18]
+    },
+    {
+      "displayName": "Đặng Thu Trang",
+      "devEmail": "dev-10@showcase.rms-ai.invalid",
+      "skills": ["TypeScript", "React", "Trải nghiệm người dùng", "JavaScript", "Next.js", "UI/UX"],
+      "weeks": [20, 22.5, 18, 16]
+    },
+    {
+      "displayName": "Trịnh Thành Long",
+      "devEmail": null,
+      "skills": ["Thanh toán", "Thiết kế API", "Quan sát hệ thống"],
+      "weeks": [0, 16, 16, 0]
+    },
+    {
+      "displayName": "Đinh Bảo Ngọc",
+      "devEmail": null,
+      "skills": ["Kiểm thử CI", "Trải nghiệm người dùng", "Software Testing"],
+      "weeks": [null, 18, 14, null]
+    },
+    {
+      "displayName": "Phan Quốc Bảo",
+      "devEmail": "dev-11@showcase.rms-ai.invalid",
+      "skills": ["Java", "Spring Boot", "PostgreSQL", "Redis", "REST API", "Docker"],
+      "weeks": [40, 36, 32, 28]
+    },
+    {
+      "displayName": "Lý Minh Quân",
+      "devEmail": "dev-12@showcase.rms-ai.invalid",
+      "skills": ["Python", "FastAPI", "Machine Learning", "Data Analysis", "PostgreSQL", "Docker"],
+      "weeks": [36, 34, 30, 24]
+    },
+    {
+      "displayName": "Đoàn Thanh Tùng",
+      "devEmail": "dev-13@showcase.rms-ai.invalid",
+      "skills": ["Docker", "Kubernetes", "AWS", "CI/CD", "Git", "Quan sát hệ thống"],
+      "weeks": [32, 32, 28, 24]
+    },
+    {
+      "displayName": "Mai Bảo Trâm",
+      "devEmail": "dev-14@showcase.rms-ai.invalid",
+      "skills": ["React", "Next.js", "TypeScript", "JavaScript", "HTML/CSS", "UI/UX"],
+      "weeks": [32, 28, 24, 20]
+    },
+    {
+      "displayName": "Tô Gia Bảo",
+      "devEmail": "dev-15@showcase.rms-ai.invalid",
+      "skills": ["Node.js", "NestJS", "TypeScript", "PostgreSQL", "Redis", "REST API"],
+      "weeks": [36, 32, 28, 24]
+    },
+    {
+      "displayName": "Dương Thảo Nhi",
+      "devEmail": "dev-16@showcase.rms-ai.invalid",
+      "skills": ["Software Testing", "CI/CD", "Git", "REST API", "MySQL", "Kiểm thử CI"],
+      "weeks": [28, 28, 24, 20]
+    },
+    {
+      "displayName": "Võ Hữu Phước",
+      "devEmail": "dev-17@showcase.rms-ai.invalid",
+      "skills": ["Java", "Spring Boot", "MySQL", "Database Design", "Redis", "Git"],
+      "weeks": [32, 30, 26, 24]
+    },
+    {
+      "displayName": "Huỳnh Khánh Linh",
+      "devEmail": "dev-18@showcase.rms-ai.invalid",
+      "skills": ["Python", "Machine Learning", "Data Analysis", "PostgreSQL", "Database Design", "FastAPI"],
+      "weeks": [34.5, 32, 28, 24]
+    },
+    {
+      "displayName": "Tạ Minh Đức",
+      "devEmail": "dev-19@showcase.rms-ai.invalid",
+      "skills": ["TypeScript", "JavaScript", "React", "Next.js", "Node.js", "REST API"],
+      "weeks": [16, 24, 22, 18]
+    },
+    {
+      "displayName": "Lương Thị Kim Oanh",
+      "devEmail": "dev-20@showcase.rms-ai.invalid",
+      "skills": ["MySQL", "PostgreSQL", "Database Design", "Java", "Spring Boot", "REST API"],
+      "weeks": [24, 24, 20, 20]
+    },
+    {
+      "displayName": "Trương Hoàng Việt",
+      "devEmail": "dev-21@showcase.rms-ai.invalid",
+      "skills": ["AWS", "Docker", "Kubernetes", "CI/CD", "Git", "Python"],
+      "weeks": [30, 28, 24, 20]
+    },
+    {
+      "displayName": "Nguyễn Ngọc Quỳnh Anh",
+      "devEmail": "dev-22@showcase.rms-ai.invalid",
+      "skills": ["UI/UX", "HTML/CSS", "React", "JavaScript", "TypeScript", "Next.js"],
+      "weeks": [28.25, 26, 22, 18]
+    },
+    {
+      "displayName": "Cao Đình Khôi",
+      "devEmail": "dev-23@showcase.rms-ai.invalid",
+      "skills": ["Node.js", "NestJS", "Software Testing", "Git", "REST API", "MySQL"],
+      "weeks": [14, 18, 16, 14]
+    },
+    {
+      "displayName": "Lâm Nhật Hào",
+      "devEmail": "dev-24@showcase.rms-ai.invalid",
+      "skills": ["Python", "FastAPI", "Redis", "PostgreSQL", "Docker", "CI/CD"],
+      "weeks": [22, 24, 20, 18]
+    },
+    {
+      "displayName": "Kiều Minh Thư",
+      "devEmail": null,
+      "skills": ["UI/UX", "HTML/CSS", "Trải nghiệm người dùng"],
+      "weeks": [18.5, 20, 16, 12]
+    },
+    {
+      "displayName": "Châu Tấn Phát",
+      "devEmail": null,
+      "skills": ["AWS", "Docker", "Kubernetes"],
+      "weeks": [0, 0, 16, 16]
+    },
+    {
+      "displayName": "Nông Thanh Huyền",
+      "devEmail": null,
+      "skills": ["Data Analysis", "PostgreSQL", "Database Design"],
+      "weeks": [null, null, 20, 20]
+    },
+    {
+      "displayName": "Hà Quốc Khánh",
+      "devEmail": null,
+      "skills": ["Software Testing", "CI/CD", "AWS", "Git"],
+      "weeks": [12, 12, 12, 8]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Hệ thống cổng thanh toán",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "high",
+      "targetRiskRuns": 7,
+      "primarySkills": ["Java", "Spring Boot", "NestJS", "Redis", "PostgreSQL", "CI/CD"],
+      "sprints": [
+        {
+          "name": "Tối ưu độ tin cậy & đối soát",
+          "tasks": [
+            { "title": "Thiết kế hàng đợi retry giao dịch timeout", "status": "IN_PROGRESS", "dueOffset": -1, "hours": 6 },
+            { "title": "Xây dựng cơ chế idempotency API chuyển khoản", "status": "BLOCKED", "dueOffset": 2, "hours": 8 },
+            { "title": "Kiểm thử tích hợp webhook ngân hàng đối tác", "status": "TODO", "dueOffset": 4, "hours": 5 },
+            { "title": "Chuẩn hóa nhật ký kiểm toán giao dịch thẻ", "status": "DONE", "dueOffset": 1, "hours": 4 },
+            { "title": "Cấu hình cảnh báo sai lệch số dư theo giờ", "status": "IN_PROGRESS", "dueOffset": 3, "hours": 6 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cổng hỗ trợ khách hàng",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "high",
+      "targetRiskRuns": 6,
+      "primarySkills": ["React", "TypeScript", "NestJS", "PostgreSQL", "Software Testing"],
+      "sprints": [
+        {
+          "name": "Tự động hóa SLA & báo cáo chất lượng",
+          "tasks": [
+            { "title": "Xây dựng bảng điều khiển theo dõi SLA theo ca", "status": "IN_PROGRESS", "dueOffset": 2, "hours": 6 },
+            { "title": "Tối ưu truy vấn lịch sử hội thoại khách hàng", "status": "BLOCKED", "dueOffset": 3, "hours": 5.5 },
+            { "title": "Kiểm thử phân quyền chuyên viên CSKH cấp vùng", "status": "TODO", "dueOffset": 4, "hours": 4 },
+            { "title": "Tích hợp xuất báo cáo ticket vi phạm SLA", "status": "DONE", "dueOffset": 1, "hours": 3.5 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kho dữ liệu vận hành",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "medium",
+      "targetRiskRuns": 6,
+      "primarySkills": ["Python", "PostgreSQL", "Data Analysis", "Database Design", "Docker"],
+      "sprints": [
+        {
+          "name": "Chuẩn hóa chỉ số vận hành liên vùng",
+          "tasks": [
+            { "title": "Tối ưu materialized view báo cáo tồn kho", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 6 },
+            { "title": "Xây dựng pipeline đối soát dữ liệu đơn hàng", "status": "TODO", "dueOffset": 6, "hours": 5 },
+            { "title": "Kiểm thử hiệu năng truy vấn OLAP theo tuần", "status": "DONE", "dueOffset": 2, "hours": 4 },
+            { "title": "Cập nhật từ điển dữ liệu cho đội phân tích", "status": "DONE", "dueOffset": 3, "hours": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ứng dụng quản lý hợp đồng",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "low",
+      "targetRiskRuns": 6,
+      "primarySkills": ["Next.js", "TypeScript", "Node.js", "PostgreSQL", "UI/UX"],
+      "sprints": [
+        {
+          "name": "Hoàn thiện cổng tra cứu hợp đồng",
+          "tasks": [
+            { "title": "Tối ưu tìm kiếm toàn văn bản hợp đồng PDF", "status": "DONE", "dueOffset": 2, "hours": 5 },
+            { "title": "Kiểm thử quy trình gia hạn hợp đồng tự động", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Nâng cấp giao diện xem trước điều khoản", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 4 },
+            { "title": "Hoàn thiện tài liệu hướng dẫn người ký", "status": "DONE", "dueOffset": 4, "hours": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nền tảng tra cứu đơn hàng",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "needs_reassessment",
+      "targetRiskRuns": 5,
+      "primarySkills": ["React", "TypeScript", "Node.js", "Redis", "REST API"],
+      "sprints": [
+        {
+          "name": "Theo dõi hành trình giao nhận đa kênh",
+          "tasks": [
+            { "title": "Tích hợp bản đồ hành trình bưu tá thời gian thực", "status": "IN_PROGRESS", "dueOffset": 3, "hours": 6 },
+            { "title": "Xây dựng bộ nhớ đệm trạng thái vận đơn Redis", "status": "TODO", "dueOffset": 5, "hours": 5 },
+            { "title": "Kiểm thử tải API tra cứu đồng loạt", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 4.5 },
+            { "title": "Chuẩn hóa mã lỗi giao hàng từ đối tác 3PL", "status": "TODO", "dueOffset": 6, "hours": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cổng đối tác bán lẻ",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "missing_deadlines",
+      "targetRiskRuns": 5,
+      "primarySkills": ["React", "NestJS", "MySQL", "REST API", "Software Testing"],
+      "sprints": [
+        {
+          "name": "Đồng bộ danh mục khuyến mãi đối tác",
+          "tasks": [
+            { "title": "Thiết kế API nhập liệu bảng giá theo chuỗi", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 5 },
+            { "title": "Kiểm thử xác thực chữ ký webhook đối tác", "status": "TODO", "dueOffset": null, "hours": 4 },
+            { "title": "Hoàn thiện màn hình đối soát chiết khấu tháng", "status": "DONE", "dueOffset": 2, "hours": 4.5 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SmartCommerce Platform",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "high",
+      "targetRiskRuns": 7,
+      "primarySkills": ["Next.js", "TypeScript", "Node.js", "PostgreSQL", "Redis", "Docker"],
+      "sprints": [
+        {
+          "name": "Kiến trúc giỏ hàng & tính giá động",
+          "tasks": [
+            { "title": "Thiết kế API xác thực người dùng đa kênh", "status": "DONE", "dueOffset": -2, "hours": 5 },
+            { "title": "Xây dựng dịch vụ giỏ hàng phân tán trên Redis", "status": "DONE", "dueOffset": 1, "hours": 6 },
+            { "title": "Tối ưu engine tính mã giảm giá tầng giỏ hàng", "status": "IN_PROGRESS", "dueOffset": 2, "hours": 7.5 },
+            { "title": "Xử lý tranh chấp tồn kho khi flash sale", "status": "BLOCKED", "dueOffset": -1, "hours": 8 },
+            { "title": "Kiểm thử tải luồng đặt hàng 2000 req/s", "status": "TODO", "dueOffset": 3, "hours": 6 },
+            { "title": "Hoàn thiện giao diện trang thanh toán một bước", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Tích hợp thanh toán & vận chuyển",
+          "tasks": [
+            { "title": "Tích hợp hệ thống thanh toán QR đa ngân hàng", "status": "IN_PROGRESS", "dueOffset": 3, "hours": 6 },
+            { "title": "Xây dựng giao diện quản lý đơn hàng tập trung", "status": "TODO", "dueOffset": 5, "hours": 6.5 },
+            { "title": "Tự động tính phí vận chuyển theo vùng miền", "status": "BLOCKED", "dueOffset": 2, "hours": 5 },
+            { "title": "Kiểm thử tích hợp API hoàn tiền tự động", "status": "TODO", "dueOffset": 6, "hours": 4.5 },
+            { "title": "Bổ sung webhook cập nhật trạng thái đóng gói", "status": "DONE", "dueOffset": 1, "hours": 3.5 },
+            { "title": "Xử lý lỗi đồng bộ dữ liệu tồn kho đa chi nhánh", "status": "TODO", "dueOffset": 7, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Tìm kiếm sản phẩm & hiệu năng CDN",
+          "tasks": [
+            { "title": "Tối ưu chỉ mục tìm kiếm danh mục 500 nghìn SKU", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 7 },
+            { "title": "Cấu hình cache biên cho trang chi tiết sản phẩm", "status": "TODO", "dueOffset": 8, "hours": 4 },
+            { "title": "Tối ưu Core Web Vitals trên thiết bị di động", "status": "DONE", "dueOffset": 2, "hours": 5 },
+            { "title": "Kiểm thử hồi quy luồng lọc thuộc tính nâng cao", "status": "TODO", "dueOffset": 9, "hours": 4 },
+            { "title": "Xây dựng trang đích chiến dịch khuyến mãi theo lịch", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Thiết lập cảnh báo tỷ lệ chuyển đổi tụt giảm", "status": "TODO", "dueOffset": 10, "hours": 3.5 }
+          ]
+        },
+        {
+          "name": "Báo cáo doanh thu & kiểm toán",
+          "tasks": [
+            { "title": "Xây dựng báo cáo phân tích doanh thu theo ngành hàng", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 6 },
+            { "title": "Kiểm thử phân quyền người dùng quản lý gian hàng", "status": "TODO", "dueOffset": 4, "hours": 4 },
+            { "title": "Xuất bảng kê đối soát thuế GTGT theo kỳ", "status": "TODO", "dueOffset": 11, "hours": 5 },
+            { "title": "Chuẩn hóa dữ liệu hoàn hủy trước khi đóng tháng", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Rà soát nhật ký thao tác giảm giá thủ công", "status": "TODO", "dueOffset": 12, "hours": 3 },
+            { "title": "Tối ưu truy vấn cơ sở dữ liệu báo cáo cuối ngày", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 6.5 }
+          ]
+        },
+        {
+          "name": "Hậu mãi, đổi trả & chăm sóc khách hàng",
+          "tasks": [
+            { "title": "Xây dựng luồng tạo yêu cầu đổi trả hàng trực tuyến", "status": "DONE", "dueOffset": 2, "hours": 5 },
+            { "title": "Tích hợp hoàn tiền ví điện tử cho đơn hủy hợp lệ", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 6 },
+            { "title": "Cấu hình thông báo trạng thái nhận hàng hoàn về kho", "status": "TODO", "dueOffset": 7, "hours": 4 },
+            { "title": "Kiểm thử phân quyền duyệt hoàn tiền giá trị cao", "status": "BLOCKED", "dueOffset": 1, "hours": 5 },
+            { "title": "Xây dựng báo cáo tỷ lệ lỗi sản phẩm theo nhà bán", "status": "TODO", "dueOffset": 9, "hours": 4.5 },
+            { "title": "Tối ưu giao diện đánh giá sản phẩm kèm hình ảnh thực tế", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Kiểm thử tích hợp API đồng bộ vận đơn hoàn trả với 3PL", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 5 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Digital Banking System",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "high",
+      "targetRiskRuns": 7,
+      "primarySkills": ["Java", "Spring Boot", "PostgreSQL", "Kubernetes", "CI/CD", "Software Testing"],
+      "sprints": [
+        {
+          "name": "Xác thực sinh trắc học & eKYC",
+          "tasks": [
+            { "title": "Tích hợp dịch vụ đối chiếu khuôn mặt Liveness eKYC", "status": "IN_PROGRESS", "dueOffset": 2, "hours": 8 },
+            { "title": "Thiết kế API cấp token ký giao dịch SmartOTP", "status": "BLOCKED", "dueOffset": -2, "hours": 7 },
+            { "title": "Kiểm thử bảo mật luồng khôi phục thiết bị tin cậy", "status": "TODO", "dueOffset": 4, "hours": 6 },
+            { "title": "Hoàn thiện lưu vết hồ sơ mở tài khoản trực tuyến", "status": "DONE", "dueOffset": 1, "hours": 5 },
+            { "title": "Xây dựng quy tắc giới hạn hạn mức theo cấp eKYC", "status": "IN_PROGRESS", "dueOffset": 3, "hours": 5.5 },
+            { "title": "Kiểm thử hiệu năng xác thực đồng thời 1000 phiên", "status": "TODO", "dueOffset": 6, "hours": 6 }
+          ]
+        },
+        {
+          "name": "Chuyển khoản nhanh NAPAS & sổ cái",
+          "tasks": [
+            { "title": "Chuẩn hóa giao thức ISO 20022 cho chuyển khoản liên ngân hàng", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 8 },
+            { "title": "Xử lý khóa lạc quan trên bảng hạch toán sổ cái", "status": "BLOCKED", "dueOffset": 1, "hours": 7 },
+            { "title": "Xây dựng job tự động đối soát giao dịch treo cuối ngày", "status": "TODO", "dueOffset": 5, "hours": 6 },
+            { "title": "Kiểm thử kịch bản ngắt kết nối cổng thanh toán dự phòng", "status": "TODO", "dueOffset": 7, "hours": 5.5 },
+            { "title": "Hoàn thiện màn hình tra soát giao dịch khiếu nại", "status": "DONE", "dueOffset": 2, "hours": 4.5 },
+            { "title": "Tối ưu truy vấn sao kê tài khoản nhiều năm", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 6 }
+          ]
+        },
+        {
+          "name": "Tiết kiệm trực tuyến & quản lý thẻ",
+          "tasks": [
+            { "title": "Xây dựng luồng mở sổ tiết kiệm kỳ hạn linh hoạt", "status": "DONE", "dueOffset": 2, "hours": 6 },
+            { "title": "Tích hợp tính năng khóa thẻ và đổi hạn mức tức thì", "status": "DONE", "dueOffset": 3, "hours": 5 },
+            { "title": "Kiểm thử tích hợp API tính lãi cộng dồn hàng ngày", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 6 },
+            { "title": "Bổ sung thông báo biến động số dư qua push gateway", "status": "TODO", "dueOffset": 8, "hours": 4 },
+            { "title": "Rà soát phân quyền duyệt tất toán trước hạn", "status": "TODO", "dueOffset": 9, "hours": 4 },
+            { "title": "Soạn quy trình vận hành chuyển đổi cụm database chính", "status": "TODO", "dueOffset": 10, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Cổng Open Banking & bảo mật OAuth2",
+          "tasks": [
+            { "title": "Thiết kế kiến trúc OAuth2 PKCE cho đối tác fintech", "status": "DONE", "dueOffset": 1, "hours": 6 },
+            { "title": "Xây dựng cơ chế cấp xoay vòng chứng chỉ mTLS tự động", "status": "IN_PROGRESS", "dueOffset": 3, "hours": 7 },
+            { "title": "Kiểm thử giới hạn tốc độ API Open Banking theo đối tác", "status": "TODO", "dueOffset": 4, "hours": 5 },
+            { "title": "Xử lý thu hồi quyền truy cập dữ liệu tài khoản tức thì", "status": "BLOCKED", "dueOffset": 2, "hours": 6 },
+            { "title": "Bổ sung màn hình quản lý khóa ứng dụng đối tác fintech", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 5 },
+            { "title": "Rà soát nhật ký truy cập Open Banking phục vụ thanh tra", "status": "TODO", "dueOffset": 9, "hours": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Data Analytics Dashboard",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "low",
+      "targetRiskRuns": 5,
+      "primarySkills": ["React", "TypeScript", "Python", "Data Analysis", "PostgreSQL", "UI/UX"],
+      "sprints": [
+        {
+          "name": "Thiết kế mô hình dữ liệu & API tổng hợp",
+          "tasks": [
+            { "title": "Thiết kế lược đồ kho dữ liệu chỉ số tăng trưởng", "status": "DONE", "dueOffset": 1, "hours": 5 },
+            { "title": "Xây dựng API truy vấn chuỗi thời gian theo bộ lọc", "status": "DONE", "dueOffset": 2, "hours": 6 },
+            { "title": "Tối ưu hiệu năng dashboard khi lọc 12 tháng dữ liệu", "status": "DONE", "dueOffset": 3, "hours": 5 },
+            { "title": "Chuẩn hóa cơ chế cache kết quả tổng hợp theo giờ", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Kiểm thử độ chính xác phép tính tỷ lệ giữ chân khách hàng", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Biểu đồ tương tác & xuất báo cáo",
+          "tasks": [
+            { "title": "Xây dựng bộ biểu đồ xu hướng doanh thu theo phân khúc", "status": "DONE", "dueOffset": 2, "hours": 6 },
+            { "title": "Hoàn thiện tính năng xuất báo cáo Excel chuẩn định dạng", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Tối ưu giao diện bảng tổng hợp chỉ số cho lãnh đạo", "status": "IN_PROGRESS", "dueOffset": 7, "hours": 5 },
+            { "title": "Thiết lập lịch gửi email tóm tắt KPI sáng thứ Hai", "status": "IN_PROGRESS", "dueOffset": 9, "hours": 4 },
+            { "title": "Kiểm thử khả năng hiển thị trên màn hình độ phân giải cao", "status": "DONE", "dueOffset": 4, "hours": 3 }
+          ]
+        },
+        {
+          "name": "Phân quyền xem dữ liệu theo bộ phận",
+          "tasks": [
+            { "title": "Áp dụng bộ lọc bảo mật mức dòng theo phòng ban", "status": "DONE", "dueOffset": 3, "hours": 5 },
+            { "title": "Kiểm thử phân quyền người dùng xem báo cáo tài chính", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Bổ sung nhật ký truy xuất báo cáo nhạy cảm", "status": "DONE", "dueOffset": 5, "hours": 3.5 },
+            { "title": "Hoàn thiện bộ tài liệu định nghĩa KPI thống nhất", "status": "IN_PROGRESS", "dueOffset": 10, "hours": 3 },
+            { "title": "Kiểm thử hồi quy giao diện lọc đa điều kiện", "status": "DONE", "dueOffset": 5, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Cảnh báo KPI thông minh & chia sẻ bảng điều hành",
+          "tasks": [
+            { "title": "Cấu hình cảnh báo khi tỷ lệ chuyển đổi giảm quá 15%", "status": "DONE", "dueOffset": 2, "hours": 4 },
+            { "title": "Cho phép tạo liên kết nhúng báo cáo bảo mật trong nội bộ", "status": "IN_PROGRESS", "dueOffset": 8, "hours": 5 },
+            { "title": "Tối ưu truy vấn cơ sở dữ liệu khi so sánh cùng kỳ năm trước", "status": "DONE", "dueOffset": 3, "hours": 4.5 },
+            { "title": "Kiểm thử phân quyền người dùng chỉ xem dữ liệu vùng miền", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Hoàn thiện bộ giao diện in ấn báo cáo tuần chuẩn A4", "status": "DONE", "dueOffset": 5, "hours": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cloud Resource Management",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "medium",
+      "targetRiskRuns": 5,
+      "primarySkills": ["AWS", "Docker", "Kubernetes", "Python", "FastAPI", "CI/CD"],
+      "sprints": [
+        {
+          "name": "Thu thập telemetry cụm Kubernetes",
+          "tasks": [
+            { "title": "Triển khai agent thu thập mức sử dụng CPU và RAM", "status": "DONE", "dueOffset": 2, "hours": 5 },
+            { "title": "Thiết kế API lưu trữ lịch sử mở rộng pod tự động", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 6 },
+            { "title": "Xây dựng cảnh báo cụm vượt ngưỡng chi phí ngày", "status": "TODO", "dueOffset": 6, "hours": 4.5 },
+            { "title": "Kiểm thử kết nối API AWS Cost Explorer định kỳ", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Tối ưu truy vấn tổng hợp chi phí theo namespace", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Tự động tối ưu chi phí & gắn nhãn",
+          "tasks": [
+            { "title": "Xây dựng quy tắc tự động tắt môi trường staging ban đêm", "status": "IN_PROGRESS", "dueOffset": 7, "hours": 5 },
+            { "title": "Kiểm tra tuân thủ gắn thẻ chi phí trên tài nguyên cloud", "status": "DONE", "dueOffset": 2, "hours": 3.5 },
+            { "title": "Thiết kế màn hình đề xuất giảm cấu hình máy chủ dư thừa", "status": "TODO", "dueOffset": 9, "hours": 6 },
+            { "title": "Tích hợp thông báo Slack khi phát hiện volume mồ côi", "status": "DONE", "dueOffset": 4, "hours": 3 },
+            { "title": "Rà soát chính sách IAM đọc dữ liệu thanh toán đa tài khoản", "status": "IN_PROGRESS", "dueOffset": 8, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Quản lý hạn mức lưu trữ & sao lưu đa vùng",
+          "tasks": [
+            { "title": "Thiết lập chính sách xóa snapshot quá hạn trên AWS S3", "status": "DONE", "dueOffset": 2, "hours": 4 },
+            { "title": "Tối ưu chi phí truyền tải dữ liệu liên vùng giữa hai cluster", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 5 },
+            { "title": "Xây dựng biểu đồ dự báo chi phí hạ tầng quý tiếp theo", "status": "TODO", "dueOffset": 9, "hours": 5 },
+            { "title": "Kiểm thử khôi phục cụm Kubernetes từ bản sao lưu etcd", "status": "DONE", "dueOffset": 3, "hours": 6 },
+            { "title": "Rà soát danh sách máy ảo chưa bật mã hóa ổ đĩa EBS", "status": "IN_PROGRESS", "dueOffset": 7, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Sprint chuẩn bị giai đoạn tự động hóa",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "name": "AI Document Processing",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "never_assessed",
+      "targetRiskRuns": 0,
+      "primarySkills": ["Python", "FastAPI", "Machine Learning", "Data Analysis", "PostgreSQL"],
+      "sprints": [
+        {
+          "name": "Nhận dạng hóa đơn & bóc tách OCR",
+          "tasks": [
+            { "title": "Xây dựng pipeline tiền xử lý ảnh hóa đơn mờ nghiêng", "status": "DONE", "dueOffset": 1, "hours": 6 },
+            { "title": "Huấn luyện mô hình nhận dạng bảng kê chi tiết hàng hóa", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 8 },
+            { "title": "Thiết kế API tải lên tài liệu PDF nhiều trang", "status": "DONE", "dueOffset": 2, "hours": 4 },
+            { "title": "Kiểm thử độ chính xác bóc tách mã số thuế doanh nghiệp", "status": "TODO", "dueOffset": 5, "hours": 5 },
+            { "title": "Bổ sung cơ chế đánh dấu vùng tin cậy thấp để duyệt tay", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Hàng đợi xử lý bất đồng bộ & hậu kiểm",
+          "tasks": [
+            { "title": "Tích hợp Redis worker cho tác vụ OCR khối lượng lớn", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 6 },
+            { "title": "Xây dựng giao diện đối chiếu kết quả OCR song song bản gốc", "status": "TODO", "dueOffset": 7, "hours": 7 },
+            { "title": "Lưu vết lịch sử chỉnh sửa trường dữ liệu của kế toán", "status": "TODO", "dueOffset": 9, "hours": 4 },
+            { "title": "Tối ưu thời gian suy luận xuống dưới 2 giây mỗi trang", "status": "BLOCKED", "dueOffset": 3, "hours": 6 },
+            { "title": "Kiểm thử tích hợp API đồng bộ chứng từ sang phần mềm kế toán", "status": "TODO", "dueOffset": 10, "hours": 5 },
+            { "title": "Xây dựng cơ chế thử lại thông minh khi OCR gặp file hỏng", "status": "IN_PROGRESS", "dueOffset": 7, "hours": 4.5 },
+            { "title": "Chuẩn hóa ánh xạ mã nhà cung cấp từ dữ liệu hóa đơn", "status": "DONE", "dueOffset": 3, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Đóng gói triển khai & giám sát mô hình",
+          "tasks": [
+            { "title": "Đóng gói container GPU inference với FastAPI", "status": "DONE", "dueOffset": 3, "hours": 5 },
+            { "title": "Cấu hình giám sát độ trễ hàng đợi theo thời gian thực", "status": "TODO", "dueOffset": 11, "hours": 4 },
+            { "title": "Chuẩn hóa bộ kiểm thử hồi quy 500 mẫu chứng từ thực tế", "status": "IN_PROGRESS", "dueOffset": 8, "hours": 6 },
+            { "title": "Thiết lập cơ chế lưu trữ tài liệu mã hóa trên S3", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Bổ sung bộ đếm sản lượng tài liệu xử lý theo khách hàng", "status": "TODO", "dueOffset": 12, "hours": 4 },
+            { "title": "Kiểm thử tải song song 50 tệp PDF hợp đồng dài 40 trang", "status": "IN_PROGRESS", "dueOffset": 9, "hours": 6 }
+          ]
+        },
+        {
+          "name": "Phân loại chứng từ hợp đồng & biên bản",
+          "tasks": [
+            { "title": "Huấn luyện bộ phân loại tài liệu 8 nhóm biểu mẫu chuẩn", "status": "IN_PROGRESS", "dueOffset": 10, "hours": 7 },
+            { "title": "Xây dựng API trích xuất điều khoản thanh toán tự động", "status": "TODO", "dueOffset": 12, "hours": 6 },
+            { "title": "Kiểm thử phát hiện chữ ký và con dấu trên trang cuối", "status": "DONE", "dueOffset": 4, "hours": 5 },
+            { "title": "Tối ưu truy vấn cơ sở dữ liệu tìm kiếm toàn văn OCR", "status": "TODO", "dueOffset": 14, "hours": 5 },
+            { "title": "Hoàn thiện tài liệu API tích hợp cho hệ thống DMS nội bộ", "status": "DONE", "dueOffset": 5, "hours": 3.5 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI Recommendation Platform",
+      "ownerEmail": "pm@showcase.rms-ai.invalid",
+      "riskProfile": "no_tasks_due_in_window",
+      "targetRiskRuns": 2,
+      "primarySkills": ["Python", "FastAPI", "Machine Learning", "Redis", "PostgreSQL"],
+      "sprints": [
+        {
+          "name": "Thu thập sự kiện hành vi người dùng",
+          "tasks": [
+            { "title": "Thiết kế lược đồ sự kiện xem và thêm vào giỏ hàng", "status": "DONE", "dueOffset": 2, "hours": 5 },
+            { "title": "Xây dựng API ghi nhận sự kiện độ trễ thấp", "status": "DONE", "dueOffset": 3, "hours": 6 },
+            { "title": "Chuẩn hóa job làm sạch phiên truy cập bot", "status": "IN_PROGRESS", "dueOffset": 14, "hours": 5 },
+            { "title": "Kiểm thử tính nhất quán định danh người dùng ẩn danh", "status": "TODO", "dueOffset": 16, "hours": 4 },
+            { "title": "Tối ưu nén luồng sự kiện gửi theo lô từ trình duyệt", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Bổ sung bộ lọc loại trừ sản phẩm hết hàng khỏi gợi ý", "status": "TODO", "dueOffset": 17, "hours": 4.5 }
+          ]
+        },
+        {
+          "name": "Huấn luyện mô hình gợi ý & A/B Testing",
+          "tasks": [
+            { "title": "Xây dựng pipeline đặc trưng tương tác 30 ngày gần nhất", "status": "IN_PROGRESS", "dueOffset": 15, "hours": 7 },
+            { "title": "Cập nhật bộ nhớ đệm danh sách gợi ý hàng đầu trên Redis", "status": "TODO", "dueOffset": 18, "hours": 5 },
+            { "title": "Thiết kế cơ chế chia lưu lượng thử nghiệm A/B nhóm người dùng", "status": "TODO", "dueOffset": 20, "hours": 6 },
+            { "title": "Xây dựng báo cáo phân tích tỷ lệ nhấp chuột theo thuật toán", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Huấn luyện lại mô hình lọc cộng tác cho danh mục mới", "status": "IN_PROGRESS", "dueOffset": 19, "hours": 6 },
+            { "title": "Kiểm thử độ phủ gợi ý cho khách hàng truy cập lần đầu", "status": "TODO", "dueOffset": 21, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Tối ưu phản hồi thời gian thực & giải thích gợi ý",
+          "tasks": [
+            { "title": "Xây dựng cụm phục vụ vector similarity trên bộ nhớ RAM", "status": "TODO", "dueOffset": 22, "hours": 7 },
+            { "title": "Thiết kế nhãn giải thích lý do đề xuất sản phẩm tương tự", "status": "IN_PROGRESS", "dueOffset": 21, "hours": 4 },
+            { "title": "Tự động chuyển sang danh sách phổ biến khi Redis bảo trì", "status": "DONE", "dueOffset": 5, "hours": 4 },
+            { "title": "Kiểm thử tải API gợi ý tại trang chủ đạt 1500 RPS", "status": "TODO", "dueOffset": 24, "hours": 6 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dịch vụ thông báo nội bộ",
+      "ownerEmail": "pm-other@showcase.rms-ai.invalid",
+      "riskProfile": "medium",
+      "targetRiskRuns": 4,
+      "primarySkills": ["Node.js", "NestJS", "Redis", "Docker", "Software Testing"],
+      "sprints": [
+        {
+          "name": "Mẫu thông báo & theo dõi trạng thái gửi",
+          "tasks": [
+            { "title": "Quản lý phiên bản mẫu thông báo đa ngôn ngữ", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 5 },
+            { "title": "Lưu vết trạng thái mở thông báo đẩy theo từng nhân viên", "status": "TODO", "dueOffset": 6, "hours": 4 },
+            { "title": "Kiểm thử cơ chế fallback SMS khi push thất bại", "status": "DONE", "dueOffset": 2, "hours": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "E-Wallet Platform",
+      "ownerEmail": "pm-other@showcase.rms-ai.invalid",
+      "riskProfile": "high",
+      "targetRiskRuns": 5,
+      "primarySkills": ["Java", "Spring Boot", "MySQL", "Redis", "REST API", "CI/CD"],
+      "sprints": [
+        {
+          "name": "Quản lý số dư ví & giao dịch P2P",
+          "tasks": [
+            { "title": "Thiết kế khóa giao dịch chống chi tiêu kép ví điện tử", "status": "IN_PROGRESS", "dueOffset": 2, "hours": 8 },
+            { "title": "Xây dựng API chuyển tiền nội bộ bằng mã QR cá nhân", "status": "DONE", "dueOffset": 1, "hours": 6 },
+            { "title": "Xử lý hoàn trả giao dịch nạp ví bị treo từ cổng thẻ", "status": "BLOCKED", "dueOffset": -1, "hours": 7 },
+            { "title": "Kiểm thử phân quyền ví doanh nghiệp và ví cá nhân", "status": "TODO", "dueOffset": 4, "hours": 5 },
+            { "title": "Tối ưu truy vấn lịch sử giao dịch theo tháng", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 5 },
+            { "title": "Cấu hình giới hạn giao dịch bất thường theo thiết bị", "status": "TODO", "dueOffset": 6, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Liên kết thẻ ngân hàng & thanh toán hóa đơn",
+          "tasks": [
+            { "title": "Tích hợp thanh toán hóa đơn điện nước định kỳ", "status": "IN_PROGRESS", "dueOffset": 3, "hours": 6 },
+            { "title": "Bảo mật token liên kết thẻ theo chuẩn PCI-DSS", "status": "BLOCKED", "dueOffset": 2, "hours": 7 },
+            { "title": "Xây dựng màn hình quản lý nguồn tiền liên kết", "status": "DONE", "dueOffset": 2, "hours": 4 },
+            { "title": "Kiểm thử tích hợp API gạch nợ đối tác viễn thông", "status": "TODO", "dueOffset": 5, "hours": 5 },
+            { "title": "Chuẩn hóa biên lai điện tử chia sẻ qua tin nhắn", "status": "DONE", "dueOffset": 3, "hours": 3.5 },
+            { "title": "Cấu hình cảnh báo tỷ lệ giao dịch lỗi vượt ngưỡng 1%", "status": "TODO", "dueOffset": 7, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Khuyến mãi hoàn tiền & đối soát ví",
+          "tasks": [
+            { "title": "Thiết kế ví thưởng tích điểm hoàn tiền theo chiến dịch", "status": "IN_PROGRESS", "dueOffset": 8, "hours": 6 },
+            { "title": "Xử lý thu hồi điểm thưởng khi đơn hàng hủy", "status": "TODO", "dueOffset": 10, "hours": 5 },
+            { "title": "Tối ưu batch job chốt sổ số dư ví lúc 00:00", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 6 },
+            { "title": "Kiểm thử hồi quy toàn bộ luồng nạp rút trước phát hành", "status": "TODO", "dueOffset": 9, "hours": 6 },
+            { "title": "Bổ sung dashboard theo dõi tổng lưu hành ví theo ngày", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Rà soát tài liệu API tích hợp điểm bán lẻ POS", "status": "DONE", "dueOffset": 4, "hours": 3 }
+          ]
+        },
+        {
+          "name": "Phòng chống gian lận & đối soát đa ví",
+          "tasks": [
+            { "title": "Thiết lập luật chặn giao dịch chuyển tiền liên tục bất thường", "status": "IN_PROGRESS", "dueOffset": 2, "hours": 6 },
+            { "title": "Xử lý cảnh báo tài khoản ví đăng nhập từ thiết bị lạ", "status": "BLOCKED", "dueOffset": -1, "hours": 6 },
+            { "title": "Kiểm thử tích hợp API xác minh giao dịch qua OTP", "status": "TODO", "dueOffset": 5, "hours": 4 },
+            { "title": "Tối ưu truy vấn cơ sở dữ liệu phát hiện vòng lặp chuyển tiền", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 6 },
+            { "title": "Chuẩn hóa quy trình tạm khóa ví khi nhận báo cáo gian lận", "status": "DONE", "dueOffset": 2, "hours": 4 },
+            { "title": "Kiểm thử hiệu năng xử lý cảnh báo thời gian thực với Redis", "status": "TODO", "dueOffset": 7, "hours": 5 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mobile Banking Application",
+      "ownerEmail": "pm-other@showcase.rms-ai.invalid",
+      "riskProfile": "low",
+      "targetRiskRuns": 5,
+      "primarySkills": ["React", "TypeScript", "UI/UX", "HTML/CSS", "REST API", "Software Testing"],
+      "sprints": [
+        {
+          "name": "Trải nghiệm màn hình chính & chuyển tiền nhanh",
+          "tasks": [
+            { "title": "Thiết kế lại luồng chuyển tiền 3 chạm trên di động", "status": "DONE", "dueOffset": 2, "hours": 5 },
+            { "title": "Xây dựng danh bạ thụ hưởng thông minh theo thói quen", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Tối ưu thời gian khởi động ứng dụng dưới 1,5 giây", "status": "DONE", "dueOffset": 4, "hours": 6 },
+            { "title": "Tích hợp quét mã VietQR nhận diện tức thì trên camera", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 5 },
+            { "title": "Kiểm thử giao diện chế độ tối và cỡ chữ lớn tiếp cận", "status": "DONE", "dueOffset": 3, "hours": 3.5 }
+          ]
+        },
+        {
+          "name": "Quản lý tài chính cá nhân & nhắc thanh toán",
+          "tasks": [
+            { "title": "Xây dựng biểu đồ phân loại chi tiêu tự động hàng tháng", "status": "DONE", "dueOffset": 3, "hours": 5 },
+            { "title": "Thiết lập cảnh báo hóa đơn đến hạn thanh toán tự động", "status": "IN_PROGRESS", "dueOffset": 7, "hours": 4 },
+            { "title": "Hoàn thiện bộ icon và minh họa trạng thái trống đồng bộ", "status": "DONE", "dueOffset": 2, "hours": 4 },
+            { "title": "Kiểm thử tương thích trên đa kích thước màn hình Android", "status": "DONE", "dueOffset": 4, "hours": 5 },
+            { "title": "Chuẩn hóa thông báo lỗi kết nối mạng thân thiện", "status": "DONE", "dueOffset": 5, "hours": 3 }
+          ]
+        },
+        {
+          "name": "Bảo mật phiên & phát hành cửa hàng ứng dụng",
+          "tasks": [
+            { "title": "Tự động khóa phiên khi ứng dụng chạy nền quá 3 phút", "status": "DONE", "dueOffset": 2, "hours": 3 },
+            { "title": "Kiểm thử thâm nhập lưu trữ token an toàn Keychain", "status": "IN_PROGRESS", "dueOffset": 8, "hours": 5 },
+            { "title": "Rà soát danh mục kiểm tra phát hành App Store & Google Play", "status": "TODO", "dueOffset": 12, "hours": 4 },
+            { "title": "Xây dựng cơ chế ép cập nhật phiên bản vá bảo mật khẩn", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Kiểm thử toàn trình giao dịch chuyển tiền cùng máy chủ thật", "status": "DONE", "dueOffset": 5, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Hỗ trợ đa thiết bị & thông báo thông minh",
+          "tasks": [
+            { "title": "Xây dựng trung tâm thông báo phân loại biến động & ưu đãi", "status": "DONE", "dueOffset": 3, "hours": 4.5 },
+            { "title": "Thiết kế widget hiển thị nhanh số dư tài khoản chính", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Kiểm thử phục hồi trạng thái màn hình sau khi mất mạng", "status": "DONE", "dueOffset": 5, "hours": 3.5 },
+            { "title": "Tối ưu kích thước gói cài đặt ứng dụng xuống dưới 28MB", "status": "IN_PROGRESS", "dueOffset": 10, "hours": 5 },
+            { "title": "Hoàn thiện hướng dẫn kích hoạt sinh trắc học cho người mới", "status": "DONE", "dueOffset": 4, "hours": 3 },
+            { "title": "Kiểm thử phân quyền người dùng trên thiết bị phụ chỉ xem", "status": "DONE", "dueOffset": 5, "hours": 4 },
+            { "title": "Cấu hình báo cáo hiệu năng khung hình trên các máy tầm trung", "status": "IN_PROGRESS", "dueOffset": 11, "hours": 4 },
+            { "title": "Tối ưu giao diện chuyển tiền định kỳ cho hóa đơn hàng tháng", "status": "DONE", "dueOffset": 6, "hours": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enterprise Resource Planning",
+      "ownerEmail": "pm-enterprise@showcase.rms-ai.invalid",
+      "riskProfile": "high",
+      "targetRiskRuns": 7,
+      "primarySkills": ["Java", "Spring Boot", "React", "TypeScript", "PostgreSQL", "Database Design"],
+      "sprints": [
+        {
+          "name": "Phân hệ mua hàng & phê duyệt ngân sách",
+          "tasks": [
+            { "title": "Xây dựng quy trình phê duyệt đề nghị mua sắm đa cấp", "status": "DONE", "dueOffset": 1, "hours": 6 },
+            { "title": "Tích hợp kiểm tra vượt hạn mức ngân sách phòng ban", "status": "IN_PROGRESS", "dueOffset": 2, "hours": 7 },
+            { "title": "Xử lý lỗi đồng bộ dữ liệu chứng từ kho sang kế toán", "status": "BLOCKED", "dueOffset": -1, "hours": 6 },
+            { "title": "Kiểm thử phân quyền người dùng duyệt đơn hàng giá trị lớn", "status": "TODO", "dueOffset": 4, "hours": 5 },
+            { "title": "Thiết kế bảng đối chiếu báo giá nhà cung cấp", "status": "IN_PROGRESS", "dueOffset": 3, "hours": 5.5 },
+            { "title": "Hoàn thiện xuất phiếu đặt hàng PDF có mã QR nội bộ", "status": "DONE", "dueOffset": 2, "hours": 3.5 }
+          ]
+        },
+        {
+          "name": "Phân hệ kế toán tổng hợp & công nợ",
+          "tasks": [
+            { "title": "Xây dựng bút toán kết chuyển lãi lỗ tự động cuối kỳ", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 8 },
+            { "title": "Tối ưu truy vấn cơ sở dữ liệu sổ cái nhiều chi nhánh", "status": "TODO", "dueOffset": 5, "hours": 6 },
+            { "title": "Bổ sung cảnh báo hóa đơn phải thu quá hạn 30 ngày", "status": "BLOCKED", "dueOffset": 3, "hours": 5 },
+            { "title": "Kiểm thử đối soát công nợ theo từng hợp đồng khung", "status": "TODO", "dueOffset": 7, "hours": 5 },
+            { "title": "Hoàn thiện giao diện nhập chứng từ thu chi hàng loạt", "status": "DONE", "dueOffset": 2, "hours": 4.5 },
+            { "title": "Thiết lập quy tắc khóa sổ kế toán theo phân hệ", "status": "TODO", "dueOffset": 8, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Báo cáo hợp nhất & kiểm soát nội bộ",
+          "tasks": [
+            { "title": "Xây dựng báo cáo phân tích dòng tiền hợp nhất theo tuần", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 6 },
+            { "title": "Chuẩn hóa lịch sử thay đổi hệ thống phục vụ kiểm toán", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Kiểm thử hiệu năng xuất báo cáo bảng cân đối kế toán", "status": "TODO", "dueOffset": 9, "hours": 5 },
+            { "title": "Tích hợp cổng ký số phê duyệt chứng từ điện tử", "status": "TODO", "dueOffset": 11, "hours": 6 },
+            { "title": "Tối ưu hiệu năng dashboard quản trị tập đoàn", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 5 },
+            { "title": "Hoàn thiện tài liệu chuyển đổi dữ liệu mở đầu kỳ", "status": "DONE", "dueOffset": 4, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Kế hoạch mở rộng tích hợp chuỗi cung ứng",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "name": "Customer Relationship Management",
+      "ownerEmail": "pm-enterprise@showcase.rms-ai.invalid",
+      "riskProfile": "medium",
+      "targetRiskRuns": 5,
+      "primarySkills": ["React", "Next.js", "TypeScript", "NestJS", "PostgreSQL", "REST API"],
+      "sprints": [
+        {
+          "name": "Quản lý phễu cơ hội bán hàng & KPI",
+          "tasks": [
+            { "title": "Xây dựng bảng Kanban theo dõi cơ hội bán hàng B2B", "status": "DONE", "dueOffset": 2, "hours": 6 },
+            { "title": "Thiết kế API chấm điểm khách hàng tiềm năng theo tương tác", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 6 },
+            { "title": "Tích hợp đồng bộ lịch hẹn Google Calendar cho đội kinh doanh", "status": "TODO", "dueOffset": 6, "hours": 5 },
+            { "title": "Hoàn thiện bộ lọc danh sách khách hàng theo quy mô doanh thu", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Kiểm thử phân quyền xem khách hàng giữa các nhóm sales", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 4.5 },
+            { "title": "Xây dựng báo cáo phân tích tỷ lệ chuyển đổi theo nguồn lead", "status": "DONE", "dueOffset": 2, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Tự động hóa email & ghi nhận tương tác",
+          "tasks": [
+            { "title": "Xây dựng luồng gửi chuỗi email chăm sóc sau dùng thử", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 5 },
+            { "title": "Gắn nhãn tự động email phản hồi tích cực hoặc khiếu nại", "status": "TODO", "dueOffset": 8, "hours": 4.5 },
+            { "title": "Kết nối tổng đài VoIP lưu nhật ký cuộc gọi vào hồ sơ", "status": "DONE", "dueOffset": 3, "hours": 6 },
+            { "title": "Kiểm thử tích hợp API webhook biểu mẫu liên hệ website", "status": "DONE", "dueOffset": 4, "hours": 3.5 },
+            { "title": "Tối ưu tìm kiếm tức thì 100 nghìn hồ sơ khách hàng", "status": "IN_PROGRESS", "dueOffset": 7, "hours": 5 },
+            { "title": "Xử lý phát hiện và gộp hồ sơ khách hàng trùng lặp", "status": "TODO", "dueOffset": 10, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Cổng thông tin gia hạn & phản hồi",
+          "tasks": [
+            { "title": "Tạo nhắc nhở tự động cho hợp đồng sắp hết hạn trong 45 ngày", "status": "DONE", "dueOffset": 2, "hours": 4 },
+            { "title": "Xây dựng khảo sát mức độ hài lòng NPS sau bàn giao", "status": "TODO", "dueOffset": 11, "hours": 4 },
+            { "title": "Tối ưu truy vấn cơ sở dữ liệu báo cáo doanh số dự kiến", "status": "IN_PROGRESS", "dueOffset": 9, "hours": 5 },
+            { "title": "Hoàn thiện quy trình bàn giao tài khoản khi nhân sự nghỉ phép", "status": "DONE", "dueOffset": 4, "hours": 3.5 },
+            { "title": "Xây dựng giao diện theo dõi sức khỏe tài khoản khách hàng B2B", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 5 },
+            { "title": "Kiểm thử cảnh báo khách hàng có nguy cơ rời bỏ dịch vụ", "status": "TODO", "dueOffset": 8, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Tích hợp báo giá điện tử & chăm sóc VIP",
+          "tasks": [
+            { "title": "Xây dựng trình tạo báo giá tự động theo cấu hình gói cước", "status": "DONE", "dueOffset": 3, "hours": 5 },
+            { "title": "Tích hợp theo dõi tỷ lệ duyệt báo giá theo từng trưởng nhóm", "status": "IN_PROGRESS", "dueOffset": 7, "hours": 4.5 },
+            { "title": "Thiết lập hàng đợi ưu tiên xử lý yêu cầu khách hàng VIP", "status": "TODO", "dueOffset": 10, "hours": 4 },
+            { "title": "Kiểm thử tích hợp API đồng bộ hợp đồng đã ký từ CRM sang ERP", "status": "IN_PROGRESS", "dueOffset": 9, "hours": 6 },
+            { "title": "Hoàn thiện bộ lọc báo cáo doanh thu dự báo theo quý", "status": "DONE", "dueOffset": 4, "hours": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Human Resource Portal",
+      "ownerEmail": "pm-enterprise@showcase.rms-ai.invalid",
+      "riskProfile": "low",
+      "targetRiskRuns": 5,
+      "primarySkills": ["React", "TypeScript", "Node.js", "PostgreSQL", "UI/UX", "Git"],
+      "sprints": [
+        {
+          "name": "Hồ sơ nhân sự & cơ cấu tổ chức",
+          "tasks": [
+            { "title": "Xây dựng sơ đồ cây cơ cấu tổ chức đa cấp trực quan", "status": "DONE", "dueOffset": 2, "hours": 5 },
+            { "title": "Chuẩn hóa luồng tiếp nhận nhân viên mới trực tuyến", "status": "DONE", "dueOffset": 3, "hours": 5 },
+            { "title": "Hoàn thiện tìm kiếm nhân sự theo chứng chỉ và kỹ năng", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Kiểm thử phân quyền người dùng xem thông tin lương thưởng", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Thiết kế giao diện chỉnh sửa thông tin cá nhân tự phục vụ", "status": "IN_PROGRESS", "dueOffset": 7, "hours": 4 },
+            { "title": "Bổ sung quản lý thời hạn hợp đồng lao động và thử việc", "status": "DONE", "dueOffset": 2, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Chấm công, nghỉ phép & duyệt công",
+          "tasks": [
+            { "title": "Xây dựng lịch nghỉ phép nhóm giúp trưởng nhóm cân đối nhân sự", "status": "DONE", "dueOffset": 2, "hours": 5 },
+            { "title": "Tự động tính số ngày phép tồn cộng dồn theo thâm niên", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Tích hợp gửi đơn nghỉ phép nhanh và duyệt chỉ với 1 chạm", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Kiểm thử xuất bảng công tổng hợp cuối tháng", "status": "IN_PROGRESS", "dueOffset": 8, "hours": 4.5 },
+            { "title": "Cấu hình cảnh báo đơn làm thêm giờ chưa được duyệt", "status": "DONE", "dueOffset": 5, "hours": 3 },
+            { "title": "Tối ưu giao diện kiểm tra lịch sử chấm công trên điện thoại", "status": "DONE", "dueOffset": 4, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Đánh giá năng lực & mục tiêu OKR",
+          "tasks": [
+            { "title": "Xây dựng biểu mẫu đánh giá năng lực 360 độ cuối quý", "status": "IN_PROGRESS", "dueOffset": 9, "hours": 6 },
+            { "title": "Thiết kế trang theo dõi tiến độ OKR cá nhân và phòng ban", "status": "DONE", "dueOffset": 4, "hours": 5 },
+            { "title": "Xuất báo cáo phân tích tỷ lệ nghỉ việc theo từng khối", "status": "DONE", "dueOffset": 5, "hours": 4 },
+            { "title": "Kiểm thử hồi quy toàn bộ luồng phê duyệt nhân sự", "status": "DONE", "dueOffset": 6, "hours": 4 },
+            { "title": "Hoàn thiện hướng dẫn sử dụng cổng nhân sự nội bộ", "status": "TODO", "dueOffset": 14, "hours": 3 },
+            { "title": "Tối ưu truy vấn cơ sở dữ liệu báo cáo biến động nhân sự quý", "status": "DONE", "dueOffset": 5, "hours": 4.5 }
+          ]
+        },
+        {
+          "name": "Cổng đào tạo nội bộ & lộ trình nghề nghiệp",
+          "tasks": [
+            { "title": "Xây dựng thư viện khóa học bắt buộc theo từng vị trí kỹ sư", "status": "DONE", "dueOffset": 3, "hours": 5 },
+            { "title": "Theo dõi tiến độ hoàn thành chứng chỉ bảo mật hàng năm", "status": "IN_PROGRESS", "dueOffset": 10, "hours": 4 },
+            { "title": "Thiết kế ma trận khung năng lực nâng bậc kỹ thuật", "status": "DONE", "dueOffset": 4, "hours": 5 },
+            { "title": "Kiểm thử gửi thông báo nhắc hạn hoàn thành khóa hội nhập", "status": "DONE", "dueOffset": 5, "hours": 3.5 },
+            { "title": "Hoàn thiện báo cáo tổng hợp giờ đào tạo toàn công ty", "status": "TODO", "dueOffset": 15, "hours": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cybersecurity Monitoring",
+      "ownerEmail": "pm-platform@showcase.rms-ai.invalid",
+      "riskProfile": "high",
+      "targetRiskRuns": 6,
+      "primarySkills": ["Python", "Docker", "Kubernetes", "AWS", "CI/CD", "Quan sát hệ thống"],
+      "sprints": [
+        {
+          "name": "Thu thập nhật ký SIEM & phát hiện bất thường",
+          "tasks": [
+            { "title": "Xây dựng bộ thu thập log truy cập API Gateway thời gian thực", "status": "DONE", "dueOffset": 1, "hours": 6 },
+            { "title": "Thiết lập luật phát hiện tấn công dò mật khẩu phân tán", "status": "IN_PROGRESS", "dueOffset": 2, "hours": 7 },
+            { "title": "Xử lý nghẽn cổ chai hàng đợi sự kiện bảo mật lúc cao điểm", "status": "BLOCKED", "dueOffset": -2, "hours": 8 },
+            { "title": "Kiểm thử quy trình tự động chặn IP vi phạm qua tường lửa", "status": "TODO", "dueOffset": 4, "hours": 5 },
+            { "title": "Tích hợp nguồn cảnh báo lỗ hổng CVE vào bảng tin SOC", "status": "IN_PROGRESS", "dueOffset": 3, "hours": 5.5 }
+          ]
+        },
+        {
+          "name": "Quét lỗ hổng container & chính sách Zero Trust",
+          "tasks": [
+            { "title": "Tự động quét image Docker trong pipeline CI trước khi deploy", "status": "DONE", "dueOffset": 2, "hours": 5 },
+            { "title": "Rà soát chứng chỉ TLS và vòng đời bí mật trên Kubernetes", "status": "BLOCKED", "dueOffset": 2, "hours": 6 },
+            { "title": "Xây dựng bảng theo dõi mức độ tuân thủ bảo mật máy chủ", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 6 },
+            { "title": "Kiểm thử diễn tập ứng phó sự cố rò rỉ khóa truy cập", "status": "TODO", "dueOffset": 6, "hours": 5 },
+            { "title": "Tối ưu truy vấn cơ sở dữ liệu điều tra sự cố 90 ngày", "status": "TODO", "dueOffset": 8, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Báo cáo tuân thủ ISO 27001 & cảnh báo tức thì",
+          "tasks": [
+            { "title": "Thiết kế mẫu báo cáo kiểm toán an toàn thông tin định kỳ", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 5 },
+            { "title": "Kiểm thử tích hợp API gửi cảnh báo mức nghiêm trọng cao", "status": "TODO", "dueOffset": 7, "hours": 4 },
+            { "title": "Chuẩn hóa quy trình cô lập container bị nghi ngờ xâm nhập", "status": "DONE", "dueOffset": 3, "hours": 4.5 },
+            { "title": "Rà soát tài liệu vận hành trực chiến 24/7 của đội SOC", "status": "TODO", "dueOffset": 10, "hours": 4 },
+            { "title": "Tích hợp quản lý nhật ký thay đổi cấu hình tường lửa AWS WAF", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 5 },
+            { "title": "Kiểm thử diễn tập khôi phục dịch vụ sau mô phỏng DDoS", "status": "BLOCKED", "dueOffset": 2, "hours": 6 }
+          ]
+        },
+        {
+          "name": "Giám sát danh tính đặc quyền PAM & MFA",
+          "tasks": [
+            { "title": "Thiết kế quy trình cấp quyền tạm thời truy cập DB sản xuất", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 6 },
+            { "title": "Bắt buộc xác thực FIDO2 cho toàn bộ tài khoản quản trị cloud", "status": "DONE", "dueOffset": 2, "hours": 4 },
+            { "title": "Ghi hình phiên SSH và đối chiếu lệnh chạy trên máy chủ trọng yếu", "status": "TODO", "dueOffset": 7, "hours": 6 },
+            { "title": "Kiểm thử cảnh báo đăng nhập bất thường ngoài giờ làm việc", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 4 },
+            { "title": "Hoàn thiện quy định rà soát quyền truy cập định kỳ hàng quý", "status": "TODO", "dueOffset": 11, "hours": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Logistics Tracking Platform",
+      "ownerEmail": "pm-platform@showcase.rms-ai.invalid",
+      "riskProfile": "medium",
+      "targetRiskRuns": 5,
+      "primarySkills": ["Node.js", "NestJS", "React", "TypeScript", "PostgreSQL", "Redis"],
+      "sprints": [
+        {
+          "name": "Điều phối xe tải & tối ưu tuyến đường",
+          "tasks": [
+            { "title": "Xây dựng thuật toán gom đơn giao hàng theo cụm quận huyện", "status": "DONE", "dueOffset": 2, "hours": 7 },
+            { "title": "Thiết kế API nhận tọa độ GPS thiết bị hành trình mỗi 10 giây", "status": "IN_PROGRESS", "dueOffset": 4, "hours": 6 },
+            { "title": "Xây dựng bảng điều độ trực quan theo trạng thái xe chạy", "status": "IN_PROGRESS", "dueOffset": 5, "hours": 6 },
+            { "title": "Kiểm thử cảnh báo xe lệch lộ trình giao nhận quy định", "status": "TODO", "dueOffset": 6, "hours": 4.5 },
+            { "title": "Hoàn thiện tính năng gán tài xế thay thế khi có sự cố xe", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Tối ưu giao diện bản đồ nhiệt mật độ đơn giao trong ngày", "status": "DONE", "dueOffset": 4, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Xác nhận giao nhận điện tử POD & kho trung chuyển",
+          "tasks": [
+            { "title": "Xây dựng chức năng chụp ảnh biên bản giao hàng POD ngoại tuyến", "status": "IN_PROGRESS", "dueOffset": 6, "hours": 5.5 },
+            { "title": "Xử lý lỗi đồng bộ dữ liệu quét mã vạch tại kho trung chuyển", "status": "TODO", "dueOffset": 7, "hours": 5 },
+            { "title": "Tối ưu truy vấn cơ sở dữ liệu tra cứu vận đơn liên tỉnh", "status": "DONE", "dueOffset": 3, "hours": 4 },
+            { "title": "Kiểm thử tích hợp API in tem mã vạch vận đơn nhiệt", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Cấu hình thông báo thời gian dự kiến giao hàng cho người nhận", "status": "IN_PROGRESS", "dueOffset": 8, "hours": 4.5 },
+            { "title": "Hoàn thiện luồng thu hộ tiền mặt COD và chốt ca giao nhận", "status": "DONE", "dueOffset": 3, "hours": 5 }
+          ]
+        },
+        {
+          "name": "Đối soát cước vận tải & báo cáo đội xe",
+          "tasks": [
+            { "title": "Xây dựng báo cáo phân tích hiệu suất lấp đầy tải trọng xe", "status": "DONE", "dueOffset": 4, "hours": 5 },
+            { "title": "Thiết lập bảng tính cước phụ phí nhiên liệu và cầu đường", "status": "TODO", "dueOffset": 9, "hours": 5 },
+            { "title": "Tối ưu hiệu năng dashboard theo dõi 500 chuyến xe đồng thời", "status": "IN_PROGRESS", "dueOffset": 7, "hours": 6 },
+            { "title": "Kiểm thử hồi quy luồng chốt cước nhà xe thuê ngoài cuối tháng", "status": "TODO", "dueOffset": 11, "hours": 4.5 },
+            { "title": "Bổ sung xuất bảng kê hành trình chi tiết phục vụ quyết toán", "status": "DONE", "dueOffset": 5, "hours": 4 }
+          ]
+        },
+        {
+          "name": "Bảo trì đội xe & cảnh báo đăng kiểm",
+          "tasks": [
+            { "title": "Lập lịch nhắc bảo dưỡng định kỳ theo số km đã vận hành", "status": "IN_PROGRESS", "dueOffset": 8, "hours": 5 },
+            { "title": "Theo dõi chi phí sửa chữa và thay thế phụ tùng từng đầu xe", "status": "DONE", "dueOffset": 4, "hours": 4 },
+            { "title": "Cảnh báo hạn đăng kiểm và bảo hiểm trách nhiệm dân sự", "status": "TODO", "dueOffset": 12, "hours": 3.5 },
+            { "title": "Tích hợp API đồng bộ dữ liệu thẻ nhiên liệu điện tử", "status": "IN_PROGRESS", "dueOffset": 9, "hours": 5 },
+            { "title": "Kiểm thử phân quyền người dùng quản lý chi nhánh bưu cục", "status": "DONE", "dueOffset": 5, "hours": 4 }
+          ]
+        }
+      ]
+    }
+  ],
+  "allocationBatches": [
+    { "project": "Hệ thống cổng thanh toán", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Java", 8], ["Spring Boot", 8]], "apply": true },
+    { "project": "Hệ thống cổng thanh toán", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Redis", "Trần Gia Huy", 4], ["CI/CD", "Bùi Khánh Chi", 6], ["PostgreSQL", "Nguyễn Minh Anh", 6]], "apply": true },
+    { "project": "Hệ thống cổng thanh toán", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "optDemands": [["Java", 8], ["Redis", 6]], "apply": true },
+    { "project": "Hệ thống cổng thanh toán", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["NestJS", "Tô Gia Bảo", 6]], "decisionOnly": "ACCEPT" },
+    { "project": "Hệ thống cổng thanh toán", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["PostgreSQL", "Ngô Hải Nam", 6]], "decisionOnly": "REJECT" },
+
+    { "project": "Cổng hỗ trợ khách hàng", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["React", 8], ["PostgreSQL", 6]], "apply": true },
+    { "project": "Cổng hỗ trợ khách hàng", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Software Testing", "Dương Thảo Nhi", 6], ["TypeScript", "Đặng Thu Trang", 4.5]], "apply": true },
+    { "project": "Cổng hỗ trợ khách hàng", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["NestJS", "Nguyễn Minh Anh", 4]], "apply": true },
+    { "project": "Cổng hỗ trợ khách hàng", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["UI/UX", "Vũ Ngọc Hà", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "Kho dữ liệu vận hành", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Python", 8], ["Data Analysis", 6]], "apply": true },
+    { "project": "Kho dữ liệu vận hành", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Database Design", "Võ Hữu Phước", 6]], "apply": true },
+    { "project": "Kho dữ liệu vận hành", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["PostgreSQL", "Lương Thị Kim Oanh", 6]], "decisionOnly": "ACCEPT" },
+    { "project": "Kho dữ liệu vận hành", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["Docker", "Đoàn Thanh Tùng", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "Ứng dụng quản lý hợp đồng", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Next.js", 6], ["Node.js", 6]], "apply": true },
+    { "project": "Ứng dụng quản lý hợp đồng", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["UI/UX", "Nguyễn Ngọc Quỳnh Anh", 6.25]], "apply": true },
+    { "project": "Ứng dụng quản lý hợp đồng", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["PostgreSQL", "Tô Gia Bảo", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "Nền tảng tra cứu đơn hàng", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["React", 6], ["Redis", 6]], "apply": true },
+    { "project": "Nền tảng tra cứu đơn hàng", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["REST API", "Ngô Hải Nam", 6], ["Node.js", "Tạ Minh Đức", 6]], "apply": true },
+    { "project": "Nền tảng tra cứu đơn hàng", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 3, "recs": [["TypeScript", "Lê Phương Linh", 6]], "apply": true },
+
+    { "project": "Cổng đối tác bán lẻ", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["NestJS", "Cao Đình Khôi", 6], ["React", "Vũ Ngọc Hà", 6], ["REST API", "Nguyễn Minh Anh", 4]], "apply": true },
+    { "project": "Cổng đối tác bán lẻ", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["Software Testing", "Dương Thảo Nhi", 6]], "decisionOnly": "ACCEPT" },
+    { "project": "Cổng đối tác bán lẻ", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["MySQL", "Lương Thị Kim Oanh", 6]], "decisionOnly": "REJECT" },
+
+    { "project": "SmartCommerce Platform", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Next.js", 8], ["Redis", 6], ["PostgreSQL", 6]], "apply": true },
+    { "project": "SmartCommerce Platform", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Node.js", "Tạ Minh Đức", 10], ["NestJS", "Cao Đình Khôi", 8], ["TypeScript", "Mai Bảo Trâm", 6], ["Docker", "Nguyễn Minh Anh", 4]], "apply": true },
+    { "project": "SmartCommerce Platform", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "optDemands": [["Next.js", 8], ["Node.js", 8]], "apply": true },
+    { "project": "SmartCommerce Platform", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["PostgreSQL", "Phan Quốc Bảo", 6]], "apply": true },
+    { "project": "SmartCommerce Platform", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["UI/UX", "Đỗ Thảo Vy", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "Digital Banking System", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Java", 8], ["Spring Boot", 8], ["Kubernetes", 6]], "apply": true },
+    { "project": "Digital Banking System", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Software Testing", "Dương Thảo Nhi", 6], ["CI/CD", "Hoàng Đức An", 6], ["PostgreSQL", "Lương Thị Kim Oanh", 6]], "apply": true },
+    { "project": "Digital Banking System", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["Java", "Phan Quốc Bảo", 8], ["Kubernetes", "Đoàn Thanh Tùng", 6]], "apply": true },
+    { "project": "Digital Banking System", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["Spring Boot", "Võ Hữu Phước", 6]], "decisionOnly": "ACCEPT" },
+    { "project": "Digital Banking System", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 3, "recs": [["PostgreSQL", "Phan Quốc Bảo", 6]], "decisionOnly": "REJECT" },
+
+    { "project": "Data Analytics Dashboard", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Data Analysis", 8], ["React", 6]], "apply": true },
+    { "project": "Data Analytics Dashboard", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["UI/UX", "Đỗ Thảo Vy", 6], ["TypeScript", "Đặng Thu Trang", 4]], "apply": true },
+    { "project": "Data Analytics Dashboard", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["Python", "Huỳnh Khánh Linh", 6]], "apply": true },
+    { "project": "Data Analytics Dashboard", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["Data Analysis", "Lý Minh Quân", 6]], "decisionOnly": "REJECT" },
+
+    { "project": "Cloud Resource Management", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["AWS", 8], ["Kubernetes", 6]], "apply": true },
+    { "project": "Cloud Resource Management", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Docker", "Trương Hoàng Việt", 6], ["FastAPI", "Phạm Quang Hưng", 6]], "apply": true },
+    { "project": "Cloud Resource Management", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["AWS", "Hoàng Đức An", 6]], "apply": true },
+    { "project": "Cloud Resource Management", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["CI/CD", "Đoàn Thanh Tùng", 4]], "decisionOnly": "ACCEPT" },
+
+    { "project": "AI Document Processing", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Machine Learning", 8], ["FastAPI", 6]], "apply": true },
+    { "project": "AI Document Processing", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Python", "Lâm Nhật Hào", 6]], "apply": true },
+    { "project": "AI Document Processing", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["Machine Learning", "Lý Minh Quân", 6]], "apply": true },
+    { "project": "AI Document Processing", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["Data Analysis", "Huỳnh Khánh Linh", 6]], "decisionOnly": "REJECT" },
+
+    { "project": "AI Recommendation Platform", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Machine Learning", "Huỳnh Khánh Linh", 8], ["Redis", "Lâm Nhật Hào", 6]], "apply": true },
+    { "project": "AI Recommendation Platform", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["FastAPI", "Lý Minh Quân", 6]], "decisionOnly": "ACCEPT" },
+    { "project": "AI Recommendation Platform", "owner": "pm@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["Python", "Phạm Quang Hưng", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "Dịch vụ thông báo nội bộ", "owner": "pm-other@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Node.js", "Tô Gia Bảo", 6], ["Redis", "Lâm Nhật Hào", 4]], "apply": true },
+    { "project": "Dịch vụ thông báo nội bộ", "owner": "pm-other@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["Software Testing", "Bùi Khánh Chi", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "E-Wallet Platform", "owner": "pm-other@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Java", 6], ["Redis", 6]], "apply": true },
+    { "project": "E-Wallet Platform", "owner": "pm-other@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["REST API", "Võ Hữu Phước", 6], ["MySQL", "Trần Gia Huy", 6]], "apply": true },
+    { "project": "E-Wallet Platform", "owner": "pm-other@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["Java", "Võ Hữu Phước", 6]], "apply": true },
+    { "project": "E-Wallet Platform", "owner": "pm-other@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["CI/CD", "Dương Thảo Nhi", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "Mobile Banking Application", "owner": "pm-other@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["React", 6], ["UI/UX", 6]], "apply": true },
+    { "project": "Mobile Banking Application", "owner": "pm-other@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["TypeScript", "Lê Phương Linh", 6], ["HTML/CSS", "Vũ Ngọc Hà", 4]], "apply": true },
+    { "project": "Mobile Banking Application", "owner": "pm-other@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["UI/UX", "Nguyễn Ngọc Quỳnh Anh", 4]], "decisionOnly": "ACCEPT" },
+    { "project": "Mobile Banking Application", "owner": "pm-other@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["React", "Mai Bảo Trâm", 6]], "decisionOnly": "REJECT" },
+
+    { "project": "Enterprise Resource Planning", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Java", 6], ["Database Design", 6]], "apply": true },
+    { "project": "Enterprise Resource Planning", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["React", "Mai Bảo Trâm", 6], ["Spring Boot", "Lương Thị Kim Oanh", 6], ["PostgreSQL", "Phan Quốc Bảo", 6]], "apply": true },
+    { "project": "Enterprise Resource Planning", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["Database Design", "Võ Hữu Phước", 6]], "apply": true },
+    { "project": "Enterprise Resource Planning", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["TypeScript", "Đỗ Thảo Vy", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "Customer Relationship Management", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Next.js", 6], ["NestJS", 6]], "apply": true },
+    { "project": "Customer Relationship Management", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["HTML/CSS", "Nguyễn Ngọc Quỳnh Anh", 6], ["REST API", "Tô Gia Bảo", 4]], "apply": true },
+    { "project": "Customer Relationship Management", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["Next.js", "Mai Bảo Trâm", 6]], "decisionOnly": "ACCEPT" },
+    { "project": "Customer Relationship Management", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["PostgreSQL", "Ngô Hải Nam", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "Human Resource Portal", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["React", 6], ["UI/UX", 6]], "apply": true },
+    { "project": "Human Resource Portal", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Git", "Lê Phương Linh", 6], ["PostgreSQL", "Ngô Hải Nam", 4]], "apply": true },
+    { "project": "Human Resource Portal", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["React", "Nguyễn Ngọc Quỳnh Anh", 6]], "apply": true },
+    { "project": "Human Resource Portal", "owner": "pm-enterprise@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["Git", "Bùi Khánh Chi", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "Cybersecurity Monitoring", "owner": "pm-platform@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["Docker", 6], ["AWS", 6]], "apply": true },
+    { "project": "Cybersecurity Monitoring", "owner": "pm-platform@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["Python", "Trương Hoàng Việt", 6], ["CI/CD", "Đoàn Thanh Tùng", 6], ["Kubernetes", "Hoàng Đức An", 6]], "apply": true },
+    { "project": "Cybersecurity Monitoring", "owner": "pm-platform@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["AWS", "Trương Hoàng Việt", 6]], "apply": true },
+    { "project": "Cybersecurity Monitoring", "owner": "pm-platform@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["Python", "Phạm Quang Hưng", 4]], "decisionOnly": "ACCEPT" },
+    { "project": "Cybersecurity Monitoring", "owner": "pm-platform@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["Kubernetes", "Hoàng Đức An", 4]], "decisionOnly": "REJECT" },
+
+    { "project": "Logistics Tracking Platform", "owner": "pm-platform@showcase.rms-ai.invalid", "weekOffset": 0, "optDemands": [["NestJS", 6], ["PostgreSQL", 6]], "apply": true },
+    { "project": "Logistics Tracking Platform", "owner": "pm-platform@showcase.rms-ai.invalid", "weekOffset": 0, "recs": [["React", "Đặng Thu Trang", 4], ["Redis", "Tô Gia Bảo", 4]], "apply": true },
+    { "project": "Logistics Tracking Platform", "owner": "pm-platform@showcase.rms-ai.invalid", "weekOffset": 1, "recs": [["TypeScript", "Đặng Thu Trang", 6]], "apply": true },
+    { "project": "Logistics Tracking Platform", "owner": "pm-platform@showcase.rms-ai.invalid", "weekOffset": 3, "recs": [["PostgreSQL", "Ngô Hải Nam", 4]], "apply": true },
+    { "project": "Logistics Tracking Platform", "owner": "pm-platform@showcase.rms-ai.invalid", "weekOffset": 2, "recs": [["Node.js", "Tạ Minh Đức", 4]], "decisionOnly": "REJECT" }
+  ],
+  "devStatusUpdates": [
+    {
+      "devEmail": "dev@showcase.rms-ai.invalid",
+      "project": "SmartCommerce Platform",
+      "transitionCount": 1
+    },
+    {
+      "devEmail": "dev-02@showcase.rms-ai.invalid",
+      "project": "E-Wallet Platform",
+      "transitionCount": 1
+    },
+    {
+      "devEmail": "dev-03@showcase.rms-ai.invalid",
+      "project": "Mobile Banking Application",
+      "transitionCount": 1
+    },
+    {
+      "devEmail": "dev-11@showcase.rms-ai.invalid",
+      "project": "Enterprise Resource Planning",
+      "transitionCount": 1
+    },
+    {
+      "devEmail": "dev-13@showcase.rms-ai.invalid",
+      "project": "Cybersecurity Monitoring",
+      "transitionCount": 1
+    }
+  ]
+}

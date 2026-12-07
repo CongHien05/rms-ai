@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore, type Dispatch, type ReactNod
 import './App.css'
 import { AuthLayout, LoginView } from './auth/LoginView'
 import { requestedPmWorkspace, session, type Role } from './auth/session'
+import { Button, Card, CardBody, ToastProvider } from './components/ui'
 import { DevWorkspaceView } from './dev-workspace/DevWorkspaceViews'
 import { EmployeesView } from './employees/EmployeesView'
 import { HrOverview, HrSkillsView } from './hr-workspace/HrWorkspaceViews'
@@ -58,9 +59,9 @@ const hrNavigation: readonly NavigationItem<HrSection>[] = [
 
 const devNavigation: readonly NavigationItem<DevSection>[] = [
   { label: 'Tổng quan', section: 'dev-overview', icon: 'grid' },
-  { label: 'Phân bổ của tôi', section: 'dev-allocations', icon: 'tasks' },
-  { label: 'Kỹ năng', section: 'dev-skills', icon: 'skill' },
   { label: 'Công việc', section: 'dev-work', icon: 'tasks' },
+  { label: 'Phân bổ của tôi', section: 'dev-allocations', icon: 'allocations' },
+  { label: 'Kỹ năng', section: 'dev-skills', icon: 'skill' },
 ]
 
 function pmHash(view: PmView) {
@@ -71,59 +72,83 @@ function pmHash(view: PmView) {
 }
 
 function getContextualStep(view: PmView): DecisionFlowStep | null {
-  if (view.name === 'risk-detail') {
-    return 'risk-detail'
-  }
-
-  if (view.name === 'resource-recommendation') {
-    return 'recommendation'
-  }
-
-  if (view.name === 'what-if') {
-    return view.stage
-  }
-
+  if (view.name === 'risk-detail') return 'risk-detail'
+  if (view.name === 'resource-recommendation') return 'recommendation'
+  if (view.name === 'what-if') return view.stage
   return null
 }
 
 function App() {
   const auth = useSyncExternalStore(session.subscribe, session.getState)
 
-  useEffect(() => { void session.restore() }, [])
+  useEffect(() => {
+    void session.restore()
+  }, [])
 
-  if (auth.status === 'active') {
-    return (
-      <>
-        {auth.forbidden && (
-          <div role="alert" className="feedback-panel auth-notice">
-            <span>Bạn không có quyền truy cập nội dung hoặc thực hiện thao tác này.</span>
-            <button type="button" className="button button--secondary button--sm" onClick={session.dismissForbidden}>Đóng</button>
-          </div>
-        )}
-        <Workspace key={auth.account.accountId} role={auth.account.role} accountId={auth.account.accountId} />
-      </>
-    )
-  }
-  if (auth.status === 'anonymous' || auth.status === 'signing-in') {
-    return <LoginView pending={auth.status === 'signing-in'} message={auth.message} onLogin={session.login} />
-  }
-  if (auth.status === 'unavailable' || auth.status === 'logout-error') {
-    const logoutError = auth.status === 'logout-error'
-    return (
-      <AuthLayout>
-        <div role="alert" className="feedback-panel feedback-panel--error auth-panel">
-          <p>{logoutError ? 'Chưa xác nhận được đăng xuất. Không gian làm việc đã được ẩn.' : 'Chưa thể kết nối với dịch vụ xác thực.'}</p>
-          <button type="button" className="button button--secondary" onClick={logoutError ? session.logout : session.restore}>
-            {logoutError ? 'Thử đăng xuất lại' : 'Thử lại'}
-          </button>
-        </div>
-      </AuthLayout>
-    )
-  }
-  return <AuthLayout><p role="status">{auth.status === 'signing-out' ? 'Đang đăng xuất…' : 'Đang xác minh phiên…'}</p></AuthLayout>
+  return (
+    <ToastProvider>
+      {auth.status === 'active' ? (
+        <Workspace
+          key={auth.account.accountId}
+          role={auth.account.role}
+          accountId={auth.account.accountId}
+          forbidden={auth.forbidden}
+          onDismissForbidden={session.dismissForbidden}
+        />
+      ) : auth.status === 'anonymous' || auth.status === 'signing-in' ? (
+        <LoginView
+          pending={auth.status === 'signing-in'}
+          message={auth.message}
+          onLogin={session.login}
+        />
+      ) : auth.status === 'unavailable' || auth.status === 'logout-error' ? (
+        <AuthLayout>
+          <Card className="auth-status-card">
+            <CardBody>
+              <div style={{ display: 'grid', gap: 14 }}>
+                <p role="alert" style={{ color: 'var(--color-danger-text)', fontWeight: 500 }}>
+                  {auth.status === 'logout-error'
+                    ? 'Chưa xác nhận được đăng xuất. Không gian làm việc đã được ẩn.'
+                    : 'Chưa thể kết nối với dịch vụ xác thực.'}
+                </p>
+                <div>
+                  <Button
+                    variant="secondary"
+                    onClick={auth.status === 'logout-error' ? session.logout : session.restore}
+                  >
+                    {auth.status === 'logout-error' ? 'Thử đăng xuất lại' : 'Thử lại'}
+                  </Button>
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+        </AuthLayout>
+      ) : (
+        <AuthLayout>
+          <Card className="auth-status-card">
+            <CardBody>
+              <p role="status" className="muted">
+                {auth.status === 'signing-out' ? 'Đang đăng xuất…' : 'Đang xác minh phiên…'}
+              </p>
+            </CardBody>
+          </Card>
+        </AuthLayout>
+      )}
+    </ToastProvider>
+  )
 }
 
-function Workspace({ role, accountId }: { role: Role; accountId: string }) {
+function Workspace({
+  role,
+  accountId,
+  forbidden,
+  onDismissForbidden,
+}: {
+  role: Role
+  accountId: string
+  forbidden: boolean
+  onDismissForbidden: () => void
+}) {
   const [projectNavigation, setProjectNavigation] = useState<HTMLDivElement | null>(null)
   const [projectBreadcrumb, setProjectBreadcrumb] = useState<HTMLDivElement | null>(null)
   const [appState, setAppState] = useState<AppState>(() => {
@@ -156,15 +181,31 @@ function Workspace({ role, accountId }: { role: Role; accountId: string }) {
   }
 
   if (appState.role === 'PM') {
-    return renderPmWorkspace(appState.view, setAppState, onLogout, accountId, {
-      navigation: projectNavigation, breadcrumb: projectBreadcrumb, setProjectNavigation, setProjectBreadcrumb,
-    })
+    return renderPmWorkspace(
+      appState.view,
+      setAppState,
+      onLogout,
+      accountId,
+      forbidden,
+      onDismissForbidden,
+      {
+        navigation: projectNavigation,
+        breadcrumb: projectBreadcrumb,
+        setProjectNavigation,
+        setProjectBreadcrumb,
+      },
+    )
   }
 
   if (appState.role === 'HR') {
     const openHrView = (view: HrSection) => setAppState({ mode: 'workspace', role: 'HR', view })
     const hrViews: Record<HrSection, ReactNode> = {
-      'hr-overview': <HrOverview onOpenEmployees={() => openHrView('employees')} onOpenSkills={() => openHrView('skills')} />,
+      'hr-overview': (
+        <HrOverview
+          onOpenEmployees={() => openHrView('employees')}
+          onOpenSkills={() => openHrView('skills')}
+        />
+      ),
       employees: <EmployeesView />,
       skills: <HrSkillsView />,
     }
@@ -177,6 +218,8 @@ function Workspace({ role, accountId }: { role: Role; accountId: string }) {
         navigationItems={hrNavigation}
         activeSection={appState.view}
         contextualStep={null}
+        forbiddenNotice={forbidden}
+        onDismissForbidden={onDismissForbidden}
         onNavigate={openHrView}
         onLogout={onLogout}
       >
@@ -194,10 +237,12 @@ function Workspace({ role, accountId }: { role: Role; accountId: string }) {
       navigationItems={devNavigation}
       activeSection={appState.view}
       contextualStep={null}
+      forbiddenNotice={forbidden}
+      onDismissForbidden={onDismissForbidden}
       onNavigate={openDevView}
       onLogout={onLogout}
     >
-      <DevWorkspaceView view={appState.view} />
+      <DevWorkspaceView view={appState.view} onNavigate={openDevView} />
     </AppShell>
   )
 }
@@ -215,6 +260,8 @@ function renderPmWorkspace(
   setAppState: SetAppState,
   onLogout: () => void,
   accountId: string,
+  forbidden: boolean,
+  onDismissForbidden: () => void,
   outlets: ProjectOutlets,
 ) {
   function setPmView(nextView: PmView) {
@@ -228,9 +275,7 @@ function renderPmWorkspace(
   }
 
   const selectedProjectId = 'projectId' in view ? view.projectId : null
-  const selectedProject = mockProjectRisks.find(
-    (project) => project.id === selectedProjectId,
-  )
+  const selectedProject = mockProjectRisks.find(project => project.id === selectedProjectId)
 
   let content: ReactNode
 
@@ -248,12 +293,13 @@ function renderPmWorkspace(
     )
   } else if (view.name === 'projects' || view.name === 'workspace-overview') {
     content = (
-      <>
-        <ProjectsView overview={view.name === 'workspace-overview'}
-          onOpenDirectory={() => setPmView({ name: 'projects' })}
-          onOpenProject={(id, initialTab) => setPmView({ name: 'project-detail', projectId: id, initialTab })} />
-        {view.name === 'projects' && <p className="prototype-entry"><a href="#prototype">Mở bản minh họa</a></p>}
-      </>
+      <ProjectsView
+        overview={view.name === 'workspace-overview'}
+        onOpenDirectory={() => setPmView({ name: 'projects' })}
+        onOpenProject={(id, initialTab) =>
+          setPmView({ name: 'project-detail', projectId: id, initialTab })
+        }
+      />
     )
   } else if (view.name === 'project-detail') {
     content = (
@@ -264,6 +310,9 @@ function renderPmWorkspace(
         navigationTarget={outlets.navigation}
         breadcrumbTarget={outlets.breadcrumb}
         onBack={() => setPmView({ name: 'projects' })}
+        onSwitchProject={(id, nextTab) =>
+          setPmView({ name: 'project-detail', projectId: id, initialTab: nextTab })
+        }
       />
     )
   } else if (view.name === 'risk-overview' || !selectedProject) {
@@ -288,7 +337,7 @@ function renderPmWorkspace(
     )
   } else {
     const recommendation = mockResourceRecommendations.find(
-      (item) => item.projectId === selectedProject.id,
+      item => item.projectId === selectedProject.id,
     )
 
     if (!recommendation) {
@@ -303,10 +352,8 @@ function renderPmWorkspace(
         <ResourceRecommendationView
           project={selectedProject}
           recommendation={recommendation}
-          onBack={() =>
-            setPmView({ name: 'risk-detail', projectId: selectedProject.id })
-          }
-          onTryCandidate={(candidateId) =>
+          onBack={() => setPmView({ name: 'risk-detail', projectId: selectedProject.id })}
+          onTryCandidate={candidateId =>
             setPmView({
               name: 'what-if',
               projectId: selectedProject.id,
@@ -319,9 +366,7 @@ function renderPmWorkspace(
     } else {
       const candidate =
         recommendation.state === 'available'
-          ? recommendation.candidates.find(
-              (item) => item.id === view.candidateId,
-            )
+          ? recommendation.candidates.find(item => item.id === view.candidateId)
           : undefined
 
       content = candidate ? (
@@ -348,9 +393,7 @@ function renderPmWorkspace(
         <ResourceRecommendationView
           project={selectedProject}
           recommendation={recommendation}
-          onBack={() =>
-            setPmView({ name: 'risk-detail', projectId: selectedProject.id })
-          }
+          onBack={() => setPmView({ name: 'risk-detail', projectId: selectedProject.id })}
           onTryCandidate={() => undefined}
         />
       )
@@ -363,19 +406,34 @@ function renderPmWorkspace(
       role="PM"
       accountId={accountId}
       navigationItems={pmNavigation}
-      activeSection={view.name === 'workspace-overview' ? view.name : view.name === 'projects' || view.name === 'project-detail' ? 'projects' : null}
+      activeSection={
+        view.name === 'workspace-overview'
+          ? view.name
+          : view.name === 'projects' || view.name === 'project-detail'
+            ? 'projects'
+            : null
+      }
       contextualStep={getContextualStep(view)}
-      breadcrumb={view.name === 'project-detail' ? 'Dự án / Chi tiết' : view.name === 'projects' || view.name === 'workspace-overview' ? undefined : 'Bản minh họa'}
+      breadcrumb={
+        view.name === 'project-detail'
+          ? 'Dự án / Chi tiết'
+          : view.name === 'projects' || view.name === 'workspace-overview'
+            ? undefined
+            : 'Bản minh họa'
+      }
+      forbiddenNotice={forbidden}
+      onDismissForbidden={onDismissForbidden}
       projectNavigationRef={outlets.setProjectNavigation}
       projectBreadcrumbRef={outlets.setProjectBreadcrumb}
       onNavigate={(name: PmSection) => setPmView({ name })}
       onLogout={onLogout}
     >
       {view.name !== 'projects' && view.name !== 'project-detail' && view.name !== 'workspace-overview' && (
-        <div className="action-group">
-          <span className="scope-note">Bản minh họa · Chỉ thao tác trên dữ liệu mẫu</span>
-          <button type="button" className="button button--secondary button--sm"
-            onClick={() => setPmView({ name: 'projects' })}>Về dự án thật</button>
+        <div className="prototype-banner">
+          <span>Bản minh họa giao diện · Chỉ thao tác trên dữ liệu mẫu tĩnh</span>
+          <Button variant="secondary" size="sm" onClick={() => setPmView({ name: 'projects' })}>
+            Về dự án thật
+          </Button>
         </div>
       )}
       {content}
