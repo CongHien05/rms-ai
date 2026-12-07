@@ -20,3 +20,8 @@ Dùng **Node 24 LTS (từ 24.15.0)**, Python 3.12, MariaDB và Chrome. Tạo sch
 - `frontend/` chứa React/TypeScript/Vite. `backend/` chứa NestJS, Auth/RBAC, nghiệp vụ và TypeORM. `ai-service/` chứa FastAPI Risk và các artifact cố định. [Kiến trúc và ERD 012](chapter-05-ai-for-software-design-architecture/docs/resource-planning-architecture-012.md) · [HR API](specs/012-multi-week-resource-planning/contracts/hr-availability-api.md) · [Risk API](specs/011-ai-risk-intelligence/contracts/risk-assessment-api.md) · [Portfolio API](specs/011-ai-risk-intelligence/contracts/portfolio-api.md).
 - `specs/` lưu đặc tả, hợp đồng và kiểm tra nghiệm thu. `.specify/` và `.agents/` hỗ trợ Hybrid SDD. `chapter-*/` giữ hồ sơ theo học phần. [Constitution 1.0.0](.specify/memory/constitution.md) · [Chỉ mục và trạng thái](COURSE_PROGRESS.md)
 - Bộ kiểm thử 012 đạt 364/364, gồm 357 ca baseline và 7 ca mới. [Lệnh tái lập](specs/012-multi-week-resource-planning/quickstart.md) · [Hồ sơ kiểm thử](chapter-08-ai-software-testing/README.md#milestone-012--kiểm-chứng-gate-3).
+
+## Đóng góp & Công cụ hỗ trợ
+
+- **Thành viên:** `CongHien05` (`Công Hiền`), `CRISS NGUYEN`.
+- **Công cụ AI tham gia:** **Antigravity**, **Cursor** (cải tổ UI/UX Enterprise, bộ dữ liệu Showcase & kiểm thử phát hành) và **Codex** (các milestone `001`–`012`). Xem chi tiết tại [CONTRIBUTORS.md](CONTRIBUTORS.md) · [Báo cáo UI/UX Overhaul](chapter-09-ai-technical-documentation/docs/ui-ux-overhaul-report.md) · [Báo cáo Enterprise Showcase](chapter-09-ai-technical-documentation/docs/enterprise-showcase-report.md).
