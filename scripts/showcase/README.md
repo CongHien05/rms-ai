@@ -9,7 +9,7 @@ Bộ script tái lập dữ liệu doanh nghiệp giả lập cho môi trường
 
 ## Cơ chế an toàn & tái chạy
 
-1. **Khóa mục tiêu showcase:** Chỉ chấp nhận schema khớp mẫu `rms_ai_showcase_008_*` trên host loopback (`127.0.0.1`, `localhost`, `::1`).
+1. **Khóa mục tiêu showcase** chỉ chấp nhận schema khớp mẫu `rms_ai_showcase_008_*` trên host loopback (`127.0.0.1`, `localhost`, `::1`). Sau mỗi lần đăng nhập, script xác nhận phiên API tồn tại trong schema đó trước khi gọi các thao tác nạp dữ liệu.
 2. **Không tự động xóa/reset CSDL:** Script không drop/truncate dữ liệu. Mọi bản ghi hiện có hợp lệ được phát hiện theo tên/email/khóa nghiệp vụ để tránh tạo trùng khi chạy lại.
 3. **Thông tin xác thực tách riêng:** Đọc mật khẩu từ `--env-file` local (mặc định `backend/.env.showcase.local`, bị bỏ qua bởi Git). Không ghi mật khẩu vào tài liệu hoặc source code.
 4. **Kiểm tra trước khi chạy:** Yêu cầu MariaDB (`migrations` đầy đủ), NestJS (`/health -> 200`), FastAPI (`/health -> 200`) và `backend/dist/` đã build (`npm run build`).

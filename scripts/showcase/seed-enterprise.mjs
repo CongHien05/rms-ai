@@ -4,6 +4,8 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { DataSource } from '../../backend/node_modules/typeorm/index.js'
 import { AccountOperations } from '../../backend/dist/auth/account-operations.service.js'
+import { AuthConfig } from '../../backend/dist/auth/auth.config.js'
+import { cookieDigest } from '../../backend/dist/auth/auth-session.repository.js'
 import { createDataSourceOptions } from '../../backend/dist/database/database.config.js'
 import { validateShowcaseTarget } from '../../backend/dist/database/seed-showcase.js'
 
@@ -82,14 +84,15 @@ async function checkServiceHealth(url, label) {
 }
 
 class ApiClient {
-  constructor(baseUrl, origin) {
+  constructor(baseUrl, authConfig, db) {
     this.baseUrl = baseUrl.replace(/\/$/, '')
-    this.origin = origin
+    this.authConfig = authConfig
+    this.db = db
     this.cookie = ''
   }
 
   async req(urlPath, { method = 'GET', body } = {}) {
-    const headers = { Origin: this.origin }
+    const headers = { Origin: this.authConfig.origin }
     if (this.cookie) headers.Cookie = this.cookie
     if (body !== undefined) headers['Content-Type'] = 'application/json'
     const res = await fetch(`${this.baseUrl}${urlPath}`, {
@@ -114,6 +117,15 @@ class ApiClient {
   async login(email, password) {
     const res = await this.req('/auth/login', { method: 'POST', body: { email, password } })
     if (!res.ok) throw new Error(`Đăng nhập thất bại (${email}): ${res.status} ${JSON.stringify(res.body)}`)
+    const tokenDigest = cookieDigest(this.cookie, this.authConfig.cookieName)
+    const accountId = res.body?.accountId
+    const sessions = tokenDigest && typeof accountId === 'string'
+      ? await this.db.query('SELECT 1 FROM auth_sessions WHERE tokenDigest = ? AND accountId = ?', [tokenDigest, accountId])
+      : []
+    if (sessions.length !== 1) {
+      await this.logout().catch(() => undefined)
+      throw new Error('Phiên đăng nhập API không có trong schema showcase đã chọn. Kiểm tra cấu hình Backend trước khi chạy seed.')
+    }
     return res.body
   }
 
@@ -219,8 +231,7 @@ async function main() {
   const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'))
 
   const backendBase = `http://127.0.0.1:${process.env.PORT ?? '3000'}`
-  const aiBase = (process.env.RISK_SERVICE_URL ?? 'http://127.0.0.1:8001').replace(/\/$/, '')
-  const origin = process.env.AUTH_FRONTEND_ORIGIN ?? 'http://127.0.0.1:5173'
+  const aiBase = (process.env.AI_SERVICE_URL ?? process.env.RISK_SERVICE_URL ?? 'http://127.0.0.1:8001').replace(/\/$/, '')
 
   await checkServiceHealth(`${backendBase}/health`, 'NestJS Backend')
   await checkServiceHealth(`${aiBase}/health`, 'FastAPI AI Service')
@@ -244,6 +255,7 @@ async function main() {
 
     const beforeReport = await collectIntegrityReport(db, targetSchema)
     console.log('Pre-seed snapshot:', JSON.stringify(beforeReport.totals))
+    const authConfig = new AuthConfig()
 
     const stats = {
       skillsCreated: 0,
@@ -264,7 +276,7 @@ async function main() {
     }
 
     // ── Step 1: HR Setup via Real HTTP API (1 login) ──
-    const hrClient = new ApiClient(backendBase, origin)
+    const hrClient = new ApiClient(backendBase, authConfig, db)
     const hrPass = resolvePassword('SHOWCASE_HR_PASSWORD')
     await hrClient.login('hr@showcase.rms-ai.invalid', hrPass)
 
@@ -449,7 +461,7 @@ async function main() {
     // ── Step 3: Per-PM Projects, Progressive Risk Assessments, Optimizations, Decisions & Assignments ──
     for (const pmSpec of fixture.accounts.pm) {
       const pmEmail = pmSpec.email.toLowerCase()
-      const pmClient = new ApiClient(backendBase, origin)
+      const pmClient = new ApiClient(backendBase, authConfig, db)
       const pmPass = resolvePassword(pmSpec.passwordEnv, 'SHOWCASE_PM_PASSWORD')
       await pmClient.login(pmEmail, pmPass)
 
@@ -720,7 +732,7 @@ async function main() {
 
     // ── Step 4: Sample DEV Status Updates via Real DEV Endpoint (5 logins max) ──
     for (const devStep of fixture.devStatusUpdates) {
-      const devClient = new ApiClient(backendBase, origin)
+      const devClient = new ApiClient(backendBase, authConfig, db)
       const devPass = resolvePassword(
         devStep.devEmail === 'dev@showcase.rms-ai.invalid' ? 'SHOWCASE_DEV_PASSWORD' : 'SHOWCASE_ENTERPRISE_PASSWORD',
         'SHOWCASE_DEV_PASSWORD',
