@@ -1,7 +1,23 @@
-import { currentWeekStart, isPlanningWeek, lastPlanningWeek } from './projectWeek'
+import { currentWeekStart, isPlanningWeek } from './projectWeek'
 import { apiFetch } from '../auth/session.ts'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  Field,
+  Input,
+  ProgressBar,
+  Select,
+  Skeleton,
+} from '../components/ui'
 import { useHrData } from '../hr-workspace/useHrData'
 import { formatCalendarDate } from '../layout/formatCalendarDate'
 import { Pagination } from '../layout/Pagination'
@@ -9,8 +25,8 @@ import { usePagination } from '../layout/usePagination'
 import { ProjectWhatIfSimulation } from './ProjectWhatIfSimulation'
 import { recommendationPresentation } from './simulationRun'
 import { displayExactHours, displayHoursGap } from '../layout/exactHours'
-import { CapacityBar } from './CapacityBar'
 import type { Allocation } from './allocationRequest'
+import { WeekSelectorBar } from './WeekSelectorBar'
 
 type Skill = { id: string; name: string }
 type Criteria = { skillId: string; hours: string }
@@ -37,18 +53,32 @@ type Result =
   | { status: 'ready'; data: Recommendation; observedAllocations: number }
 
 const hoursFormat = new Intl.NumberFormat('vi-VN', { maximumSignificantDigits: 15 })
-export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onShowHistory, initial, workflowTarget, onOpenWorkflow, allocations,
-  weekStart, onWeekChange, weekLocked }: {
-  projectId: string; onDecisionSaved: () => void; onShowHistory: () => void; initial?: Criteria;
-  workflowTarget: HTMLElement | null; onOpenWorkflow: () => void
+
+export function ProjectResourceRecommendations({
+  projectId,
+  onDecisionSaved,
+  onShowHistory,
+  initial,
+  workflowTarget,
+  onOpenWorkflow,
+  allocations,
+  weekStart,
+  onWeekChange,
+  weekLocked,
+}: {
+  projectId: string
+  onDecisionSaved: () => void
+  onShowHistory: () => void
+  initial?: Criteria
+  workflowTarget: HTMLElement | null
+  onOpenWorkflow: () => void
   allocations: Allocation[]
-  weekStart: string; onWeekChange: (week: string) => void; weekLocked: boolean
+  weekStart: string
+  onWeekChange: (week: string) => void
+  weekLocked: boolean
 }) {
   const { state: skills, retry: retrySkills } = useHrData<Skill[]>('/api/skills')
-  const [criteria, setCriteria] = useState<Criteria>(() => initial ?? ({
-    skillId: '',
-    hours: '',
-  }))
+  const [criteria, setCriteria] = useState<Criteria>(() => initial ?? { skillId: '', hours: '' })
   const [fieldError, setFieldError] = useState('')
   const [result, setResult] = useState<Result>({ status: 'idle' })
   const [selection, setSelection] = useState<{
@@ -59,8 +89,10 @@ export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onS
   } | null>(null)
   const active = useRef<AbortController | null>(null)
   const data = result.status === 'ready' ? result.data : null
-  const stale = result.status === 'ready' &&
-    allocations.filter(row => row.weekStart === result.data.weekStart).length > result.observedAllocations
+  const stale =
+    result.status === 'ready' &&
+    allocations.filter(row => row.weekStart === result.data.weekStart).length >
+      result.observedAllocations
   const activeSelection = !stale && selection?.data === data ? selection : null
   const { items, page, pageCount, setPage } = usePagination(data?.candidates ?? [], 8)
 
@@ -112,11 +144,21 @@ export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onS
         throw new Error('Resource recommendation request failed.')
       }
       const recommendation: Recommendation = await response.json()
-      if (recommendation.weekStart !== weekStart || recommendation.skill?.id !== skillId) throw new Error('Recommendation scope mismatch.')
-      if (!request.signal.aborted) setResult({ status: 'ready', data: recommendation,
-        observedAllocations: allocations.filter(row => row.weekStart === recommendation.weekStart).length })
+      if (recommendation.weekStart !== weekStart || recommendation.skill?.id !== skillId) {
+        throw new Error('Recommendation scope mismatch.')
+      }
+      if (!request.signal.aborted) {
+        setResult({
+          status: 'ready',
+          data: recommendation,
+          observedAllocations: allocations.filter(row => row.weekStart === recommendation.weekStart)
+            .length,
+        })
+      }
     } catch {
-      if (!request.signal.aborted) setResult({ status: 'error', message: 'Không tải được đề xuất nhân sự.' })
+      if (!request.signal.aborted) {
+        setResult({ status: 'error', message: 'Không tải được đề xuất nhân sự.' })
+      }
     } finally {
       if (active.current === request) active.current = null
     }
@@ -128,128 +170,250 @@ export function ProjectResourceRecommendations({ projectId, onDecisionSaved, onS
   }
 
   return (
-    <section className="panel project-recommendations" id="project-resource-recommendations"
-      aria-labelledby="project-recommendations-title">
-      <div className="section-heading">
-        <h2 id="project-recommendations-title">Đề xuất nhân sự</h2>
-        <span className="scope-note">Quy tắc minh họa</span>
-      </div>
-      <p className="muted">Tìm người có kỹ năng và giờ trống trong tuần. Mỗi người là một phương án riêng.</p>
+    <Card ariaLabelledBy="project-recommendations-title">
+      <div id="project-resource-recommendations">
+        <CardHeader
+          titleId="project-recommendations-title"
+          title="Đề xuất nhân sự theo kỹ năng"
+          subtitle="Tìm ứng viên có kỹ năng phù hợp và giờ trống trong tuần làm việc đã chọn."
+          actions={<Badge tone="neutral">Quy tắc xếp hạng minh họa</Badge>}
+        />
+        <CardBody>
+          <div style={{ display: 'grid', gap: 16 }}>
+            {skills.status === 'loading' && (
+              <div className="ui-skeleton-grid" role="status">
+                <Skeleton height={44} />
+              </div>
+            )}
+            {skills.status === 'error' && (
+              <ErrorState message="Không tải được danh mục kỹ năng." onRetry={retrySkills} />
+            )}
+            {skills.status === 'ready' && skills.data.length === 0 && (
+              <EmptyState
+                icon="skill"
+                title="Chưa có kỹ năng để chọn"
+                description="HR cần thêm kỹ năng vào danh mục trước khi đề xuất ứng viên."
+              />
+            )}
+            {skills.status === 'ready' && skills.data.length > 0 && (
+              <form className="resource-filter-box" onSubmit={handleSubmit} noValidate>
+                <WeekSelectorBar
+                  value={weekStart || currentWeekStart()}
+                  onChange={onWeekChange}
+                  disabled={weekLocked}
+                />
+                <div className="project-recommendations__form">
+                  <Field label="Kỹ năng cần hỗ trợ" htmlFor="rec-skill-select">
+                    <Select
+                      id="rec-skill-select"
+                      required
+                      value={criteria.skillId}
+                      onChange={event => updateCriteria('skillId', event.target.value)}
+                    >
+                      <option value="">Chọn kỹ năng…</option>
+                      {skills.data.map(skill => (
+                        <option key={skill.id} value={skill.id}>
+                          {skill.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label="Số giờ cần hỗ trợ" htmlFor="rec-hours-input" hint="Đơn vị: giờ">
+                    <Input
+                      id="rec-hours-input"
+                      type="number"
+                      required
+                      min="0"
+                      step="any"
+                      placeholder="Ví dụ: 8"
+                      value={criteria.hours}
+                      onChange={event => updateCriteria('hours', event.target.value)}
+                    />
+                  </Field>
+                  <div style={{ alignSelf: 'end', paddingBottom: 2 }}>
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      iconLeft="search"
+                      loading={result.status === 'loading'}
+                    >
+                      Xem đề xuất
+                    </Button>
+                  </div>
+                </div>
+                {fieldError && (
+                  <p className="field-error" role="alert">
+                    {fieldError}
+                  </p>
+                )}
+              </form>
+            )}
 
-      {skills.status === 'loading' && <p role="status">Đang tải kỹ năng…</p>}
-      {skills.status === 'error' && (
-        <div className="feedback-panel feedback-panel--error">
-          <p role="alert">Không tải được danh mục kỹ năng.</p>
-          <button type="button" className="button button--secondary" onClick={retrySkills}>Thử lại</button>
-        </div>
-      )}
-      {skills.status === 'ready' && skills.data.length === 0 && (
-        <p role="status">Chưa có kỹ năng để chọn.</p>
-      )}
-      {skills.status === 'ready' && skills.data.length > 0 && (
-        <form className="project-recommendations__form" onSubmit={handleSubmit} noValidate>
-          <label>
-            Kỹ năng
-            <select required value={criteria.skillId} onChange={event => updateCriteria('skillId', event.target.value)}>
-              <option value="">Chọn kỹ năng</option>
-              {skills.data.map(skill => <option key={skill.id} value={skill.id}>{skill.name}</option>)}
-            </select>
-          </label>
-          <label>
-            Tuần bắt đầu (thứ Hai)
-            <input type="date" required min={currentWeekStart()} max={lastPlanningWeek()} disabled={weekLocked} value={weekStart}
-              onChange={event => onWeekChange(event.target.value)} />
-          </label>
-          <label>
-            Số giờ cần hỗ trợ
-            <input type="number" required min="0" step="any" value={criteria.hours}
-              onChange={event => updateCriteria('hours', event.target.value)} />
-          </label>
-          <button type="submit" className="button button--primary" disabled={result.status === 'loading'}>
-            Xem đề xuất
-          </button>
-        </form>
-      )}
-      {fieldError && <p className="field-error" role="alert">{fieldError}</p>}
-      {result.status === 'loading' && <p role="status">Đang tìm người có thể hỗ trợ…</p>}
-      {result.status === 'error' && (
-        <div className="feedback-panel feedback-panel--error">
-          <p role="alert">{result.message}</p>
-          <button type="button" className="button button--secondary" onClick={() => void search()}>Thử lại</button>
-        </div>
-      )}
-      {stale && <p className="feedback-panel" role="status">Quỹ giờ đã thay đổi. Tải lại đề xuất để chọn ứng viên từ dữ liệu hiện tại.</p>}
-      {data && (
-        recommendationPresentation(data.outcome, data.candidates.length) !== 'candidates' ? (
-          <p className="feedback-panel" role="status">
-            {data.outcome === 'unavailable'
-              ? 'Chưa đủ dữ liệu giờ trống cho tuần đã chọn.'
-              : 'Không có ứng viên phù hợp với tiêu chí đã chọn.'}
-          </p>
-        ) : (
-          <div className="resource-results">
-            <div className="resource-results__heading">
-              <h3>Nhân sự có thể hỗ trợ</h3>
-              <p className="muted" role="status">{data.candidates.length} ứng viên · {data.skill.name} · Tuần {formatCalendarDate(data.weekStart)} · Cần {hoursFormat.format(data.requiredHours)} giờ</p>
-            </div>
-            <table className="table resource-table candidate-list" role="table" aria-label="Kết quả đề xuất nhân sự">
-              <thead role="rowgroup"><tr role="row">
-                <th scope="col" role="columnheader">Nhân sự</th><th scope="col" role="columnheader">Khả dụng</th>
-                <th scope="col" role="columnheader">Đề xuất / giờ cần</th><th scope="col" role="columnheader">Còn thiếu</th>
-                <th scope="col" role="columnheader">Thao tác</th>
-              </tr></thead>
-              <tbody role="rowgroup">
-              {items.map(candidate => (
-                <tr role="row" key={candidate.employeeId}>
-                  <th scope="row" role="rowheader">{candidate.displayName}</th>
-                  <td role="cell" data-label="Khả dụng">{candidate.availableHoursExact ? displayExactHours(candidate.availableHoursExact) : hoursFormat.format(candidate.availableHours)} giờ</td>
-                  <td role="cell" data-label="Đề xuất / giờ cần">
-                    {candidate.supportHoursExact ? displayExactHours(candidate.supportHoursExact) : hoursFormat.format(candidate.supportHours)} / {hoursFormat.format(data.requiredHours)} giờ
-                    <CapacityBar total={data.requiredHours} value={candidate.supportHours} label="Giờ đề xuất trên tổng giờ cần" />
-                  </td>
-                  <td role="cell" data-label="Còn thiếu">{displayHoursGap(data.requiredHours, candidate.supportHours, candidate.supportHoursExact)} giờ</td>
-                  <td role="cell">
-                  <button type="button" className="button button--secondary button--sm"
-                    disabled={stale || !candidate.recommendationContext}
-                    aria-pressed={activeSelection?.candidate === candidate}
-                    aria-label={`Mô phỏng với ${candidate.displayName}`}
-                    onClick={() => {
-                      const proof = candidate.recommendationContext
-                      if (!proof) return
-                      setSelection(previous => previous?.data === data && previous.candidate === candidate
-                        ? previous
-                        : { data, candidate, proof, replaced: previous !== null })
-                      onOpenWorkflow()
-                    }}>
-                    Mô phỏng
-                  </button>
-                  </td>
-                </tr>
+            {result.status === 'loading' && (
+              <div className="ui-skeleton-grid" role="status" aria-label="Đang tìm người hỗ trợ">
+                <Skeleton height={44} />
+                <Skeleton height={44} />
+              </div>
+            )}
+
+            {result.status === 'error' && (
+              <ErrorState message={result.message} onRetry={() => void search()} />
+            )}
+
+            {stale && (
+              <div className="ui-alert ui-alert--warning" role="status">
+                <span>Quỹ giờ đã thay đổi. Tải lại đề xuất để chọn ứng viên từ dữ liệu hiện tại.</span>
+              </div>
+            )}
+
+            {data &&
+              (recommendationPresentation(data.outcome, data.candidates.length) !== 'candidates' ? (
+                <EmptyState
+                  icon="users"
+                  title={
+                    data.outcome === 'unavailable'
+                      ? 'Chưa đủ dữ liệu giờ trống cho tuần đã chọn'
+                      : 'Không có ứng viên phù hợp với tiêu chí đã chọn'
+                  }
+                  description="Thử chọn tuần khác, kỹ năng khác hoặc kiểm tra khai báo quỹ giờ của nhân sự bên HR."
+                />
+              ) : (
+                <div className="resource-results">
+                  <div className="resource-results__heading">
+                    <h3>Ứng viên có thể hỗ trợ</h3>
+                    <p className="muted" role="status">
+                      {data.candidates.length} ứng viên · <strong>{data.skill.name}</strong> · Tuần{' '}
+                      {formatCalendarDate(data.weekStart)} · Cần {hoursFormat.format(data.requiredHours)} giờ
+                    </p>
+                  </div>
+
+                  <DataTable ariaLabel="Kết quả đề xuất nhân sự" className="resource-table candidate-list">
+                    <thead>
+                      <tr>
+                        <th scope="col">Nhân sự</th>
+                        <th scope="col">Khả dụng tuần</th>
+                        <th scope="col">Đề xuất / giờ cần</th>
+                        <th scope="col">Còn thiếu</th>
+                        <th scope="col" className="text-right">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map(candidate => (
+                        <tr key={candidate.employeeId}>
+                          <th scope="row">
+                            <div className="action-group">
+                              <Avatar name={candidate.displayName} size="sm" />
+                              <span>{candidate.displayName}</span>
+                            </div>
+                          </th>
+                          <td data-label="Khả dụng" className="tabular-nums nowrap">
+                            {candidate.availableHoursExact
+                              ? displayExactHours(candidate.availableHoursExact)
+                              : hoursFormat.format(candidate.availableHours)}{' '}
+                            giờ
+                          </td>
+                          <td data-label="Đề xuất / giờ cần">
+                            <div style={{ display: 'grid', gap: 5, minWidth: 140 }}>
+                              <span className="tabular-nums">
+                                <strong>
+                                  {candidate.supportHoursExact
+                                    ? displayExactHours(candidate.supportHoursExact)
+                                    : hoursFormat.format(candidate.supportHours)}
+                                </strong>{' '}
+                                / {hoursFormat.format(data.requiredHours)} giờ
+                              </span>
+                              <ProgressBar
+                                max={data.requiredHours}
+                                value={candidate.supportHours}
+                                label="Giờ đề xuất trên tổng giờ cần"
+                                tone={
+                                  candidate.supportHours >= data.requiredHours ? 'success' : 'primary'
+                                }
+                              />
+                            </div>
+                          </td>
+                          <td data-label="Còn thiếu" className="tabular-nums nowrap">
+                            {displayHoursGap(
+                              data.requiredHours,
+                              candidate.supportHours,
+                              candidate.supportHoursExact,
+                            )}{' '}
+                            giờ
+                          </td>
+                          <td className="text-right nowrap">
+                            <Button
+                              variant={activeSelection?.candidate === candidate ? 'primary' : 'secondary'}
+                              size="sm"
+                              iconRight="arrow"
+                              disabled={stale || !candidate.recommendationContext}
+                              aria-pressed={activeSelection?.candidate === candidate}
+                              aria-label={`Mô phỏng với ${candidate.displayName}`}
+                              onClick={() => {
+                                const proof = candidate.recommendationContext
+                                if (!proof) return
+                                setSelection(previous =>
+                                  previous?.data === data && previous.candidate === candidate
+                                    ? previous
+                                    : { data, candidate, proof, replaced: previous !== null },
+                                )
+                                onOpenWorkflow()
+                              }}
+                            >
+                              Mô phỏng
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </DataTable>
+
+                  {data.candidates.every(candidate => !candidate.recommendationContext) && (
+                    <div className="ui-alert ui-alert--info" role="status">
+                      <span>What-if chưa khả dụng. Danh sách đề xuất vẫn có thể xem.</span>
+                    </div>
+                  )}
+
+                  <Pagination
+                    label="Phân trang người hỗ trợ"
+                    page={page}
+                    pageCount={pageCount}
+                    setPage={setPage}
+                  />
+                </div>
               ))}
-              </tbody>
-            </table>
-            {data.candidates.every(candidate => !candidate.recommendationContext) &&
-              <p className="feedback-panel" role="status">What-if chưa khả dụng. Danh sách đề xuất vẫn có thể xem.</p>}
-            <Pagination label="Phân trang người hỗ trợ" page={page} pageCount={pageCount} setPage={setPage} />
+
+            {selection && !activeSelection && !stale && (
+              <div className="ui-alert ui-alert--warning" role="status">
+                <span>Phương án cũ đã hết hiệu lực. Chọn ứng viên từ kết quả đề xuất hiện tại.</span>
+              </div>
+            )}
           </div>
-        )
-      )}
-      {selection && !activeSelection && !stale && (
-        <p className="feedback-panel" role="status">Phương án cũ đã hết hiệu lực. Chọn ứng viên từ kết quả đề xuất hiện tại.</p>
-      )}
-      {activeSelection && workflowTarget && createPortal(
-        <ProjectWhatIfSimulation key={activeSelection.proof}
-          scenario={{
-            projectId, employeeId: activeSelection.candidate.employeeId, skillId: activeSelection.data.skill.id,
-            weekStart: activeSelection.data.weekStart, requiredHours: activeSelection.data.requiredHours,
-            recommendationContext: activeSelection.proof,
-          }}
-          suggestedHours={activeSelection.candidate.supportHours} employeeName={activeSelection.candidate.displayName}
-          suggestedHoursExact={activeSelection.candidate.supportHoursExact}
-          skillName={activeSelection.data.skill.name} initiallyStale={activeSelection.replaced}
-          onDecisionSaved={onDecisionSaved} onShowHistory={onShowHistory} />,
-        workflowTarget,
-      )}
-    </section>
+        </CardBody>
+
+        {activeSelection &&
+          workflowTarget &&
+          createPortal(
+            <ProjectWhatIfSimulation
+              key={activeSelection.proof}
+              scenario={{
+                projectId,
+                employeeId: activeSelection.candidate.employeeId,
+                skillId: activeSelection.data.skill.id,
+                weekStart: activeSelection.data.weekStart,
+                requiredHours: activeSelection.data.requiredHours,
+                recommendationContext: activeSelection.proof,
+              }}
+              suggestedHours={activeSelection.candidate.supportHours}
+              employeeName={activeSelection.candidate.displayName}
+              suggestedHoursExact={activeSelection.candidate.supportHoursExact}
+              skillName={activeSelection.data.skill.name}
+              initiallyStale={activeSelection.replaced}
+              onDecisionSaved={onDecisionSaved}
+              onShowHistory={onShowHistory}
+            />,
+            workflowTarget,
+          )}
+      </div>
+    </Card>
   )
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Badge } from '../components/ui'
 
 type Props = {
   id: string
@@ -17,7 +18,7 @@ export function PageHeading({ id, title, description, label, actions }: Props) {
       </div>
       {(label || actions) && (
         <div className="page-heading__actions">
-          {label && <span className="scope-note">{label}</span>}
+          {label && <Badge tone="neutral">{label}</Badge>}
           {actions}
         </div>
       )}

@@ -1,32 +1,33 @@
-.hr-maintenance {
-  margin-block: 1rem;
-}
-
-.hr-form {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.hr-form :is(h3, p) {
-  margin: 0;
-}
-
-.hr-form label {
+.hr-form-modal {
   display: grid;
-  gap: 0.35rem;
-  width: min(100%, 26rem);
+  gap: 14px;
 }
 
-.hr-form :is(input, select) {
-  width: 100%;
-  min-width: 0;
-  min-height: 2.5rem;
-  padding: 0.4rem 0.6rem;
-  color: inherit;
-  border: 1px solid var(--border, #cbd5e1);
-  border-radius: 0.4rem;
-  background: #fff;
-  font: inherit;
+.hr-drawer-section {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hr-drawer-section:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.hr-drawer-section h3 {
+  font-size: var(--text-base);
+}
+
+.hr-skill-assign-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+@media (max-width: 520px) {
+  .hr-skill-assign-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

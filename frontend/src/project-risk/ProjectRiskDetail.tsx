@@ -1,3 +1,4 @@
+import { Button, Card, CardBody, CardHeader, StatusBadge } from '../components/ui'
 import { PageHeading } from '../layout/PageHeading'
 import type { MockProjectRiskViewModel } from './mockProjectRisks'
 
@@ -11,48 +12,60 @@ export function ProjectRiskDetail({ project, onBack, onRequestRecommendation }: 
   const hasAssessment = project.assessmentState === 'available'
 
   return (
-    <section aria-labelledby="risk-detail-title">
-      <button type="button" className="back-button" onClick={onBack}>Trung tâm rủi ro</button>
+    <section aria-labelledby="risk-detail-title" className="hr-overview-stack">
+      <div>
+        <Button variant="quiet" size="sm" iconLeft="arrowLeft" onClick={onBack}>
+          Trung tâm rủi ro
+        </Button>
+      </div>
       <PageHeading id="risk-detail-title" title="Chi tiết rủi ro" description={project.name} label="Dữ liệu demo" />
 
       <div className="detail-sections">
-        <section className="detail-section" aria-labelledby="assessment-title">
-          <h2 id="assessment-title">Đánh giá rủi ro</h2>
-          <div className="assessment-result" role="status">
-            <strong>{project.assessmentText}</strong>
-            <p className="tbd-note">
-              {hasAssessment
-                ? 'Thang đo và ngưỡng phân loại vẫn là TBD.'
-                : 'Chưa đủ dữ liệu để kết luận mức rủi ro. Điều kiện đánh giá vẫn là TBD.'}
-            </p>
-          </div>
-        </section>
+        <Card ariaLabelledBy="assessment-title">
+          <CardHeader titleId="assessment-title" title="Đánh giá rủi ro" />
+          <CardBody>
+            <div className="assessment-result" role="status" style={{ display: 'grid', gap: 10 }}>
+              <StatusBadge tone={hasAssessment ? 'warning' : 'neutral'} label={project.assessmentText} />
+              <p className="tbd-note">
+                {hasAssessment
+                  ? 'Thang đo và ngưỡng phân loại vẫn là TBD.'
+                  : 'Chưa đủ dữ liệu để kết luận mức rủi ro. Điều kiện đánh giá vẫn là TBD.'}
+              </p>
+            </div>
+          </CardBody>
+        </Card>
 
-        <section className="detail-section" aria-labelledby="factors-title">
-          <h2 id="factors-title">Yếu tố giải thích</h2>
-          {hasAssessment ? (
-            <ul className="factor-list">
-              {project.explanatoryFactors.map(factor => <li key={factor}>{factor}</li>)}
-            </ul>
-          ) : (
-            <p className="empty-copy">Yếu tố giải thích sẽ xuất hiện khi có đánh giá.</p>
-          )}
-        </section>
+        <Card ariaLabelledBy="factors-title">
+          <CardHeader titleId="factors-title" title="Yếu tố giải thích" />
+          <CardBody>
+            {hasAssessment ? (
+              <ul className="factor-list">
+                {project.explanatoryFactors.map(factor => <li key={factor}>{factor}</li>)}
+              </ul>
+            ) : (
+              <p className="empty-copy">Yếu tố giải thích sẽ xuất hiện khi có đánh giá.</p>
+            )}
+          </CardBody>
+        </Card>
       </div>
 
-      <section className="handoff" aria-labelledby="handoff-title">
-        <div>
-          <h2 id="handoff-title">Đề xuất nhân sự</h2>
-          <p className="muted">
-            {hasAssessment
-              ? 'Xem ứng viên được đề xuất cho dự án này.'
-              : 'Bản mẫu vẫn cho phép mở bước này. Điều kiện chuyển bước khi thiếu đánh giá là TBD.'}
-          </p>
-        </div>
-        <button type="button" className="button button--primary" onClick={onRequestRecommendation}>
-          Xem đề xuất nhân sự
-        </button>
-      </section>
+      <Card ariaLabelledBy="handoff-title">
+        <CardBody>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
+            <div>
+              <h2 id="handoff-title" style={{ fontSize: 'var(--text-lg)' }}>Đề xuất nhân sự</h2>
+              <p className="muted" style={{ marginTop: 4 }}>
+                {hasAssessment
+                  ? 'Xem ứng viên được đề xuất cho dự án này.'
+                  : 'Bản mẫu vẫn cho phép mở bước này. Điều kiện chuyển bước khi thiếu đánh giá là TBD.'}
+              </p>
+            </div>
+            <Button variant="primary" iconRight="arrow" onClick={onRequestRecommendation}>
+              Xem đề xuất nhân sự
+            </Button>
+          </div>
+        </CardBody>
+      </Card>
     </section>
   )
 }

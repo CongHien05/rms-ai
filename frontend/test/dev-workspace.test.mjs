@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { devProfilePath, readDevProfile } from '../src/dev-workspace/dev-profile.ts'
-import { devTaskTransitions, readDevTasks } from '../src/dev-workspace/dev-tasks.ts'
+import { devTaskTransitions, formatDevTasksCountLabel, readDevTasks } from '../src/dev-workspace/dev-tasks.ts'
 
 test('reads only the personal endpoint and displays the issued profile and skills', () => {
   assert.equal(devProfilePath, '/api/auth/me/employee')
@@ -35,4 +35,51 @@ test('only offers the approved status transitions in the DEV workspace', () => {
   assert.deepEqual(devTaskTransitions, {
     TODO: ['IN_PROGRESS', 'BLOCKED'], IN_PROGRESS: ['TODO', 'BLOCKED', 'DONE'], BLOCKED: ['TODO', 'IN_PROGRESS'], DONE: [],
   })
+})
+
+test('formats DEV tasks count clearly across paginated and filtered views without ambiguous 2 / 20 fractions', () => {
+  assert.equal(
+    formatDevTasksCountLabel({
+      offset: 0,
+      pageItemCount: 20,
+      filteredCount: 20,
+      totalCount: 23,
+      hasMore: true,
+      hasFilter: false,
+    }),
+    'Trang 1: 1–20 / 23 công việc',
+  )
+  assert.equal(
+    formatDevTasksCountLabel({
+      offset: 0,
+      pageItemCount: 20,
+      filteredCount: 2,
+      totalCount: 23,
+      hasMore: true,
+      hasFilter: true,
+    }),
+    'Khớp 2 trên trang 1 (1–20 / 23)',
+  )
+  assert.equal(
+    formatDevTasksCountLabel({
+      offset: 20,
+      pageItemCount: 3,
+      filteredCount: 3,
+      totalCount: 23,
+      hasMore: false,
+      hasFilter: false,
+    }),
+    'Trang 2: 21–23 / 23 công việc',
+  )
+  assert.equal(
+    formatDevTasksCountLabel({
+      offset: 0,
+      pageItemCount: 12,
+      filteredCount: 2,
+      totalCount: 12,
+      hasMore: false,
+      hasFilter: true,
+    }),
+    'Khớp 2 / 12 công việc',
+  )
 })
