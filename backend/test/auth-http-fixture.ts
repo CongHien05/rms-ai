@@ -28,6 +28,7 @@ class UnclassifiedController {
 export async function openAuthApp(
   https = false, decisionRepository?: (entity: unknown) => unknown,
   configureRunner?: (runner: { manager: unknown; isTransactionActive: boolean; isReleased: boolean }) => unknown,
+  recommendation?: { schema: string; query: (sql: string, parameters: unknown[]) => unknown },
 ) {
   configureAuthTestEnv();
   if (https) {
@@ -65,6 +66,7 @@ export async function openAuthApp(
   };
   const manager = {
     async query(sql: string, [week, ids]: [string, string[]]) {
+      if (recommendation && sql.startsWith('SELECT pmAccountId FROM projects')) return recommendation.query(sql, [week]);
       if (!sql.includes('FROM employees e')) throw new Error('Unexpected employee fixture query.');
       return ids.flatMap(id => employees.has(id) ? [{ id, weekStart: week, declaredHoursExact: '3e-1', revision: 1, hours: '1e-1' }] : []);
     },
@@ -74,6 +76,7 @@ export async function openAuthApp(
   const decisionManager = {
     async query(sql: string, [id, ids]: [string, string[]?]) {
       if (sql.includes('FROM user_accounts')) return [fixture.accounts.get(id)].filter(Boolean);
+      if (sql.includes('FROM auth_sessions')) return [fixture.sessions.get(id)].filter(Boolean);
       if (sql.includes('FROM projects')) return [projects.get(id)].filter(Boolean);
       if (sql.includes('FROM employees e')) {
         const repo = decisionRepository?.(EmployeeAvailability) as { findOneBy: (input: unknown) => Promise<EmployeeAvailability | null> } | undefined;
@@ -100,12 +103,16 @@ export async function openAuthApp(
     work?: (value: typeof decisionManager) => unknown,
   ) {
     if (typeof isolationOrCallback === 'function') return isolationOrCallback(manager);
+    if (recommendation && isolationOrCallback === 'REPEATABLE READ') {
+      return work!({ ...decisionManager, query: recommendation.query } as typeof decisionManager);
+    }
     const operation = transactionQueue.then(() => work!(decisionManager));
     transactionQueue = operation.then(() => undefined, () => undefined);
     return operation;
   }
   const dataSource = {
     manager, isInitialized: false, transaction,
+    options: { database: recommendation?.schema },
     getRepository: manager.getRepository,
     createQueryRunner: () => configureRunner?.({ manager: decisionManager, isTransactionActive: false, isReleased: false }) ?? ({
       connect: async () => {}, startTransaction: async () => {}, release: async () => {},

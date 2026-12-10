@@ -318,6 +318,18 @@ Hoàn tất chuẩn hóa Design System (`frontend/src/styles/`, `frontend/src/co
 
 Mở rộng dữ liệu doanh nghiệp giả lập idempotent trên môi trường showcase `rms_ai_showcase_008_local` (`4` PM, `2` HR, `24` DEV, `30` Employee, `31` Skill, `165` EmployeeSkill, `127` Availability, `20` Project, `73` Sprint, `360` Task, `106` Risk Assessment qua FastAPI `PROPOSED DEMO`, `124` PM Decision, `96` Allocation; `0` over-allocated/unbacked) bằng cơ chế chính thức (`AccountOperations.issue` và REST API) qua bộ runner `scripts/showcase/`. Hoàn thiện tương tác UX cho dữ liệu lớn & responsive (`Quick Project Switcher`, chip lọc sức khỏe Risk Portfolio, biểu đồ xu hướng Risk giữ đúng trục `0% / 50% / 100%` chuẩn `011`/`TBD-02` và hỗ trợ phím `Enter`/`Space` mở XAI Drawer, pill lọc trạng thái tuần HR có toggle, bộ đếm DEV phân trang rõ ràng, `stickyHeader`, wrap cụm nút tiêu đề & badge mobile `390×844`). Hồi quy sau chỉnh sửa cuối đạt **368/368** (`75` Frontend + `223` Backend unit + `55` Backend E2E + `15` AI Service; build và `oxlint` hai phía sạch; `0` dependency mới), kết hợp kiểm thử luồng ghi thật + RBAC/stale revision/capacity guard và kiểm tra trực quan 16 màn hình ở 5 độ phân giải (`1920×1080` đến `390×844`) đạt `0` console error, `0` HTTP `>= 500` và `0` tràn ngang. **Chờ người phụ trách / Technical Lead review.** [Báo cáo Enterprise Showcase](chapter-09-ai-technical-documentation/docs/enterprise-showcase-report.md) · [Runner showcase](scripts/showcase/README.md) · [Ghi nhận Chapter 9](chapter-09-ai-technical-documentation/README.md).
 
+## Milestone 013 — Gate 2 ML Resource Recommendation (2026-12-10)
+
+Gate 1 được Technical Lead duyệt có điều kiện. Hồ sơ Gate 2 đề xuất lát cắt D013-05, xếp hạng Task trọn vẹn, evidence v3 giữ tương thích, journal theo Task revision và protocol cho demo synthetic. **READY WITH CONDITIONS**. Chờ Technical Lead review trước triển khai, training hoặc migration. [Đặc tả](specs/013-ml-resource-recommendation/spec.md) · [Kế hoạch](specs/013-ml-resource-recommendation/plan.md) · [Kết quả Analyze](specs/013-ml-resource-recommendation/analyze.md).
+
+## Milestone 013 — ML-P0 Proof of Concept (2026-12-10)
+
+Technical Lead cho phép nghiên cứu synthetic độc lập theo D013-05/06. Validation chọn Random Forest cho Set A. Holdout đạt AUROC 0,8912 và Brier 0,1329 so với Dummy 0,2466. Q1–Q5 dự thảo và Q6 cô lập đạt. Test Python 30/30 gồm 15 ca Risk. **ML RESEARCH GO WITH CONDITIONS**. Chờ review tích hợp và model release. [Protocol](specs/013-ml-resource-recommendation/ml-p0-protocol.md) · [Kết quả](specs/013-ml-resource-recommendation/ml-p0-results.md).
+
+## Milestone 013 — Application Integration (2026-12-10)
+
+Technical Lead duyệt tích hợp synthetic demo có điều kiện theo D013-07. PM Workspace, NestJS và FastAPI đã có chế độ xếp hạng Task bằng Set A. Đạt 406 ca tự động và bridge HTTP NestJS fixture → FastAPI thật. MariaDB/Chrome acceptance còn mở do môi trường. Handoff AI, Evidence v3, migration và outcome logging chờ review. [Bằng chứng](specs/013-ml-resource-recommendation/application-integration-results.md) · [Review v3](specs/013-ml-resource-recommendation/evidence-v3-review.md).
+
 ## Mốc trước tích hợp PM (lịch sử)
 
 - Cơ sở phân tích yêu cầu và sản phẩm đã có PRD, User Stories, Acceptance
@@ -332,3 +344,19 @@ Mở rộng dữ liệu doanh nghiệp giả lập idempotent trên môi trườ
 - Mô hình AI thật không thuộc mốc của tuần này và chưa được triển khai.
 - Không gian làm việc theo ba vai trò DEV/PM/HR là định hướng tuần sau, chưa được
   triển khai trong tác vụ này.
+
+## Milestone 013 — Gate 3 Closed-loop (2026-12-10)
+
+D013-08 duyệt triển khai có điều kiện. Luồng synthetic demo qua MariaDB và Chrome, có Evidence v3, Apply riêng, Assignment, journal và Risk reassessment. 413 ca hồi quy PASS. **READY WITH CONDITIONS** với Q6 OPEN và các AT cần thêm bằng chứng. Chờ Technical Lead Final Review. [Báo cáo Gate 3](specs/013-ml-resource-recommendation/gate3-completion-report.md) · [Release candidate](specs/013-ml-resource-recommendation/release-candidate-notes.md)
+
+## Milestone 013 — Final Gate 3 (2026-12-10)
+
+D013-09 chốt desktop-first. MariaDB synthetic và Chrome đạt 16/16 AT, Q6 PASS, 413 ca hồi quy PASS và 45 ảnh thật. **GATE 3 PASS — READY FOR TECHNICAL LEAD FINAL APPROVAL.** Real-data release NO-GO. [Final Acceptance Report](specs/013-ml-resource-recommendation/final-acceptance-report.md) · [Release candidate](specs/013-ml-resource-recommendation/release-candidate-notes.md)
+
+### Pre-release audit 013 (2026-12-10)
+
+**READY TO COMMIT**, chờ Project Owner duyệt. Audit tái lập ứng viên từ checkout sạch bằng hai datadir MariaDB mới, chạy lại 413 test, build/lint và Chrome desktop. Recommendation 18/18 và Risk 3/3. Scope giữ desktop-first, synthetic demo và real-data release NO-GO. [Final Acceptance Report](specs/013-ml-resource-recommendation/final-acceptance-report.md) · [Merge và recovery](specs/013-ml-resource-recommendation/release-candidate-notes.md#merge-và-recovery-đề-xuất)
+
+### Final Review Remediation PR #38 (2026-12-10)
+
+Project Owner giao xử lý P1 hết phiên Decision/Apply và P2 Outcome Snapshot. Bản sửa đạt targeted, full regression và runtime trên MariaDB synthetic/Chrome desktop. Giữ 16/16 AT PASS, 23/23 AC có truy vết và Q6 PASS. Real-data release **NO-GO**. Chờ Technical Lead review PR #38. [Kết quả kiểm chứng](specs/013-ml-resource-recommendation/final-acceptance-report.md#final-review-remediation--pr-38)

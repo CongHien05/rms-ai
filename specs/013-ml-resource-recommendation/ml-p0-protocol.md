@@ -1,0 +1,27 @@
+# ML-P0 — Protocol đăng ký trước thực nghiệm
+
+**Trạng thái** · `PROVISIONAL RESEARCH CRITERIA` · **Baseline** · `4cd3f96fd330935644e86a08b264a7a5288b26db`. Chỉ dùng nghiên cứu synthetic. Technical Lead chưa phê duyệt release hoặc ngưỡng cố định cho sản phẩm.
+
+## Quality gates giữ từ Gate 2
+
+| Quality Gate | Metric | Threshold | Dataset | Measurement Method | Justification |
+| --- | --- | --- | --- | --- | --- |
+| Q1 · Classifier | Brier improvement và AUROC | ≥30 Project; cận dưới CI 95% của Brier(Dummy) − Brier(model) **>0** và của AUROC **>0,50** | Final holdout chính | Paired Project-cluster bootstrap 1.000 mẫu, percentile 2,5/97,5; Dummy prior fit từ train | Đòi cải thiện xác suất và phân biệt vượt ngẫu nhiên có xét phụ thuộc cùng Project |
+| Q2 · Calibration | ECE và thống kê reliability | **ECE ≤0,10** | Final holdout chính | 10 bin cùng số lượng, sort ổn định; báo count, mean prediction, fraction positive, Brier và log loss | Có thước đo lệch xác suất dễ kiểm tra |
+| Q3 · Cold-start và shift | Brier degradation, AUROC và class count | Mỗi lát ≥100 dương và ≥100 âm; Brier(model) − Brier(Dummy) **≤0,02**; AUROC điểm **>0,50** | Cold Employee chưa thấy và stress độc lập | Cùng episode với Dummy; báo AUC, ECE, AP và cỡ mẫu cả hai lát | Chấp nhận suy giảm có giới hạn nhưng vẫn cần phân biệt được |
+| Q4 · Vận hành | Warm latency, cold load, artifact size | Batch 1/32/100, 200 lượt/cỡ sau 10 warmups; warm p95 ở 100 **≤300 ms**; cold load **≤2 s**; bundle **≤10 MiB** | Các vector selection đã khóa, concurrency 1 | Windows/Python 3.12 workspace, một job, ghi CPU; benchmark harness gồm validation, đã nạp model, scoring và explanation. Cold load kiểm hash + parse + validate, chưa gồm process startup/HTTP | Đo chi phí Python và để phần dư cho transport ở gate sau |
+| Q5 · Tái lập và XAI | Tính lặp lại, checksum, parity, explanation closure | Dataset và split hash lặp lại; parity/calibrated prediction và closure **abs ≤1e-8**; model digest, schema và provenance hợp lệ | Manifest, development goldens và scenario tổng hợp | Sinh lại dataset, tái fit ứng viên khóa chỉ trên development để kiểm digest, đối chiếu sklearn với portable JSON scorer | Chứng minh inference dùng learned parameters và đúng schema |
+| Q6 · Nghiệp vụ | Isolated eligibility, label, inference behavior và acceptance | Tất cả scenario isolated phải đạt; **application/runtime acceptance vẫn cần trước release** | Fixture synthetic, unit tests và tương lai clone/runtime | 7 scenario, kiểm skill/quỹ exact, cutoff, lỗi artifact, synthetic scope và regression Risk; không quy kết runtime từ test offline | Giữ ranh giới PM, transaction và contract hiện có |
+
+## Khóa dữ liệu và phương pháp
+
+- [Protocol đọc được bằng máy](../../ai-service/recommendation/protocol.json) khóa seed 130305, kích thước cohort, nguồn ngẫu nhiên riêng cho từng split, tỷ lệ gián đoạn/thiếu dữ liệu và lưới model. Git baseline ở đầu tài liệu áp dụng cho source app. Run manifest ghi digest của cấu hình này và source tạo dataset, training, inference, XAI và evaluation.
+- Train, tune, calibration, selection, holdout, cold và stress là các cohort có Project–Task–episode không trùng nhau, tuần tăng dần và outcome chín trước split kế tiếp. Cold và stress có Employee group mới. Employee đã biết có thể xuất hiện qua thời gian ở train/validation/test chính. Chỉ dùng lịch sử chín trước snapshot, kiểm dấu thời gian và lineage. Feature thuộc tính latent của simulator và ID chỉ dùng cho mô phỏng/audit.
+- Tối ưu hyperparameter theo Brier trên tune, giữ lưới nhỏ. Với mỗi model ngoài Dummy, thử calibration sigmoid trên logit đã clip, fit chỉ trên cohort calibration; chỉ dùng khi giảm Brier ≥0,001 trên selection. Từ selection chọn họ A trong Logistic/Tree/Forest theo Brier, dùng thứ tự đơn giản hơn trong dung sai 0,001. Dummy prior là đối chứng. Model B được chọn riêng để nghiên cứu. Ngưỡng classification chọn từ lưới validation để tối đa balanced accuracy, hoà chọn gần 0,50 rồi chọn giá trị nhỏ hơn; ranking theo xác suất.
+- Prespecify bốn tập chính A/B, A+expertise, A+history; ablation dùng Logistic cho bổ sung và bỏ từng nhóm trên cùng split, fit/đánh giá giống pipeline. Dùng permutation theo feature trên selection để mô tả contribution toàn cục và XAI từng prediction cho local demo. Không dùng ablation/holdout để thay bộ feature hoặc chọn model trong lượt chạy này.
+- Khi ứng viên khóa, đánh giá từng candidate A/B đã đăng ký, cả ablation, trên holdout/cold/stress trong **một lượt**. Đánh giá đủ Accuracy, Precision, Recall, F1, AUROC, Average Precision (trung bình precision theo bước recall), Brier, ECE, log loss và confusion matrix. Không gán outcome cho ứng viên chưa chọn. Không dùng NDCG hoặc Top-K vì PoC chỉ sinh outcome cho assignment quan sát.
+- Tập nhãn gốc dùng trạng thái tại hết hạn bản địa, loại pending/unknown/censored khỏi tập luyện. Latent tốc độ, ma sát Project, mức khó, gián đoạn và reopen tạo tiến trình ngẫu nhiên theo ngày. Outcome được suy từ timeline, tách riêng khỏi vector. Dữ liệu chỉ có nhân sự giả lập.
+
+## Ranh giới đã chốt trước khi chạy
+
+Ứng viên phục vụ tích hợp tương lai chỉ là Feature Set A. Nếu ứng viên A đã chọn trượt một cổng nghiên cứu định lượng thì không chọn lại trên holdout. Các artifact thất bại vẫn lưu dưới dạng bằng chứng nghiên cứu, không mở runtime. Set B luôn ghi `RESEARCH ONLY — RUNTIME FEATURES NOT AVAILABLE`. Kết quả nghiên cứu, kể cả khi đạt, chưa hoàn thành AT của ứng dụng. [D013-05 và D013-06](decisions.md) · [Nghiên cứu Gate 2](research.md)

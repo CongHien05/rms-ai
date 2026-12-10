@@ -6,6 +6,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 
+from recommendation.http import recommendation_router
 from risk import Assessment, Prediction, predict
 
 app = FastAPI(title="RMS-AI AI Service")
@@ -20,6 +21,9 @@ def valid_service_token(token: str) -> bool:
     if fullmatch(r"[A-Za-z0-9_-]{43}", token) is None:
         return False
     return urlsafe_b64encode(urlsafe_b64decode(token + "=")).decode("ascii").rstrip("=") == token
+
+
+app.include_router(recommendation_router(valid_service_token))
 
 
 def verify_risk_service(

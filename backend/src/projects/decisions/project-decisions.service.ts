@@ -4,7 +4,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, In, QueryFailedError, type EntityManager } from 'typeorm';
-import { forbidden, unauthenticated } from '../../auth/auth-policy.js';
+import { forbidden, unauthenticated, type Principal } from '../../auth/auth-policy.js';
 import type { UserAccount } from '../../auth/user-account.entity.js';
 import { EmployeeSkill } from '../../employee-skills/employee-skill.entity.js';
 import { Employee } from '../../employees/employee.entity.js';
@@ -13,11 +13,13 @@ import { RemainingAvailabilityService } from '../../employees/remaining-availabi
 import { ProjectAllocation } from '../allocations/project-allocation.entity.js';
 import { calculateExactImpact } from '../project-hours.js';
 import { decisionKey, decisionReferenceDigest, matchesDecisionReference, verifyDecisionEvidence } from '../decision-context.js';
+import { closedLoopDemo, originFresh, type AiTaskOrigin } from '../ai-task-origin.js';
+import { hasAiAllocationConflict, lockPmWriteContext, lockFreshAiTask, matchesAiCapacity } from '../ai-task-write-context.js';
 import { ProjectsService } from '../projects.service.js';
 import type { ProjectDecisionHistoryDto } from './dto/project-decision-history.dto.js';
 import type { ProjectDecisionDto } from './dto/project-decision.dto.js';
 import { PMDecision, type DecisionResponse, type DecisionSnapshot } from './pm-decision.entity.js';
-import { DecisionAvailabilityEvidence, remainingSemantics } from './decision-availability-evidence.entity.js';
+import { aiRemainingSemantics, DecisionAvailabilityEvidence, remainingSemantics } from './decision-availability-evidence.entity.js';
 
 function invalidEvidence() {
   return new BadRequestException({
@@ -28,6 +30,12 @@ function invalidEvidence() {
 function unavailable() {
   return new ServiceUnavailableException({
     statusCode: 503, code: 'DECISION_UNAVAILABLE', message: 'Chưa thể xử lý quyết định. Vui lòng thử lại.',
+  });
+}
+
+function staleSimulation() {
+  return new ConflictException({
+    statusCode: 409, code: 'STALE_SIMULATION', message: 'Dữ liệu đã thay đổi. Hãy mô phỏng lại.',
   });
 }
 
@@ -49,13 +57,13 @@ export class ProjectDecisionsService {
     private readonly availability: RemainingAvailabilityService,
   ) {}
 
-  async record(projectId: string, pmAccountId: string, input: ProjectDecisionDto) {
+  async record(projectId: string, input: ProjectDecisionDto, principal: Principal) {
     try {
-      return await this.recordTransaction(projectId, pmAccountId, input, false);
+      return await this.recordTransaction(projectId, input, false, principal);
     } catch (error) {
       if (duplicate(error)) {
         try {
-          return await this.recordTransaction(projectId, pmAccountId, input, true);
+          return await this.recordTransaction(projectId, input, true, principal);
         } catch (reconciliationError) {
           if (reconciliationError instanceof HttpException) throw reconciliationError;
           throw unavailable();
@@ -85,7 +93,7 @@ export class ProjectDecisionsService {
         const applied = new Set(allocations.map((row) => row.decisionId));
         const items = pageRows.map((row) => {
           const provenance = exactById.get(row.id);
-          const exact = provenance?.semantics === remainingSemantics ? {
+          const exact = provenance && [remainingSemantics, aiRemainingSemantics].includes(provenance.semantics) ? {
             availableHoursExact: provenance.availableHoursExact, supportHoursExact: provenance.supportHoursExact,
           } : undefined;
           const available = exact && parseDecimalHours(exact.availableHoursExact);
@@ -107,15 +115,23 @@ export class ProjectDecisionsService {
     }
   }
 
-  private recordTransaction(projectId: string, pmAccountId: string, input: ProjectDecisionDto, reconcile: boolean) {
+  private recordTransaction(projectId: string, input: ProjectDecisionDto, reconcile: boolean, principal: Principal) {
+    const pmAccountId = principal.accountId;
+    const key = decisionKey();
+    const verified = key && verifyDecisionEvidence(key, input.simulationToken);
+    const origin = !reconcile && verified && verified.simulationId === input.simulationId &&
+      verified.pmAccountId === pmAccountId && verified.projectId === projectId ? verified.taskContext : undefined;
     return this.database.transaction('READ COMMITTED', async (manager) => {
-      await this.authorize(manager, projectId, pmAccountId, 'pessimistic_write');
+      const { dev, assertSessionActive } = await lockPmWriteContext(manager, principal, origin?.devAccountId);
+      await this.projects.requireOwned(projectId, pmAccountId, { manager, lock: 'pessimistic_write' });
+      assertSessionActive();
       const repository = manager.getRepository(PMDecision);
       const existing = await repository.createQueryBuilder('decision')
         .addSelect('decision.referenceDigest')
         .where('decision.projectId = :projectId AND decision.simulationId = :simulationId', {
           projectId, simulationId: input.simulationId,
         }).getOne();
+      assertSessionActive();
       if (existing) {
         if (existing.pmAccountId !== pmAccountId) throw forbidden();
         if (!matchesDecisionReference(input.simulationToken, existing.referenceDigest)) throw invalidEvidence();
@@ -128,13 +144,16 @@ export class ProjectDecisionsService {
       }
       if (reconcile) throw unavailable();
 
-      const key = decisionKey();
       if (!key) throw unavailable();
-      const claims = verifyDecisionEvidence(key, input.simulationToken);
+      const claims = verified;
       if (!claims || claims.simulationId !== input.simulationId) throw invalidEvidence();
       if (claims.pmAccountId !== pmAccountId || claims.projectId !== projectId) throw forbidden();
+      if (origin && (!closedLoopDemo(this.database.options) || !await lockFreshAiTask(manager, origin, dev))) {
+        throw staleSimulation();
+      }
       await this.requireFresh(manager, claims.snapshot,
-        claims.snapshotExact?.availableHoursExact ?? decimalText(decimalFromNumber(claims.snapshot.availableHours)));
+        claims.snapshotExact?.availableHoursExact ?? decimalText(decimalFromNumber(claims.snapshot.availableHours)), origin);
+      assertSessionActive();
 
       const row = {
         id: randomUUID(), simulationId: claims.simulationId, projectId, pmAccountId,
@@ -142,11 +161,17 @@ export class ProjectDecisionsService {
         expectedImpact: claims.expectedImpact, referenceDigest: decisionReferenceDigest(input.simulationToken),
       };
       await repository.insert(row);
-      if (claims.snapshotExact) {
+      if (origin && claims.snapshotExact) {
+        await manager.query(`INSERT INTO decision_availability_evidence
+          (decisionId, semantics, availableHoursExact, supportHoursExact, taskContext) VALUES (?, ?, ?, ?, ?)`,
+        [row.id, aiRemainingSemantics, claims.snapshotExact.availableHoursExact, claims.snapshotExact.supportHoursExact, JSON.stringify(origin)]);
+      } else if (claims.snapshotExact) {
         await manager.getRepository(DecisionAvailabilityEvidence).insert({
           decisionId: row.id, semantics: remainingSemantics, ...claims.snapshotExact,
         });
       }
+      assertSessionActive();
+      if (origin && !originFresh(origin)) throw staleSimulation();
       return { created: true, decision: response(row) };
     });
   }
@@ -163,17 +188,22 @@ export class ProjectDecisionsService {
     await this.projects.requireOwned(projectId, pmAccountId, { manager, lock });
   }
 
-  private async requireFresh(manager: EntityManager, snapshot: DecisionSnapshot, expectedHours: string) {
+  private async requireFresh(manager: EntityManager, snapshot: DecisionSnapshot, expectedHours: string, origin?: AiTaskOrigin) {
     const lock = { mode: 'pessimistic_write' } as const;
     const employee = await manager.getRepository(Employee).findOne({ where: { id: snapshot.employeeId }, lock });
     const skillLink = employee && await manager.getRepository(EmployeeSkill).findOne({
       where: { employeeId: snapshot.employeeId, skillId: snapshot.skillId }, lock,
     });
+    if (origin) {
+      if (!skillLink || await hasAiAllocationConflict(manager, origin) ||
+          !matchesAiCapacity(origin, await this.availability.entryForEmployee(snapshot.employeeId, snapshot.weekStart, manager))) {
+        throw staleSimulation();
+      }
+      return;
+    }
     const capacity = skillLink && await this.availability.forEmployee(snapshot.employeeId, snapshot.weekStart, manager);
     if (!capacity || capacity.status !== 'AVAILABLE' || capacity.remainingHoursExact !== expectedHours) {
-      throw new ConflictException({
-        statusCode: 409, code: 'STALE_SIMULATION', message: 'Dữ liệu đã thay đổi. Hãy mô phỏng lại.',
-      });
+      throw staleSimulation();
     }
   }
 }

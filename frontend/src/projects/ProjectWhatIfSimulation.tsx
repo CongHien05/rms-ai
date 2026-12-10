@@ -71,7 +71,7 @@ export function ProjectWhatIfSimulation({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const supportHours = Number(input)
-    const supportHoursExact = parseHoursInput(input)
+    const supportHoursExact = fixedHours && suggestedHoursExact ? suggestedHoursExact : parseHoursInput(input)
     if (!Number.isFinite(supportHours) || !supportHoursExact) {
       run.invalidate()
       setState({ status: 'invalid', message: 'Số giờ hỗ trợ phải là số hữu hạn lớn hơn 0.' })
@@ -197,7 +197,7 @@ export function ProjectWhatIfSimulation({
                 {decisionSaved && !showForm && (
                   <div>
                     <Button variant="secondary" size="sm" onClick={() => setShowForm(true)}>
-                      Mô phỏng lại với số giờ khác
+                      {fixedHours ? 'Mô phỏng lại' : 'Mô phỏng lại với số giờ khác'}
                     </Button>
                   </div>
                 )}
@@ -206,7 +206,8 @@ export function ProjectWhatIfSimulation({
                   <Field
                     label="Số giờ hỗ trợ giả định"
                     htmlFor="whatif-support-hours"
-                    hint={fixedHours ? 'Giá trị cố định theo phương án tối ưu đã chọn.' : undefined}
+                    hint={scenario.aiSelection ? 'Giờ hỗ trợ cho trọn Task theo đề xuất đã xác thực.'
+                      : fixedHours ? 'Giá trị cố định theo phương án tối ưu đã chọn.' : undefined}
                   >
                     <Input
                       id="whatif-support-hours"

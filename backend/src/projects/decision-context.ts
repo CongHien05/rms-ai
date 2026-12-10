@@ -6,11 +6,14 @@ import { remainingSemantics } from './decisions/decision-availability-evidence.e
 import type { SimulationSnapshotExact } from './dto/resource-simulation.dto.js';
 import { calculateExactImpact, calculateSimulationImpact } from './project-hours.js';
 import type { DecisionImpact, DecisionSnapshot } from './decisions/pm-decision.entity.js';
+import { isAiTaskOrigin, type AiTaskOrigin } from './ai-task-origin.js';
 
-type SimulationResult = { snapshot: DecisionSnapshot; expectedImpact: DecisionImpact; snapshotExact?: SimulationSnapshotExact };
+type SimulationResult = {
+  snapshot: DecisionSnapshot; expectedImpact: DecisionImpact; snapshotExact?: SimulationSnapshotExact; taskContext?: AiTaskOrigin;
+};
 type DecisionClaims = SimulationResult & { simulationId: string; projectId: string; pmAccountId: string };
 export type DecisionEvidence = { simulationId: string; simulationToken: string };
-export const decisionTokenPattern = /^(v1|v2)\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/;
+export const decisionTokenPattern = /^(v1|v2|v3)\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/;
 export const maxDecisionTokenLength = 4096;
 
 function decodeCanonical(value: string): Buffer | null {
@@ -31,12 +34,14 @@ function sign(key: Buffer, version: string, payload: string) {
 
 export function issueDecisionEvidence(key: Buffer, pmAccountId: string, result: SimulationResult): DecisionEvidence {
   const simulationId = randomUUID();
-  const version = result.snapshotExact ? 'v2' : 'v1';
+  const version = result.taskContext ? 'v3' : result.snapshotExact ? 'v2' : 'v1';
   const claims = {
     simulationId, projectId: result.snapshot.projectId, pmAccountId,
     snapshot: result.snapshot, expectedImpact: result.expectedImpact,
     ...(result.snapshotExact && { snapshotExact: result.snapshotExact, availabilityBasis: remainingSemantics }),
+    ...(result.taskContext && { taskContext: result.taskContext }),
   };
+  if (version === 'v3' && !validClaims(claims, version)) throw new TypeError('Invalid AI decision context.');
   const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
   const simulationToken = `${version}.${payload}.${sign(key, version, payload).toString('base64url')}`;
   if (simulationToken.length > maxDecisionTokenLength) throw new RangeError('Decision evidence too long.');
@@ -50,7 +55,8 @@ function exactObject<K extends string>(value: unknown, keys: readonly K[]): valu
 
 function validClaims(value: unknown, version: string): value is DecisionClaims {
   const keys = ['simulationId', 'projectId', 'pmAccountId', 'snapshot', 'expectedImpact'] as const;
-  const allKeys = version === 'v2' ? [...keys, 'snapshotExact', 'availabilityBasis'] as const : keys;
+  const exactKeys = [...keys, 'snapshotExact', 'availabilityBasis'] as const;
+  const allKeys = version === 'v3' ? [...exactKeys, 'taskContext'] as const : version === 'v2' ? exactKeys : keys;
   if (!exactObject(value, allKeys) ||
       !isUUID(value.simulationId, '4') || !isUUID(value.projectId) || !isUUID(value.pmAccountId)) return false;
   const { snapshot, expectedImpact } = value;
@@ -63,13 +69,21 @@ function validClaims(value: unknown, version: string): value is DecisionClaims {
       requiredHours <= 0 || supportHours < 0 || supportHours > availableHours) return false;
   if (!exactObject(expectedImpact, ['hypotheticalSupportHours', 'remainingRequiredHours', 'remainingAvailableHours'])) return false;
   let impact: DecisionImpact | null;
-  if (version === 'v2') {
+  if (version !== 'v1') {
     if (!('availabilityBasis' in value) || value.availabilityBasis !== remainingSemantics ||
         !('snapshotExact' in value) || !exactObject(value.snapshotExact, ['availableHoursExact', 'supportHoursExact'])) return false;
     const available = parseDecimalHours(value.snapshotExact.availableHoursExact);
     const support = parsePositiveSupport(value.snapshotExact.supportHoursExact);
     if (!available || !support || available.coefficient < 0n ||
         projectHoursNumber(available, true) !== availableHours || projectHoursNumber(support, true) !== supportHours) return false;
+    if (version === 'v3') {
+      const origin = value.taskContext;
+      if (!isAiTaskOrigin(origin) || origin.projectId !== snapshot.projectId || origin.pmAccountId !== value.pmAccountId ||
+          origin.employeeId !== snapshot.employeeId || origin.skillId !== snapshot.skillId ||
+          origin.weekStart !== snapshot.weekStart || origin.supportHoursExact !== value.snapshotExact.supportHoursExact ||
+          origin.remainingHoursExact !== value.snapshotExact.availableHoursExact ||
+          parsePositiveSupport(origin.requiredHoursExact) === null || requiredHours !== supportHours) return false;
+    }
     impact = calculateExactImpact(decimalFromNumber(requiredHours), support, available)?.numeric ?? null;
   } else {
     if (supportHours <= 0) return false;

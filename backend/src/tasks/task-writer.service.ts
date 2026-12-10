@@ -7,6 +7,8 @@ import { Project } from '../projects/project.entity.js';
 import { Sprint } from '../sprints/sprint.entity.js';
 import { Task } from './task.entity.js';
 import { maxTaskRevision, taskConflict, taskNotFound } from './task-workflow.js';
+import { closedLoopDemo } from '../projects/ai-task-origin.js';
+import { appendTaskWorkflowEvent } from './task-workflow-journal.js';
 
 const exclusive = { mode: 'pessimistic_write' } as const;
 
@@ -74,6 +76,7 @@ export class TaskWriter {
       let check: (() => void) | undefined;
       const result = await operation({ manager, project, sprint, task, target: targetId ? lockedAccounts.get(targetId) ?? null : null,
         beforeCommit: callback => { check = callback; } });
+      if (session.expiresAt <= new Date()) throw unauthenticated();
       check?.();
       committing = true;
       await runner.commitTransaction();
@@ -101,6 +104,8 @@ export class TaskWriter {
     const next = { ...patch, workflowRevision: task.workflowRevision + 1 };
     const result = await manager.getRepository(Task).update(where, next);
     if (result.affected !== 1) throw taskConflict('TASK_REVISION_CONFLICT', 'Task đã thay đổi. Hãy tải lại trước khi sửa.');
-    return { ...task, ...next };
+    const updated = { ...task, ...next };
+    if (closedLoopDemo(manager.connection?.options)) await appendTaskWorkflowEvent(manager, task, updated);
+    return updated;
   }
 }

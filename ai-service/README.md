@@ -1,5 +1,7 @@
 # Baseline trễ hạn Task — PROPOSED DEMO
 
+Ứng viên 013 bổ sung API Recommendation độc lập dùng `rms013-mlp0-v1-A-forest`, Feature Set A và artifact JSON gzip được khóa SHA-256. Risk tiếp tục dùng artifact cùng hợp đồng hiện tại. Recommendation synthetic dùng `RECOMMENDATION_SERVICE_TOKEN` riêng; runner 013 cấp token cục bộ cho lượt test. [Quickstart 013](../specs/013-ml-resource-recommendation/quickstart.md#tái-lập-013-từ-checkout-mới) · [Hợp đồng inference](../specs/013-ml-resource-recommendation/contracts/ml-inference-api.md)
+
 Để kiểm luồng RMS-AI qua FastAPI, NestJS, Vite và MariaDB showcase, dùng [runbook Windows hiện hành](../chapter-09-ai-technical-documentation/docs/product-walkthrough.md#khởi-động-windows). Phạm vi nghiên cứu trên dữ liệu thật và calibration thuộc Post-MVP.
 
 Mô hình ước lượng liệu có ít nhất một Task đang mở tại D, đến hạn từ D+1 đến

@@ -1,5 +1,9 @@
 # Chapter 8 — AI trong Kiểm thử Phần mềm
 
+## Milestone 013 — Kiểm chứng Application Integration
+
+Theo D013-07, Codex kiểm HTTP của FastAPI thật, NestJS HTTP với datasource fixture synthetic và Frontend unit/build/lint. Lượt cuối đạt **406/406** gồm Backend unit 223, Backend HTTP 66, Frontend 82 và Python 35 (15 Risk). NestJS gửi batch từ fixture qua loopback, FastAPI nạp artifact cố định và điểm/XAI khớp harness; ranking AI chưa handoff. Kiểm 18/18 checksum Recommendation và 3/3 Risk. Node 24.14.1 thấp hơn runbook 24.15.0. Chưa nghiệm thu MariaDB/Chrome hoặc Q6 toàn hệ thống. [Lệnh và bằng chứng](../specs/013-ml-resource-recommendation/application-integration-results.md) · [Ma trận AC](../specs/013-ml-resource-recommendation/checklists/acceptance.md#bằng-chứng-application-integration).
+
 ## Milestone 012 — Kiểm chứng Gate 3
 
 **Gate 3 PASS · 06/12/2026.** Đạt 18/18 P0, 13/13 FR/AC và 20/20 AT trên baseline 011 `527a20e`. Bộ test tự động đạt **364/364**, gồm 357 ca baseline và 7 ca mới. Frontend 71, Backend unit 223, HTTP E2E dùng doubles 55, AI 15. Backend/Frontend build, lint và ba SHA-256 AI đạt. [Runner và lệnh](../specs/012-multi-week-resource-planning/quickstart.md) · [Release notes](../chapter-09-ai-technical-documentation/docs/milestone-012-release-notes.md).
@@ -748,3 +752,15 @@ chưa được xác minh. **FINAL REVIEW PASS — RELEASE READY**.
 | Frontend (4) | [package.json](../frontend/package.json) · [ProjectRiskAssessment.tsx](../frontend/src/projects/ProjectRiskAssessment.tsx) · [riskAssessmentResponse.ts](../frontend/src/projects/riskAssessmentResponse.ts) · [risk-assessment-response.test.mjs](../frontend/test/risk-assessment-response.test.mjs) |
 | Tài liệu dự án (6) | [COURSE_PROGRESS](../COURSE_PROGRESS.md) · [User Stories](../chapter-03-ai-for-requirements-product-analysis/docs/user-stories.md) · [Chapter 5](../chapter-05-ai-for-software-design-architecture/README.md) · [Decision Gate](../chapter-05-ai-for-software-design-architecture/docs/milestone-004-final-dataset-decision-gate.md) · [Chapter 8](README.md) · [Audit roadmap](../chapter-09-ai-technical-documentation/docs/spec-kit-adoption-audit.md) |
 | Spec Kit 004 (9) | [spec](../specs/004-ai-risk-prediction-enhancement/spec.md) · [plan](../specs/004-ai-risk-prediction-enhancement/plan.md) · [tasks](../specs/004-ai-risk-prediction-enhancement/tasks.md) · [data model](../specs/004-ai-risk-prediction-enhancement/data-model.md) · [research](../specs/004-ai-risk-prediction-enhancement/research.md) · [quickstart](../specs/004-ai-risk-prediction-enhancement/quickstart.md) · [contract](../specs/004-ai-risk-prediction-enhancement/contracts/risk-assessment-api.md) · [checklist yêu cầu](../specs/004-ai-risk-prediction-enhancement/checklists/requirements.md) · [checklist nghiệm thu](../specs/004-ai-risk-prediction-enhancement/checklists/acceptance.md) |
+
+## Milestone 013 — Closed-loop và Gate 3 (2026-12-10)
+
+Codex thực thi kiểm chứng D013-08 theo chỉ đạo của Technical Lead. MariaDB cô lập đạt kiểm migration/recovery, Apply đồng thời, rollback/lost ACK, Assignment và journal. Chrome desktop/mobile chạy từ AI recommendation đến cập nhật công việc của DEV và Risk reassessment, có 20 ảnh thật. Hồi quy 413 PASS, 0 FAIL, 0 SKIP. Checklist ghi 9 AT đủ bằng chứng synthetic và 7 PARTIAL. Q6 OPEN. [Báo cáo](../specs/013-ml-resource-recommendation/gate3-completion-report.md) · [16 AT](../specs/013-ml-resource-recommendation/checklists/acceptance.md)
+
+## Milestone 013 — Final Gate 3 (2026-12-10)
+
+Project Owner xác nhận desktop-first. Codex chạy lại 413 test, build/lint, ma trận MariaDB synthetic, Chrome desktop 1366×768, 1440×900, 1920×1080 và quan sát commit quanh cutoff. 16/16 AT đạt, 23 AC có truy vết, Q6 PASS trong synthetic demo. Lỗi hết session sau journal DML được sửa và xác nhận rollback. [Final Acceptance Report](../specs/013-ml-resource-recommendation/final-acceptance-report.md)
+
+### Final Review Remediation — PR #38
+
+Codex bổ sung sáu ca hết phiên Decision/Apply trên MariaDB synthetic, đọc journal đã commit rồi chạy lại timeline cutoff và Chrome desktop. Targeted 24/24 và full regression 413/413 PASS. Phạm vi nghiệm thu vẫn 16/16 AT, 23 AC có truy vết và Q6 PASS. [Kết quả](../specs/013-ml-resource-recommendation/final-acceptance-report.md#final-review-remediation--pr-38)
