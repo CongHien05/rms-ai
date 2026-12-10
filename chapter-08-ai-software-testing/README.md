@@ -760,3 +760,7 @@ Codex thực thi kiểm chứng D013-08 theo chỉ đạo của Technical Lead. 
 ## Milestone 013 — Final Gate 3 (2026-12-10)
 
 Project Owner xác nhận desktop-first. Codex chạy lại 413 test, build/lint, ma trận MariaDB synthetic, Chrome desktop 1366×768, 1440×900, 1920×1080 và quan sát commit quanh cutoff. 16/16 AT đạt, 23 AC có truy vết, Q6 PASS trong synthetic demo. Lỗi hết session sau journal DML được sửa và xác nhận rollback. [Final Acceptance Report](../specs/013-ml-resource-recommendation/final-acceptance-report.md)
+
+### Final Review Remediation — PR #38
+
+Codex bổ sung sáu ca hết phiên Decision/Apply trên MariaDB synthetic, đọc journal đã commit rồi chạy lại timeline cutoff và Chrome desktop. Targeted 24/24 và full regression 413/413 PASS. Phạm vi nghiệm thu vẫn 16/16 AT, 23 AC có truy vết và Q6 PASS. [Kết quả](../specs/013-ml-resource-recommendation/final-acceptance-report.md#final-review-remediation--pr-38)

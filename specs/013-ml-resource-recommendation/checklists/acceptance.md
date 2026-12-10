@@ -41,3 +41,10 @@ Tại thời điểm Application Integration, toàn bộ marker AT vẫn mở. [
 
 
 Xem kết quả hiện hành tại [Final Acceptance Report](../final-acceptance-report.md#kết-quả-16-at) và mốc lịch sử 9/16 tại [Gate 3 Completion Report](../gate3-completion-report.md#o-acceptance-criteria-coverage).
+
+## Kiểm tra bổ sung cho PR #38
+
+- P1 · AT-013-02/09/10 · AC-013-02/11/12/23 · MariaDB kiểm Decision hết hạn khi chờ khóa Project, sau DML và lúc replay. Apply hết hạn sau khi ghi thành công, sau khi ghi kết quả FAILED và lúc replay. Kết nối độc lập xác minh dữ liệu đã commit không đổi.
+- P2 · AT-013-14/15 · AC-013-17/18/19 · Đọc shape JSON đã commit của Assignment và Reassignment, so origin trước Apply với Decision v3, kiểm null trên event không mở episode và chạy lại timeline cutoff.
+
+[Kết quả remediation](../final-acceptance-report.md#final-review-remediation--pr-38)

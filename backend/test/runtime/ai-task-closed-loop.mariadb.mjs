@@ -8,6 +8,7 @@ import { stop, waitFor } from './hr-dev-workspace-runtime.mjs';
 import { allocationFixture, dateOffset, fingerprint } from './task-workflow-runtime.mjs';
 import { verifyFinalEligibility } from './ai-task-final-eligibility.mjs';
 import { verifyFinalAssignment, verifyFinalCutoff } from './ai-task-final-outcome.mjs';
+import { verifyDecisionApplyExpiry } from './ai-task-final-session.mjs';
 
 await runGate3('mariadb', async runtime => withRecommendationAi(runtime, async ai => {
   const { http, db, admin, app, week, devId, secondDevId, connect, hooks, risk, evidence } = runtime;
@@ -20,8 +21,8 @@ await runGate3('mariadb', async runtime => withRecommendationAi(runtime, async a
     http(role, 'POST', fixture.recommendation, status, request);
   const simulate = (fixture, receipt, status = 200) =>
     http('pm', 'POST', fixture.recommendation + '/what-if', status, { runId: randomUUID(), selectionReceipt: receipt });
-  const decide = (fixture, simulation, status = 201, choice = 'ACCEPT') =>
-    http('pm', 'POST', `/projects/${fixture.project}/decisions`, status, { ...simulation, decision: choice });
+  const decide = (fixture, simulation, status = 201, choice = 'ACCEPT', tag = '') =>
+    http('pm', 'POST', `/projects/${fixture.project}/decisions`, status, { ...simulation, decision: choice }, headers(tag));
   const accepted = async (fixture, employeeId = devId) => {
     const proposal = (await rank(fixture)).data.candidates.find(row => row.employeeId === employeeId);
     assert.ok(proposal?.selectionReceipt, JSON.stringify({ hasReceipt: !!proposal?.selectionReceipt }));
@@ -30,7 +31,9 @@ await runGate3('mariadb', async runtime => withRecommendationAi(runtime, async a
     return (await decide(fixture, data.decisionEvidence)).data;
   };
   const workflow = async fixture => (await db.query(
-    'SELECT workflowRevision, eventType, assignmentSnapshot, inferenceProvenance FROM task_workflow_events WHERE taskId=? ORDER BY workflowRevision',
+    `SELECT workflowRevision, eventType, beforeState, assignmentSnapshot, inferenceProvenance, provenance,
+      DATE_FORMAT(occurredAt, '%Y-%m-%dT%H:%i:%s.%fZ') AS eventTimestamp
+      FROM task_workflow_events WHERE taskId=? ORDER BY workflowRevision`,
     [fixture.task.id]))[0];
   const counts = async fixture => (await db.query('SELECT COUNT(*) AS n FROM project_allocations WHERE projectId=?', [fixture.project]))[0][0].n;
   const wait = () => waitFor(async () =>
@@ -125,9 +128,16 @@ await runGate3('mariadb', async runtime => withRecommendationAi(runtime, async a
   const event = (await workflow(fixture))[0];
   assert.equal(event.eventType, 'ASSIGNED');
   const provenance = JSON.parse(event.inferenceProvenance);
-  assert.equal(provenance.allocationId, first.data.id);
-  assert.equal(provenance.decisionId, decision.id);
-  assert.equal(JSON.parse(event.assignmentSnapshot).originalDeadline, fixture.day);
+  assert.deepEqual(provenance, { allocationId: first.data.id, decisionId: decision.id, origin: taskContext });
+  assert.equal(event.provenance, 'SYNTHETIC_TASK_WRITER_V1');
+  assert.match(event.eventTimestamp, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/);
+  assert.deepEqual(JSON.parse(event.assignmentSnapshot), {
+    episodeId: fixture.task.id + ':1', assignmentTimestamp: event.eventTimestamp,
+    originalDeadline: fixture.day, estimatedHours: 2.125, weekStart: week,
+  });
+  assert.deepEqual(JSON.parse(event.beforeState), {
+    status: 'TODO', assigneeEmployeeId: null, dueDate: fixture.day, estimatedHours: 2.125,
+  });
   assert.deepEqual((await apply(fixture, decision, 200)).data, first.data);
   assert.deepEqual((await decide(fixture, simulation.decisionEvidence, 200)).data, decision);
   await http('pm', 'PATCH', taskUrl, 200, { status: 'TODO', expectedRevision: 1 });
@@ -141,10 +151,23 @@ await runGate3('mariadb', async runtime => withRecommendationAi(runtime, async a
   await http('pm', 'PUT', taskUrl + '/assignment', 200, { assigneeEmployeeId: null, expectedRevision: 5 });
   const events = await workflow(fixture);
   assert.deepEqual(events.map(row => row.eventType), ['ASSIGNED', 'STATUS_CHANGED', 'DONE', 'REOPENED', 'REASSIGNED', 'UNASSIGNED']);
+  assert.deepEqual(JSON.parse(events[4].assignmentSnapshot), {
+    episodeId: fixture.task.id + ':5', assignmentTimestamp: events[4].eventTimestamp,
+    originalDeadline: fixture.day, estimatedHours: 2.125, weekStart: week,
+  });
   assert.equal(events[4].inferenceProvenance, null);
+  for (const index of [1, 2, 3, 5]) {
+    assert.equal(events[index].assignmentSnapshot, null);
+    assert.equal(events[index].inferenceProvenance, null);
+  }
+  results.outcomeSnapshotContract = { committedAssignment: true, committedReassignment: true,
+    verifiedPreApplyOrigin: true, manualWithoutOrigin: true, otherEventsNull: true };
   results.primaryWorkflow = { whatIfReadOnly: true, acceptAllocations: 0, rejectApplyStatus: 409,
     parallelSameDecision: [first.status, second.status], aiAllocations: 1, replayAfterAssignment: true,
     journalEvents: events.map(row => row.eventType) };
+  await recordCheckpoint(runtime);
+
+  await verifyDecisionApplyExpiry(runtime, { rank, simulate, decide, apply });
   await recordCheckpoint(runtime);
 
   const contested = await makeRecommendation(runtime, 'RMS013 two DEV one Task');
@@ -313,11 +336,24 @@ await runGate3('mariadb', async runtime => withRecommendationAi(runtime, async a
     await held.end();
   }
   let rolledOver = false;
+  const rolloverAt = Date.parse(dateOffset(week, 7) + 'T00:00:00+07:00');
   hooks.set('013-rollover', {
-    now: () => rolledOver ? Date.parse(dateOffset(week, 7) + 'T00:00:00+07:00') : undefined,
+    now: () => rolledOver ? rolloverAt : undefined,
     afterQuery: sql => { if (/^INSERT INTO `application_results`/i.test(sql)) rolledOver = true; },
   });
-  assert.equal((await apply(timed, t, 409, '013-rollover')).data.code, 'STALE_ALLOCATION');
+  const [pmSessions] = await db.query(`SELECT s.tokenDigest, DATE_FORMAT(s.expiresAt,'%Y-%m-%d %H:%i:%s.%f') AS expiresAt
+    FROM auth_sessions s JOIN user_accounts u ON s.accountId=u.id WHERE u.email=?`, [runtime.email('pm')]);
+  assert.equal(pmSessions.length, 1);
+  const { tokenDigest, expiresAt } = pmSessions[0];
+  // Keep this synthetic session active across the simulated week change to test rollover independently.
+  const expiryAfterRollover = new Date(rolloverAt + 60_000).toISOString().slice(0, 23).replace('T', ' ');
+  await db.query('UPDATE auth_sessions SET expiresAt=GREATEST(expiresAt, ?) WHERE tokenDigest=?', [expiryAfterRollover, tokenDigest]);
+  try {
+    assert.equal((await apply(timed, t, 409, '013-rollover')).data.code, 'STALE_ALLOCATION');
+  } finally {
+    await db.query('UPDATE auth_sessions SET expiresAt=? WHERE tokenDigest=?', [expiresAt, tokenDigest]);
+  }
+  assert.ok(rolledOver);
   assert.equal(await counts(timed), 0);
   assert.equal((await db.query("SELECT COUNT(*) AS n FROM application_results WHERE decisionId=? AND outcome='APPLIED'", [t.id]))[0][0].n, 0);
   results.lockTimeoutAndRollover = true;

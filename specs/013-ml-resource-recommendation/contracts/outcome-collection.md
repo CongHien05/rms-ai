@@ -15,9 +15,19 @@ Chỉ dùng manager/transaction từ TaskWriter. Một lỗi insert journal làm
 
 ## Snapshot và provenance
 
-Payload snapshot v1 giới hạn 4096 byte UTF-8, dùng schema strict. Lưu `capturedAt`, `preRevision`, `originalDeadline` nullable, `source: TASK_WRITER_V1`, `availabilityStage: PRE_ASSIGNMENT`, bối cảnh Project/Task và `features` có marker `INCOMPLETE` khi thiếu. Chụp Task state trước thay đổi; deadline gốc bằng hạn ngay lúc giao, nếu transaction tương lai hỗ trợ thay deadline và assignee một lần thì snapshot phân biệt hai mốc. Giữ hai vai trò PM và DEV viết status theo quyền nguồn. Journal chỉ thu dữ liệu tối thiểu cần tái dựng event.
+`assignmentSnapshot` là JSON nullable. Event mở episode (`ASSIGNED` hoặc `REASSIGNED`) lưu đúng năm trường sau. Mọi event khác lưu `null`.
 
-`inferenceProvenance` v1 giới hạn 4096 byte, nullable. Tra cứu từ Allocation cùng Project và tuần đã commit và provenance v3 khớp Task, pre-revision và Employee. Ghi linkage duy nhất đã xác thực với `decisionId`, `allocationId`, `source: ML/RULE_BASED`, snapshot trước Apply, artifact/version/schema và probability nếu ML. Không gắn model từ client, match lỏng hoặc nếu có nhiều nguồn có thể quy kết. Assignment manual tiếp tục hoạt động nếu thiếu provenance. Không học model dự đoán trước Apply bằng vector chụp sau Apply ngay trước Assignment vì remaining/allocated đã khác. Lọc dữ liệu huấn luyện real theo nguồn đã được phê duyệt và tối thiểu phải có feature capture hợp lệ trước Apply cùng label chín.
+| Trường | Kiểu và nguồn |
+| --- | --- |
+| `episodeId` | Chuỗi `<taskId>:<workflowRevision>` dùng revision sau cập nhật. |
+| `assignmentTimestamp` | Chuỗi ISO UTC có 6 chữ số phần giây lấy từ DB, cùng mốc ghi với `occurredAt`. |
+| `originalDeadline` | `YYYY-MM-DD` hoặc `null`, từ `beforeState.dueDate`. |
+| `estimatedHours` | Số hoặc `null`, từ `beforeState.estimatedHours`. |
+| `weekStart` | `YYYY-MM-DD`, ngày đầu tuần Việt Nam tại mốc ghi. |
+
+Trạng thái trước giao nằm ở `beforeState` cùng event. Revision trước giao là `workflowRevision - 1`. Nguồn được ghi ở cột `provenance = SYNTHETIC_TASK_WRITER_V1`. Feature phục vụ inference thuộc provenance trước Apply. [Kiểu dữ liệu](../../../backend/src/tasks/task-workflow-event.entity.ts) · [Task Journal](../../../backend/src/tasks/task-workflow-journal.ts)
+
+`inferenceProvenance` lưu `{ decisionId, allocationId, origin }` hoặc `null`. Giới hạn JSON UTF-8 là 4096 byte. `origin` là ngữ cảnh từ Evidence v3 đã xác minh (`version: ai-task-origin-v1`, `source: ML`) với feature pre-Apply, model version, schema version, artifact digest và probability. Writer kiểm liên kết Allocation cùng Project và tuần khớp Task, revision trước giao, Employee, Skill và giờ exact. Liên kết thiếu, mơ hồ, sai hoặc vượt giới hạn giữ `null`. [Kiểu AI origin](../../../backend/src/projects/ai-task-origin.ts)
 
 ## Projection label v1
 

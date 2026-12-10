@@ -17,10 +17,10 @@ Một bảng InnoDB `task_workflow_events` append-only dùng cho chuyển trạn
 | TaskWorkflowEvent.occurredAt | DATETIME(6) UTC, NOT NULL, lấy từ DB trong giao dịch. Cùng timestamp có thứ tự revision. Đây là lúc ghi sự kiện trong transaction, không phải timestamp COMMIT. |
 | TaskWorkflowEvent.beforeState | JSON object NOT NULL theo schema v1, chỉ gồm `assigneeEmployeeId: UUID/null, status: TODO/IN_PROGRESS/BLOCKED/DONE, dueDate: YYYY-MM-DD/null, estimatedHours: finite number/null`. Fact legacy giữ số hữu hạn dù ngoài điều kiện chấm; feature ML chỉ nhận estimate dương hợp lệ. |
 | TaskWorkflowEvent.afterState | JSON object NOT NULL, cùng shape. Ít nhất một field khác beforeState. |
-| TaskWorkflowEvent.assignmentSnapshot | JSON object nullable, chỉ hiện diện khi assignee đổi sang Employee khác non-null. Schema v1 ghi provenance, gốc deadline, thời gian, pre-state + revision và nguồn bối cảnh. Feature unavailable được biểu diễn rõ, không bịa giá trị. |
-| TaskWorkflowEvent.inferenceProvenance | JSON object nullable, chỉ hiện diện trên event mở episode khi có một liên kết AI-origin đã xác minh. Lưu nguồn, version và tham chiếu đến pre-Apply snapshot có provenance; giá trị dự đoán chỉ khi ML thực sự chấm. |
+| TaskWorkflowEvent.assignmentSnapshot | JSON object nullable, chỉ lưu khi mở episode. Gồm `episodeId`, `assignmentTimestamp`, `originalDeadline`, `estimatedHours` và `weekStart`. Dùng `beforeState` và `workflowRevision - 1` để lấy trạng thái và revision trước giao. |
+| TaskWorkflowEvent.inferenceProvenance | JSON object nullable, tối đa 4096 byte UTF-8. Event mở episode có liên kết duy nhất đã xác minh lưu `{ decisionId, allocationId, origin }`. `origin` chứa ngữ cảnh inference ML trước Apply. |
 
-Cột before/after không chứa title, displayName, email, actor token hoặc secret. `assignmentSnapshot` chỉ chứa identity cần tham chiếu nội bộ, deadline gốc, thông tin quan sát và feature phục vụ mục đích được duyệt. Giới hạn payload, ACL và state transition mô tả ở [Outcome contract](contracts/outcome-collection.md).
+Cột before/after không chứa title, displayName, email, actor token hoặc secret. Cột `provenance` nhận `SYNTHETIC_TASK_WRITER_V1`. Kiểu snapshot, giới hạn provenance, ACL và state transition được mô tả ở [Outcome contract](contracts/outcome-collection.md).
 
 ## DecisionAvailabilityEvidence
 

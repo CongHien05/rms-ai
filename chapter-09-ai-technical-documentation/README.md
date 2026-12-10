@@ -413,3 +413,7 @@ D013-08 cho phép Evidence v3, migration additive và journal Task theo revision
 ### Milestone 013 — Final Gate 3 candidate (2026-12-10)
 
 D013-09 chốt desktop-first và đóng phần nghiệm thu còn lại. Codex giữ artifact A-forest và protocol đã khóa, xác minh Evidence v3, Skill–Week legacy, journal và rollback trên MariaDB cô lập. **GATE 3 PASS — READY FOR TECHNICAL LEAD FINAL APPROVAL.** Real-data release NO-GO. [Release candidate](../specs/013-ml-resource-recommendation/release-candidate-notes.md) · [Final Acceptance Report](../specs/013-ml-resource-recommendation/final-acceptance-report.md)
+
+### Milestone 013 — Final Review Remediation
+
+Theo hai finding của Final Review, Codex đồng bộ Outcome Snapshot contract với JSON đã commit và bổ sung kiểm hạn phiên trong Decision/Apply trước commit. Model A-forest giữ checksum đã duyệt. Chờ Technical Lead xác nhận bản sửa trên PR #38. [Outcome contract](../specs/013-ml-resource-recommendation/contracts/outcome-collection.md) · [Kết quả kiểm chứng](../specs/013-ml-resource-recommendation/final-acceptance-report.md#final-review-remediation--pr-38)

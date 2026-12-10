@@ -66,3 +66,7 @@ Converge sau implementation kiểm lại cả 23 AC theo artifact và code, 16 A
 ## Pre-release audit
 
 Analyze và Converge đối chiếu 23 AC, 16 AT, 27 task và 9 citation field trên hồ sơ D013-09. Không có extension hooks. Phần hướng dẫn tái lập đã bổ sung cách khởi tạo datadir MariaDB mới. Fixture Chrome kiểm biến thiên đầu vào trong cùng W0 kể cả Chủ nhật. Trên checkout độc lập từ baseline, hai runner MariaDB mới và Chrome desktop đều PASS, 413 ca hồi quy PASS, build/lint PASS, Recommendation 18/18 và Risk 3/3. Không còn việc implementation trong phạm vi ứng viên synthetic, không thêm task Convergence. Project Owner duyệt trước thao tác Git tiếp theo.
+
+## Final Review Remediation — PR #38
+
+Analyze đối chiếu code và hợp đồng ở mốc `63600b1`. P1 là thiếu kiểm phiên sau khi chờ khóa và tại commit trong Decision/Apply. P2 là shape snapshot trong tài liệu lệch với journal đang lưu. Converge thêm T028 và T029 để truy vết hai finding về AT-013-02/09/10/14/15. Giữ D013-09, dữ liệu synthetic và model đã khóa. [Kết quả kiểm chứng](final-acceptance-report.md#final-review-remediation--pr-38)

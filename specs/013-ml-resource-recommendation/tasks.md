@@ -84,3 +84,8 @@
 
 - [X] T026 Kiểm timeline MariaDB với quan sát trạng thái đã commit ở hai phía cutoff, gồm giao dịch có khả năng băng qua cutoff, mất phiên/rollover khi giao và episode legacy thiếu bằng chứng. Truy vết AT-013-14/15, AC-013-17/18/19, T004/T020 (partial).
 - [X] T027 Hoàn thiện các lát cắt runtime còn mở về P0 eligibility, cold-start/unknown, stale UI và giao việc W+1/DEV disabled, rồi đối chiếu Q6. Truy vết AT-013-03/05/06/07/11, T020/T021 (partial).
+
+## Phase 8: Convergence
+
+- [X] T028 Kiểm phiên Decision/Apply trong transaction và trước commit, giữ replay và rollback toàn bộ khi phiên hết hạn. Chứng minh trên MariaDB synthetic sau chờ khóa và sau DML bằng kết nối đọc độc lập. Truy vết PR #38 P1, AC-013-02/11/12/23, AT-013-02/09/10 (partial).
+- [X] T029 Đồng bộ Outcome Snapshot và `inferenceProvenance` với journal đang lưu. Kiểm JSON committed của Assignment và các trạng thái cutoff hiện hành. Truy vết PR #38 P2, AC-013-17/18/19, AT-013-14/15 (contradicts).

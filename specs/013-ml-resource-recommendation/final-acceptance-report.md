@@ -123,3 +123,16 @@ Nhánh `codex/013-ml-resource-recommendation`, HEAD, local main và origin/main 
 ## Giới hạn và quyết định phát hành
 
 Set A dùng 5 đặc trưng sẵn có. Cold fixture có dữ liệu chứng minh tại thời điểm test, lịch sử thiếu độ phủ của ứng viên runtime tiếp tục dùng `UNKNOWN`. Demo khóa W0, Skill và giờ trọn Task. Không lập lịch thu quan sát cutoff, export hoặc thu outcome dữ liệu thật. Mobile/tablet ngoài phạm vi D013-09. Real-data release **NO-GO**. **GATE 3 PASS — READY FOR TECHNICAL LEAD FINAL APPROVAL.**
+
+## Final Review Remediation — PR #38
+
+Ngày 2026-12-10. Kiểm lại ứng viên trên nền commit `63600b1` theo T028/T029. **16/16 AT PASS**, 23/23 AC có truy vết, **Q6 PASS** trong phạm vi synthetic demo. Kết luận Q6 dựa trên bằng chứng Q1–Q5 đã khóa, checksum, parity và hai runner runtime chạy lại sau sửa.
+
+| Finding | Kết quả kiểm chứng |
+| --- | --- |
+| P1 · Decision/Apply session expiry | Sáu ca MariaDB trả `401 UNAUTHENTICATED` và quan sát được `ROLLBACK`. Decision kiểm lúc chờ khóa Project, sau khi ghi Decision/evidence và khi replay. Apply kiểm khi replay và sau DML của cả nhánh APPLIED lẫn FAILED. Reader độc lập xác nhận digest của sáu bảng nghiệp vụ giữ nguyên. Phiên hợp lệ ghi và replay được một kết quả đã commit. Ca rollover giữ phiên fixture còn hạn để kiểm riêng bất biến W0 và vẫn trả `409 STALE_ALLOCATION` sau DML. |
+| P2 · Outcome Snapshot | Các ca MariaDB đọc JSON đã commit cho ASSIGNED/REASSIGNED, đối chiếu năm trường snapshot, timestamp UTC, `beforeState` và provenance pre-Apply. Các event không mở episode có snapshot/provenance null. Chạy lại phép chiếu cutoff trên reader autocommit, gồm ca transaction băng qua cutoff vẫn `UNKNOWN`. |
+
+Targeted 24/24 PASS, gồm 15 HTTP Decision/Apply và 9 unit cho Decision evidence/Outcome Projection. Full regression **413 PASS, 0 FAIL, 0 SKIP** gồm backend 228 unit + 66 HTTP E2E với FastAPI thật, frontend 84 và AI Service 35. Build/lint backend và frontend PASS. Recommendation **18/18** và Risk **3/3** so với baseline trước Milestone 013.
+
+Hai runner [Quickstart](quickstart.md#runner-gate-3) PASS trên Node 24.22.3 và MariaDB 10.4.32. Schema synthetic `rms_ai_showcase_008_013_508a923fb32f` cho MariaDB và `rms_ai_showcase_008_013_09a047c990f4` cho Chrome 158 tại 1366×768, 1440×900, 1920×1080. JSON bằng chứng của từng runner nằm trong `.local/rms013-gate3/evidence/{mariadb,chrome}/result.json` trên máy kiểm thử. [Checklist](checklists/acceptance.md#kiểm-tra-bổ-sung-cho-pr-38)

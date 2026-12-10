@@ -15,9 +15,10 @@ export function readStoredOrigin(value: unknown): unknown {
   }
 }
 
-export async function lockAiAccounts(manager: EntityManager, actor: string, subject: string, principal?: Principal) {
+export async function lockPmWriteContext(manager: EntityManager, principal: Principal, subject?: string) {
+  const actor = principal.accountId;
   const accounts = new Map<string, UserAccount | undefined>();
-  for (const id of [...new Set([actor, subject])].sort()) {
+  for (const id of [...new Set(subject ? [actor, subject] : [actor])].sort()) {
     const [account] = await manager.query(
       'SELECT id, role, disabledAt, employeeId FROM user_accounts WHERE id = ? LOCK IN SHARE MODE', [id],
     ) as UserAccount[];
@@ -26,13 +27,16 @@ export async function lockAiAccounts(manager: EntityManager, actor: string, subj
   const pm = accounts.get(actor);
   if (!pm || pm.disabledAt) throw unauthenticated();
   if (pm.role !== 'PM') throw forbidden();
-  if (principal) {
-    const [session] = await manager.query(
-      'SELECT accountId, expiresAt FROM auth_sessions WHERE tokenDigest = ? LOCK IN SHARE MODE', [principal.tokenDigest],
-    ) as { accountId: string; expiresAt: Date }[];
-    if (!session || session.accountId !== actor || session.expiresAt <= new Date()) throw unauthenticated();
-  }
-  return accounts.get(subject);
+  const [session] = await manager.query(
+    'SELECT accountId, expiresAt FROM auth_sessions WHERE tokenDigest = ? LOCK IN SHARE MODE', [principal.tokenDigest],
+  ) as { accountId: string; expiresAt: Date }[];
+  if (!session || session.accountId !== actor) throw unauthenticated();
+  // The row lock prevents session mutation, but time can pass while acquiring locks or writing.
+  const assertSessionActive = () => {
+    if (session.expiresAt <= new Date()) throw unauthenticated();
+  };
+  assertSessionActive();
+  return { dev: subject ? accounts.get(subject) : undefined, assertSessionActive };
 }
 
 export async function lockFreshAiTask(manager: EntityManager, origin: AiTaskOrigin, dev?: UserAccount) {

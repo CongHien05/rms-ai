@@ -76,6 +76,7 @@ export async function openAuthApp(
   const decisionManager = {
     async query(sql: string, [id, ids]: [string, string[]?]) {
       if (sql.includes('FROM user_accounts')) return [fixture.accounts.get(id)].filter(Boolean);
+      if (sql.includes('FROM auth_sessions')) return [fixture.sessions.get(id)].filter(Boolean);
       if (sql.includes('FROM projects')) return [projects.get(id)].filter(Boolean);
       if (sql.includes('FROM employees e')) {
         const repo = decisionRepository?.(EmployeeAvailability) as { findOneBy: (input: unknown) => Promise<EmployeeAvailability | null> } | undefined;

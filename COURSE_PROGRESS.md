@@ -356,3 +356,7 @@ D013-09 chốt desktop-first. MariaDB synthetic và Chrome đạt 16/16 AT, Q6 P
 ### Pre-release audit 013 (2026-12-10)
 
 **READY TO COMMIT**, chờ Project Owner duyệt. Audit tái lập ứng viên từ checkout sạch bằng hai datadir MariaDB mới, chạy lại 413 test, build/lint và Chrome desktop. Recommendation 18/18 và Risk 3/3. Scope giữ desktop-first, synthetic demo và real-data release NO-GO. [Final Acceptance Report](specs/013-ml-resource-recommendation/final-acceptance-report.md) · [Merge và recovery](specs/013-ml-resource-recommendation/release-candidate-notes.md#merge-và-recovery-đề-xuất)
+
+### Final Review Remediation PR #38 (2026-12-10)
+
+Project Owner giao xử lý P1 hết phiên Decision/Apply và P2 Outcome Snapshot. Bản sửa đạt targeted, full regression và runtime trên MariaDB synthetic/Chrome desktop. Giữ 16/16 AT PASS, 23/23 AC có truy vết và Q6 PASS. Real-data release **NO-GO**. Chờ Technical Lead review PR #38. [Kết quả kiểm chứng](specs/013-ml-resource-recommendation/final-acceptance-report.md#final-review-remediation--pr-38)

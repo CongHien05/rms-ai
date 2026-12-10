@@ -10,7 +10,7 @@
 | --- | --- |
 | Tạo bảng `task_workflow_events` | FK `taskId` tới `tasks.id` dùng chính xác kiểu/collation runtime, RESTRICT thay vì cascade. Khóa chính `(taskId, workflowRevision)` với revision INT UNSIGNED >0. `occurredAt` DATETIME(6) UTC, index thời gian phục vụ audit/reconciliation có giới hạn. |
 | Cột facts | `beforeState` và `afterState` JSON NOT NULL, strict typed với assignee, status, deadline và estimate hiện có. Snapshot model không dùng định danh cá nhân làm input. |
-| Cột semantics | `assignmentSnapshot` và `inferenceProvenance` JSON nullable. Snapshot chỉ khi assignee đổi sang non-null. Giữ version, provenance, preAssignment revision, preApply feature lineage khi có một nguồn xác thực duy nhất. |
+| Cột semantics | `assignmentSnapshot` và `inferenceProvenance` JSON nullable. Snapshot mở episode có năm trường theo [contract hiện hành](contracts/outcome-collection.md#snapshot-và-provenance). Revision trước giao lấy từ revision event trừ một. Feature trước Apply nằm trong `inferenceProvenance.origin` khi xác minh được liên kết duy nhất. |
 | Bảng evidence | Cột `taskContext` JSON nullable strict `ai-task-origin-v1` với kích thước bounded. Row v1/v2 giữ null. Việc thêm cột và enable v3 độc lập với quyền mở logging thật. |
 
 Bảng và cột được tạo trước khi bật writers nếu được duyệt. Các Task cũ vẫn đọc và sửa với cùng schema. Không backfill timestamp hay outcome cho Task DONE cũ. Bật journal trên demo xác minh synthetic trước. Khi phải rollout writers, tránh hai binary ghi xen kẽ nếu muốn quan sát đủ. Ghi mốc rollout và watermark. Snapshot thật chưa đưa vào training cho đến khi review policy và chất lượng dữ liệu.

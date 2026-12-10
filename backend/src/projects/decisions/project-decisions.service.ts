@@ -14,7 +14,7 @@ import { ProjectAllocation } from '../allocations/project-allocation.entity.js';
 import { calculateExactImpact } from '../project-hours.js';
 import { decisionKey, decisionReferenceDigest, matchesDecisionReference, verifyDecisionEvidence } from '../decision-context.js';
 import { closedLoopDemo, originFresh, type AiTaskOrigin } from '../ai-task-origin.js';
-import { hasAiAllocationConflict, lockAiAccounts, lockFreshAiTask, matchesAiCapacity } from '../ai-task-write-context.js';
+import { hasAiAllocationConflict, lockPmWriteContext, lockFreshAiTask, matchesAiCapacity } from '../ai-task-write-context.js';
 import { ProjectsService } from '../projects.service.js';
 import type { ProjectDecisionHistoryDto } from './dto/project-decision-history.dto.js';
 import type { ProjectDecisionDto } from './dto/project-decision.dto.js';
@@ -57,13 +57,13 @@ export class ProjectDecisionsService {
     private readonly availability: RemainingAvailabilityService,
   ) {}
 
-  async record(projectId: string, pmAccountId: string, input: ProjectDecisionDto, principal?: Principal) {
+  async record(projectId: string, input: ProjectDecisionDto, principal: Principal) {
     try {
-      return await this.recordTransaction(projectId, pmAccountId, input, false, principal);
+      return await this.recordTransaction(projectId, input, false, principal);
     } catch (error) {
       if (duplicate(error)) {
         try {
-          return await this.recordTransaction(projectId, pmAccountId, input, true, principal);
+          return await this.recordTransaction(projectId, input, true, principal);
         } catch (reconciliationError) {
           if (reconciliationError instanceof HttpException) throw reconciliationError;
           throw unavailable();
@@ -115,26 +115,23 @@ export class ProjectDecisionsService {
     }
   }
 
-  private recordTransaction(projectId: string, pmAccountId: string, input: ProjectDecisionDto,
-    reconcile: boolean, principal?: Principal) {
+  private recordTransaction(projectId: string, input: ProjectDecisionDto, reconcile: boolean, principal: Principal) {
+    const pmAccountId = principal.accountId;
     const key = decisionKey();
     const verified = key && verifyDecisionEvidence(key, input.simulationToken);
     const origin = !reconcile && verified && verified.simulationId === input.simulationId &&
       verified.pmAccountId === pmAccountId && verified.projectId === projectId ? verified.taskContext : undefined;
     return this.database.transaction('READ COMMITTED', async (manager) => {
-      let dev: UserAccount | undefined;
-      if (origin) {
-        dev = await lockAiAccounts(manager, pmAccountId, origin.devAccountId, principal);
-        await this.projects.requireOwned(projectId, pmAccountId, { manager, lock: 'pessimistic_write' });
-      } else {
-        await this.authorize(manager, projectId, pmAccountId, 'pessimistic_write');
-      }
+      const { dev, assertSessionActive } = await lockPmWriteContext(manager, principal, origin?.devAccountId);
+      await this.projects.requireOwned(projectId, pmAccountId, { manager, lock: 'pessimistic_write' });
+      assertSessionActive();
       const repository = manager.getRepository(PMDecision);
       const existing = await repository.createQueryBuilder('decision')
         .addSelect('decision.referenceDigest')
         .where('decision.projectId = :projectId AND decision.simulationId = :simulationId', {
           projectId, simulationId: input.simulationId,
         }).getOne();
+      assertSessionActive();
       if (existing) {
         if (existing.pmAccountId !== pmAccountId) throw forbidden();
         if (!matchesDecisionReference(input.simulationToken, existing.referenceDigest)) throw invalidEvidence();
@@ -156,6 +153,7 @@ export class ProjectDecisionsService {
       }
       await this.requireFresh(manager, claims.snapshot,
         claims.snapshotExact?.availableHoursExact ?? decimalText(decimalFromNumber(claims.snapshot.availableHours)), origin);
+      assertSessionActive();
 
       const row = {
         id: randomUUID(), simulationId: claims.simulationId, projectId, pmAccountId,
@@ -172,6 +170,7 @@ export class ProjectDecisionsService {
           decisionId: row.id, semantics: remainingSemantics, ...claims.snapshotExact,
         });
       }
+      assertSessionActive();
       if (origin && !originFresh(origin)) throw staleSimulation();
       return { created: true, decision: response(row) };
     });

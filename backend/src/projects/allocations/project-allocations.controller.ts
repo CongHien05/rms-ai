@@ -18,7 +18,7 @@ export class ProjectAllocationsController {
     @Body(ApplyAllocationBodyPipe) _body: undefined,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.allocations.apply(projectId.toLowerCase(), decisionId.toLowerCase(), account.accountId, account);
+    const result = await this.allocations.apply(projectId.toLowerCase(), decisionId.toLowerCase(), account);
     response.status(result.created ? 201 : 200);
     return result.allocation;
   }

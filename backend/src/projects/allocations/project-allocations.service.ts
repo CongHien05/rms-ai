@@ -14,7 +14,7 @@ import { RemainingAvailabilityService } from '../../employees/remaining-availabi
 import { aiRemainingSemantics, DecisionAvailabilityEvidence, remainingSemantics } from '../decisions/decision-availability-evidence.entity.js';
 import { closedLoopDemo, originFresh, type AiTaskOrigin } from '../ai-task-origin.js';
 import {
-  hasAiAllocationConflict, lockAiAccounts, lockFreshAiTask, matchesAiCapacity, originMatchesDecision, readStoredOrigin,
+  hasAiAllocationConflict, lockPmWriteContext, lockFreshAiTask, matchesAiCapacity, originMatchesDecision, readStoredOrigin,
 } from '../ai-task-write-context.js';
 import { PMDecision } from '../decisions/pm-decision.entity.js';
 import { ProjectsService } from '../projects.service.js';
@@ -59,7 +59,8 @@ export class ProjectAllocationsService {
     private readonly availability: RemainingAvailabilityService,
   ) {}
 
-  async apply(projectId: string, decisionId: string, actor: string, principal?: Principal) {
+  async apply(projectId: string, decisionId: string, principal: Principal) {
+    const actor = principal.accountId;
     const runner = this.database.createQueryRunner('master');
     let commitStarted = false;
     let confirmedFailure: ApplicationFailureCode | undefined;
@@ -70,27 +71,26 @@ export class ProjectAllocationsService {
       const demo = closedLoopDemo(this.database.options);
       // Scoped non-locking discovery only. The protected evidence below is authoritative.
       const subject = demo ? await this.findSubject(manager, projectId, decisionId, actor) : undefined;
-      let dev: UserAccount | undefined;
-      if (subject) {
-        dev = await lockAiAccounts(manager, actor, subject, principal);
-        await this.requireProject(manager, projectId, actor, 'pessimistic_write');
-      } else {
-        await this.authorize(manager, projectId, actor, 'pessimistic_write');
-      }
+      const { dev, assertSessionActive } = await lockPmWriteContext(manager, principal, subject);
+      await this.requireProject(manager, projectId, actor, 'pessimistic_write');
+      assertSessionActive();
       const decision = await this.decision(manager, projectId, decisionId);
       const existing = await this.allocation(manager, projectId, decisionId);
       if (existing) {
+        assertSessionActive();
         await runner.commitTransaction();
         return { created: false, allocation: allocationResponse(existing, decision) };
       }
 
       const eligibility = await this.checkEligibility(manager, decision, actor, demo, dev, subject);
+      assertSessionActive();
       if ('code' in eligibility) {
         confirmedFailure = eligibility.code;
         await manager.getRepository(ApplicationResult).insert({
           id: randomUUID(), decisionId, actorAccountId: actor, outcome: 'FAILED',
           code: confirmedFailure, allocationId: null, occurredAt: new Date(),
         });
+        assertSessionActive();
         await runner.commitTransaction();
         throw businessFailure(confirmedFailure);
       }
@@ -107,18 +107,19 @@ export class ProjectAllocationsService {
         id: randomUUID(), decisionId, actorAccountId: actor, outcome: 'APPLIED',
         code: null, allocationId: row.id, occurredAt: row.appliedAt,
       });
+      assertSessionActive();
       if (eligibility.origin && !originFresh(eligibility.origin)) throw businessFailure('STALE_ALLOCATION');
       commitStarted = true;
       await runner.commitTransaction();
       return { created: true, allocation: allocationResponse(row, decision) };
     } catch (error) {
       if (runner.isTransactionActive) await runner.rollbackTransaction().catch(() => undefined);
-      if (confirmedFailure) throw businessFailure(confirmedFailure);
       if (error instanceof HttpException) throw error;
+      if (confirmedFailure) throw businessFailure(confirmedFailure);
       if (!commitStarted && error instanceof QueryFailedError &&
           'errno' in error.driverError && error.driverError.errno === 1062) {
         await runner.release();
-        const saved = await this.reconcile(projectId, decisionId, actor);
+        const saved = await this.reconcile(projectId, decisionId, actor, principal);
         if (saved.status === 'APPLIED') return { created: false, allocation: saved };
       }
       throw temporarilyUnavailable(commitStarted);
@@ -127,15 +128,25 @@ export class ProjectAllocationsService {
     }
   }
 
-  async reconcile(projectId: string, decisionId: string, actor: string) {
+  async reconcile(projectId: string, decisionId: string, actor: string, principal?: Principal) {
     return this.read(async (manager) => {
-      await this.authorize(manager, projectId, actor, 'pessimistic_read');
+      const session = principal && await lockPmWriteContext(manager, principal);
+      if (session) {
+        await this.requireProject(manager, projectId, actor, 'pessimistic_read');
+        session.assertSessionActive();
+      } else {
+        await this.authorize(manager, projectId, actor, 'pessimistic_read');
+      }
       const decision = await this.decision(manager, projectId, decisionId);
       const existing = await this.allocation(manager, projectId, decisionId);
-      if (existing) return allocationResponse(existing, decision);
+      if (existing) {
+        session?.assertSessionActive();
+        return allocationResponse(existing, decision);
+      }
       const latest = await manager.getRepository(ApplicationResult).findOne({
         where: { decisionId, outcome: 'FAILED' }, order: { occurredAt: 'DESC', id: 'DESC' },
       });
+      session?.assertSessionActive();
       return {
         decisionId, status: 'NOT_APPLIED' as const,
         latestFailure: latest ? { code: latest.code, occurredAt: latest.occurredAt } : null,
