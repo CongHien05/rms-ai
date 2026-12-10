@@ -8,7 +8,8 @@ export type SimulationInput = {
   requiredHours: number
   supportHours: number
   supportHoursExact?: string
-  recommendationContext: string
+  recommendationContext?: string
+  aiSelection?: { receipt: string; remainingHoursExact: string; expiresAt: string }
 }
 
 export type Impact = {
@@ -30,11 +31,11 @@ export type SimulationState =
 type SendSimulation = (input: SimulationInput, runId: string, signal: AbortSignal) => Promise<Response>
 
 function sendSimulation(input: SimulationInput, runId: string, signal: AbortSignal) {
-  const { projectId, ...scenario } = input
-  return apiFetch(`/api/projects/${projectId}/simulations`, {
+  const { projectId, aiSelection, ...scenario } = input
+  return apiFetch(`/api/projects/${projectId}/${aiSelection ? 'ai-task-recommendations/what-if' : 'simulations'}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ runId, scenario }),
+    body: JSON.stringify(aiSelection ? { runId, selectionReceipt: aiSelection.receipt } : { runId, scenario }),
     signal,
   })
 }
@@ -52,7 +53,7 @@ function readEvidence(body: unknown): DecisionEvidence | undefined {
   const { simulationId, simulationToken } = body.decisionEvidence
   if (typeof simulationId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(simulationId) ||
     typeof simulationToken !== 'string' || simulationToken.length > 4096 ||
-    !/^v[12]\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/.test(simulationToken)) return undefined
+    !/^v[123]\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/.test(simulationToken)) return undefined
   return { simulationId, simulationToken }
 }
 
@@ -126,6 +127,7 @@ export class SimulationRun {
     const attempt = { runId: crypto.randomUUID(), revision: this.revision, controller: new AbortController() }
     this.current = attempt
     const isCurrent = () => this.current === attempt && this.revision === attempt.revision
+    const expired = () => !!input.aiSelection && Date.parse(input.aiSelection.expiresAt) <= Date.now()
     publish({ status: 'loading' })
 
     const { signal } = attempt.controller
@@ -141,22 +143,31 @@ export class SimulationRun {
     }
 
     try {
+      if (expired()) {
+        publish({ status: 'stale' })
+        return
+      }
       const { response, body } = await Promise.race([readResponse(), cancelled])
       if (!isCurrent()) return
+      if (expired() || (input.aiSelection && response.status === 409)) {
+        publish({ status: 'stale' })
+        return
+      }
       if (!response.ok) {
         publish(failureFor(response.status, body))
         return
       }
       const parsed = readImpact(body, input, attempt.runId)
       const evidence = parsed ? readEvidence(body) : undefined
-      if (!parsed || !isRecord(body)) {
+      const isV3 = evidence?.simulationToken.startsWith('v3.') === true
+      if (!parsed || !isRecord(body) || Boolean(input.aiSelection) !== isV3) {
         publish(unavailable)
         return
       }
       const needsExact = body.snapshotExact !== undefined || body.expectedImpactExact !== undefined ||
-        evidence?.simulationToken.startsWith('v2.') || input.supportHoursExact !== undefined
+        isV3 || evidence?.simulationToken.startsWith('v2.') || input.supportHoursExact !== undefined
       const exact = needsExact ? readExactImpact(body, input, parsed.impact) : undefined
-      publish(needsExact && !exact ? unavailable : {
+      publish((needsExact && !exact) || (input.aiSelection && exact?.availableHoursBeforeExact !== input.aiSelection.remainingHoursExact) ? unavailable : {
         status: 'success', ...parsed, ...(evidence ? { evidence } : {}), ...exact,
       })
     } catch {

@@ -82,6 +82,25 @@ test('checks exact support even when another decimal projects to the same JSON n
   }
 })
 
+test('requires v3 and the signed availability projection for an AI handoff', async () => {
+  const run = new SimulationRun()
+  const input = { ...scenario, supportHoursExact: '8e0', aiSelection: {
+    receipt: 'selection', remainingHoursExact: '125e-1', expiresAt: new Date(Date.now() + 60_000).toISOString(),
+  } }
+  for (const [version, available, expected] of [['v3', '125e-1', 'success'], ['v2', '125e-1', 'error'], ['v3', '13e0', 'error']]) {
+    let observed
+    await run.execute(input, state => { observed = state }, async (value, id) => {
+      const body = await success(value, id).json()
+      return Response.json({ ...body,
+        decisionEvidence: { simulationId: crypto.randomUUID(), simulationToken: `${version}.eA.${'b'.repeat(43)}` },
+        snapshotExact: { availableHoursExact: available, supportHoursExact: '8e0' },
+        expectedImpactExact: { hypotheticalSupportHours: '8e0', remainingRequiredHours: '0', remainingAvailableHours: '45e-1' },
+      })
+    })
+    assert.equal(observed.status, expected)
+  }
+})
+
 test('classifies HTTP errors and retries with the same draft and a fresh runId', async () => {
   const run = new SimulationRun()
   const { send, calls } = controlledRequests()

@@ -320,6 +320,34 @@ select.task-status-select--done {
   margin-bottom: var(--space-4);
 }
 
+.ai-task-recommendation {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+.ai-task-recommendation__form {
+  display: grid;
+  gap: 12px;
+}
+
+.ai-task-recommendation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.ai-task-recommendation__table {
+  min-inline-size: 48rem;
+}
+
+.ai-task-recommendation__table details {
+  min-inline-size: 12rem;
+  overflow-wrap: normal;
+}
+
 .resource-filter-box {
   display: grid;
   gap: 16px;

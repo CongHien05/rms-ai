@@ -16,6 +16,9 @@ import { PasswordHasher } from '../../dist/auth/password.js';
 import { AvailabilityUpdateService } from '../../dist/employees/availability-update.service.js';
 import { getAvailabilityWeek } from '../../dist/employees/availability-week.js';
 import { ProjectAllocationsService } from '../../dist/projects/allocations/project-allocations.service.js';
+import { AiTaskRecommendationService } from '../../dist/projects/ai-task-recommendation.service.js';
+import { TaskWriter } from '../../dist/tasks/task-writer.service.js';
+import { TasksService } from '../../dist/tasks/tasks.service.js';
 
 export function start(file, args, cwd, env = process.env) {
   const child = spawn(file, args, { cwd, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -57,6 +60,17 @@ function instrument(app, useTestClock = false) {
     const allocations = app.get(ProjectAllocationsService);
     const apply = allocations.apply.bind(allocations);
     allocations.apply = (...args) => allocationClock.run(hooks.get(tagged.getStore())?.now, () => apply(...args));
+    const writer = app.get(TaskWriter);
+    const run = writer.run.bind(writer);
+    writer.run = (...args) => allocationClock.run(hooks.get(tagged.getStore())?.taskNow, () => run(...args));
+    const tasks = app.get(TasksService);
+    const assignmentWeek = tasks.currentWeekStart.bind(tasks);
+    tasks.currentWeekStart = () => hooks.get(tagged.getStore())?.assignmentWeek?.() ?? assignmentWeek();
+    const recommendation = app.get(AiTaskRecommendationService);
+    const rank = recommendation.rank.bind(recommendation);
+    const whatIf = recommendation.whatIf.bind(recommendation);
+    recommendation.rank = (...args) => allocationClock.run(hooks.get(tagged.getStore())?.rankingNow, () => rank(...args));
+    recommendation.whatIf = (...args) => allocationClock.run(hooks.get(tagged.getStore())?.rankingNow, () => whatIf(...args));
     globalThis.Date = class extends RealDate {
       constructor(...args) {
         const simulated = args.length ? undefined : allocationClock.getStore()?.();
@@ -110,7 +124,8 @@ function instrument(app, useTestClock = false) {
 
 export async function withRuntime(mode, scenario, options = {}) {
   const root = await realpath(resolve(options.root ?? process.env.RMS009_RUN_DIR ?? '.'));
-  assert.match(root.replaceAll('\\', '/'), /\/\.local\/(?:mvp009\/gate3-[a-z0-9]+|mvp010\/gate3-[a-z0-9-]+|mvp01[12]\/gate3)$/i);
+  assert.match(root.replaceAll('\\', '/'), /\/\.local\/(?:mvp009\/gate3-[a-z0-9]+|mvp010\/gate3-[a-z0-9-]+|mvp01[12]\/gate3|rms013-gate3)$/i);
+  if (options.gate3) assert.equal(root, await realpath(resolve('../.local/rms013-gate3')));
   const dbName = options.compatibility ? 'db-compat' : mode === 'chrome' ? 'db-chrome' : mode === 'migration' ? 'db-migration' : 'db';
   const datadir = await realpath(resolve(root, dbName));
   assert.equal(datadir, resolve(root, dbName));
@@ -125,7 +140,7 @@ export async function withRuntime(mode, scenario, options = {}) {
   const base = `http://${host}:${ports.api}`;
   const origin = `http://${host}:${ports.web}`;
   const risk = `http://${host}:${ports.risk}`;
-  const schema = `rms_ai_showcase_${options.root ? '008_010' : '008_009'}_${randomBytes(6).toString('hex')}`;
+  const schema = `rms_ai_showcase_${options.gate3 ? '008_013' : options.root ? '008_010' : '008_009'}_${randomBytes(6).toString('hex')}`;
   const secret = () => randomBytes(32).toString('base64url');
   const password = secret();
   const rootConfig = { host, port: ports.db, user: 'root', password: '', connectTimeout: 1800 };
@@ -158,7 +173,7 @@ export async function withRuntime(mode, scenario, options = {}) {
     const [[target]] = await db.query('SELECT DATABASE() AS name');
     assert.equal(target.name, schema);
     const run = (args, cwd = backendRoot) => execFileSync(process.execPath, args, { cwd, encoding: 'utf8', windowsHide: true });
-    const baselineSeed = await options.setup?.({ db, admin, user, run, schema, evidence, backendRoot, password });
+    const baselineSeed = await options.setup?.({ db, admin, user, run, schema, evidence, backendRoot, password, datadir });
     run(['node_modules/typeorm/cli.js', 'migration:run', '-d', 'dist/database/data-source.js', '--transaction', 'each']);
     const seed = baselineSeed ?? JSON.parse(run(['dist/database/seed-showcase.js', '--schema', schema]).trim());
     assert.equal(seed.schema, schema);

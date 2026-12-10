@@ -21,3 +21,9 @@ Milestone 012 kế thừa baseline 011 `527a20eb294881a7bf48517cfa0eb9f8783397b1
 | US-07, Project/Sprint/Task | Auth/RBAC theo 002. PM có workspace nghiệp vụ thật và lối vào bản minh họa. PM owner tạo Project/Sprint/Task, cập nhật kế hoạch và quản lý một assignee theo eligibility. V4 áp dụng trên workspace hiện hành. | [007](../../specs/007-mvp-finalization/spec.md) · [008](../../specs/008-professional-ui-ux/spec.md) · [010](../../specs/010-task-assignment-closed-loop/contracts/task-workflow-api.md) |
 
 Solver chỉ chạy từng tuần. Scheduled inference chưa hỗ trợ. Biến động Risk mô tả hai snapshot và điểm mô hình. Huấn luyện/hiệu chỉnh mô hình bằng dữ liệu thật thuộc Post-MVP. [Hồ sơ kiểm chứng](../../chapter-08-ai-software-testing/README.md).
+
+## Ứng viên synthetic demo 013
+
+D013-08 bổ sung US-013-01 cho xếp hạng trọn Task trong W0, US-013-02 cho What-if v3 và Apply riêng, US-013-03 cho journal theo revision và projection tại cutoff. AC-013-01…23 và 16 AT có bằng chứng riêng trong hồ sơ Gate 3. Tính năng thử nghiệm mặc định tắt. Việc phát hành và thu thập dữ liệu thật tiếp tục chờ phê duyệt. [Đặc tả 013](../../specs/013-ml-resource-recommendation/spec.md) · [Checklist](../../specs/013-ml-resource-recommendation/checklists/acceptance.md).
+
+Final Gate 3 kết thúc với 16/16 AT và Q6 PASS trong phạm vi synthetic desktop-first. Bảng truy vết AC-013-01…23 dẫn tới từng AT và kết quả runtime. [Truy vết Final Gate 3](../../specs/013-ml-resource-recommendation/final-acceptance-report.md#truy-vết-23-ac).

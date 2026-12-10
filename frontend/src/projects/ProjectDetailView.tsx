@@ -21,6 +21,7 @@ import { PageHeading } from '../layout/PageHeading'
 import { projectTabs, keyboardProjectTab, type ProjectTab } from './projectNavigation'
 import { SprintTasksWorkspace, type SprintSummaryItem } from './SprintTasksWorkspace'
 import { ProjectResourceRecommendations } from './ProjectResourceRecommendations'
+import { ProjectAiTaskRecommendations } from './ProjectAiTaskRecommendations'
 import { ProjectResourceOptimization } from './ProjectResourceOptimization'
 import { currentWeekStart } from './projectWeek'
 import type { Allocation } from './allocationRequest'
@@ -31,6 +32,7 @@ import './project-detail.css'
 
 type Project = { id: string; name: string }
 type ResourceMethod = 'recommendation' | 'optimization'
+type ResourceMode = ResourceMethod | 'ai-task'
 
 interface Props {
   readonly projectId: string
@@ -61,7 +63,7 @@ export function ProjectDetailView({
   const toast = useToast()
   const [tab, setTab] = useState<ProjectTab>(initialTab)
   const [historyOpened, setHistoryOpened] = useState(initialTab === 'history')
-  const [method, setMethod] = useState<ResourceMethod>('recommendation')
+  const [method, setMethod] = useState<ResourceMode>('recommendation')
   const [workflow, setWorkflow] = useState<ResourceMethod>('recommendation')
   const [overviewProgressTarget, setOverviewProgressTarget] = useState<HTMLDivElement | null>(null)
   const [recommendationTarget, setRecommendationTarget] = useState<HTMLDivElement | null>(null)
@@ -593,6 +595,10 @@ export function ProjectDetailView({
                 >
                   <Icon name="users" size={14} /> Đề xuất nhân sự (1 kỹ năng)
                 </button>
+                <button type="button" className="ui-segmented__item" aria-pressed={method === 'ai-task'}
+                  onClick={() => setMethod('ai-task')}>
+                  <Icon name="tasks" size={14} /> AI đề xuất nhân sự theo Task
+                </button>
                 <button
                   type="button"
                   className="ui-segmented__item"
@@ -606,6 +612,13 @@ export function ProjectDetailView({
                 </button>
               </div>
             </div>
+
+            {tab === 'resources' && method === 'ai-task' && (
+              <ProjectAiTaskRecommendations key={`${projectId}:${taskDataVersion}:${allocationRevision}`}
+                projectId={projectId} sprints={sprints}
+                onDecisionSaved={() => setHistoryRevision(value => value + 1)}
+                onShowHistory={() => openTab('history', true)} />
+            )}
 
             {recommendationsOpened && (
               <div hidden={method !== 'recommendation'}>

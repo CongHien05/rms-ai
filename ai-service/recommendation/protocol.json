@@ -1,0 +1,198 @@
+{
+  "id": "rms013-mlp0-v1",
+  "status": "PROVISIONAL RESEARCH CRITERIA",
+  "baseline": "4cd3f96fd330935644e86a08b264a7a5288b26db",
+  "datasetVersion": "rms013-synthetic-timeline-v1",
+  "seed": 130305,
+  "splitSpecs": {
+    "train": {
+      "projects": 220,
+      "tasksPerProject": 24,
+      "weekOffset": 0,
+      "seedOffset": 11
+    },
+    "tune": {
+      "projects": 55,
+      "tasksPerProject": 24,
+      "weekOffset": 12,
+      "seedOffset": 17
+    },
+    "calibration": {
+      "projects": 55,
+      "tasksPerProject": 24,
+      "weekOffset": 24,
+      "seedOffset": 23
+    },
+    "selection": {
+      "projects": 55,
+      "tasksPerProject": 24,
+      "weekOffset": 36,
+      "seedOffset": 29
+    },
+    "holdout": {
+      "projects": 80,
+      "tasksPerProject": 24,
+      "weekOffset": 48,
+      "seedOffset": 37
+    },
+    "cold": {
+      "projects": 65,
+      "tasksPerProject": 24,
+      "weekOffset": 60,
+      "seedOffset": 43
+    },
+    "stress": {
+      "projects": 80,
+      "tasksPerProject": 24,
+      "weekOffset": 72,
+      "seedOffset": 53
+    }
+  },
+  "generator": {
+    "knownEmployees": 240,
+    "coldEmployees": 160,
+    "stressEmployees": 160,
+    "poolSize": 9,
+    "skills": 6,
+    "weeksPerSplit": 6,
+    "startDate": "2025-01-06",
+    "baseInterrupt": 0.08,
+    "stressInterrupt": 0.15,
+    "baseProficiencyMissing": 0.09,
+    "stressProficiencyMissing": 0.26,
+    "baseHistoryMissing": 0.1,
+    "stressHistoryMissing": 0.25,
+    "censorRate": 0.035,
+    "unknownRate": 0.025,
+    "selectionNoise": 0.5,
+    "stressSelectionNoise": 0.75
+  },
+  "featureGroups": {
+    "A": [
+      "estimatedHours",
+      "daysUntilDeadline",
+      "remainingHours",
+      "workloadRatio",
+      "activeTaskCount"
+    ],
+    "expertise": [
+      "skillProficiency",
+      "relevantExperience"
+    ],
+    "history": [
+      "historicalOnTimeRate",
+      "historicalTaskCount"
+    ]
+  },
+  "models": {
+    "dummy": [
+      {}
+    ],
+    "logistic": [
+      {
+        "C": 0.1
+      },
+      {
+        "C": 1
+      },
+      {
+        "C": 10
+      }
+    ],
+    "tree": [
+      {
+        "max_depth": 4,
+        "min_samples_leaf": 30
+      },
+      {
+        "max_depth": 6,
+        "min_samples_leaf": 25
+      },
+      {
+        "max_depth": 8,
+        "min_samples_leaf": 20
+      }
+    ],
+    "forest": [
+      {
+        "n_estimators": 48,
+        "max_depth": 6,
+        "min_samples_leaf": 16
+      },
+      {
+        "n_estimators": 48,
+        "max_depth": 9,
+        "min_samples_leaf": 12
+      },
+      {
+        "n_estimators": 48,
+        "max_depth": 12,
+        "min_samples_leaf": 9
+      }
+    ]
+  },
+  "selection": {
+    "modelOrder": [
+      "logistic",
+      "tree",
+      "forest"
+    ],
+    "simplicityBrierTolerance": 0.001,
+    "calibrationMinImprovement": 0.001,
+    "thresholdGrid": [
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75
+    ],
+    "calibrationClip": 1e-8,
+    "ablationModel": "logistic"
+  },
+  "metrics": {
+    "bootstrapReplicates": 1000,
+    "bootstrapConfidence": 0.95,
+    "equalFrequencyBins": 10,
+    "importanceRepeats": 5
+  },
+  "gates": {
+    "Q1": {
+      "minimumProjects": 30,
+      "brierImprovementLowerBound": 0,
+      "aucLowerBound": 0.5
+    },
+    "Q2": {
+      "maxECE": 0.1
+    },
+    "Q3": {
+      "minimumEachClass": 100,
+      "maximumBrierDegradation": 0.02,
+      "minimumAUROC": 0.5
+    },
+    "Q4": {
+      "batchSizes": [
+        1,
+        32,
+        100
+      ],
+      "warmup": 10,
+      "repetitions": 200,
+      "p95MillisecondsAt100": 300,
+      "coldLoadSeconds": 2,
+      "maxArtifactBytes": 10485760
+    },
+    "Q5": {
+      "absoluteParityTolerance": 1e-8
+    },
+    "Q6": {
+      "isolatedBusinessChecksRequired": true,
+      "applicationAcceptanceRequiredForRelease": true
+    }
+  }
+}

@@ -17,7 +17,7 @@ export class ProjectDecisionsController {
     @Body() input: ProjectDecisionDto,
     @Res({ passthrough: true }) http: Response,
   ) {
-    const result = await this.decisions.record(projectId.toLowerCase(), account.accountId, input);
+    const result = await this.decisions.record(projectId.toLowerCase(), account.accountId, input, account);
     http.status(result.created ? 201 : 200);
     return result.decision;
   }

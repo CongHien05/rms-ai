@@ -4,14 +4,18 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, QueryFailedError, type EntityManager } from 'typeorm';
-import { forbidden, unauthenticated } from '../../auth/auth-policy.js';
+import { forbidden, unauthenticated, type Principal } from '../../auth/auth-policy.js';
 import type { UserAccount } from '../../auth/user-account.entity.js';
 import { EmployeeSkill } from '../../employee-skills/employee-skill.entity.js';
 import { getAvailabilityWeek } from '../../employees/availability-week.js';
 import { compareHours, parseDecimalHours, parsePositiveSupport } from '../../employees/decimal-hours.js';
 import { Employee } from '../../employees/employee.entity.js';
 import { RemainingAvailabilityService } from '../../employees/remaining-availability.service.js';
-import { DecisionAvailabilityEvidence, remainingSemantics } from '../decisions/decision-availability-evidence.entity.js';
+import { aiRemainingSemantics, DecisionAvailabilityEvidence, remainingSemantics } from '../decisions/decision-availability-evidence.entity.js';
+import { closedLoopDemo, originFresh, type AiTaskOrigin } from '../ai-task-origin.js';
+import {
+  hasAiAllocationConflict, lockAiAccounts, lockFreshAiTask, matchesAiCapacity, originMatchesDecision, readStoredOrigin,
+} from '../ai-task-write-context.js';
 import { PMDecision } from '../decisions/pm-decision.entity.js';
 import { ProjectsService } from '../projects.service.js';
 import { ApplicationResult, type ApplicationFailureCode } from './application-result.entity.js';
@@ -55,7 +59,7 @@ export class ProjectAllocationsService {
     private readonly availability: RemainingAvailabilityService,
   ) {}
 
-  async apply(projectId: string, decisionId: string, actor: string) {
+  async apply(projectId: string, decisionId: string, actor: string, principal?: Principal) {
     const runner = this.database.createQueryRunner('master');
     let commitStarted = false;
     let confirmedFailure: ApplicationFailureCode | undefined;
@@ -63,7 +67,16 @@ export class ProjectAllocationsService {
       await runner.connect();
       await runner.startTransaction('READ COMMITTED');
       const manager = runner.manager;
-      await this.authorize(manager, projectId, actor, 'pessimistic_write');
+      const demo = closedLoopDemo(this.database.options);
+      // Scoped non-locking discovery only. The protected evidence below is authoritative.
+      const subject = demo ? await this.findSubject(manager, projectId, decisionId, actor) : undefined;
+      let dev: UserAccount | undefined;
+      if (subject) {
+        dev = await lockAiAccounts(manager, actor, subject, principal);
+        await this.requireProject(manager, projectId, actor, 'pessimistic_write');
+      } else {
+        await this.authorize(manager, projectId, actor, 'pessimistic_write');
+      }
       const decision = await this.decision(manager, projectId, decisionId);
       const existing = await this.allocation(manager, projectId, decisionId);
       if (existing) {
@@ -71,7 +84,7 @@ export class ProjectAllocationsService {
         return { created: false, allocation: allocationResponse(existing, decision) };
       }
 
-      const eligibility = await this.checkEligibility(manager, decision);
+      const eligibility = await this.checkEligibility(manager, decision, actor, demo, dev, subject);
       if ('code' in eligibility) {
         confirmedFailure = eligibility.code;
         await manager.getRepository(ApplicationResult).insert({
@@ -88,10 +101,13 @@ export class ProjectAllocationsService {
         hoursExact: eligibility.hours, appliedByAccountId: actor, appliedAt: eligibility.appliedAt,
       });
       await manager.getRepository(ProjectAllocation).insert(row);
+      if (eligibility.origin) await manager.query('UPDATE project_allocations SET aiTaskId = ? WHERE id = ?',
+        [eligibility.origin.taskId, row.id]);
       await manager.getRepository(ApplicationResult).insert({
         id: randomUUID(), decisionId, actorAccountId: actor, outcome: 'APPLIED',
         code: null, allocationId: row.id, occurredAt: row.appliedAt,
       });
+      if (eligibility.origin && !originFresh(eligibility.origin)) throw businessFailure('STALE_ALLOCATION');
       commitStarted = true;
       await runner.commitTransaction();
       return { created: true, allocation: allocationResponse(row, decision) };
@@ -167,12 +183,27 @@ export class ProjectAllocationsService {
     ) as Pick<UserAccount, 'role' | 'disabledAt'>[];
     if (!account || account.disabledAt) throw unauthenticated();
     if (account.role !== 'PM') throw forbidden();
+    await this.requireProject(manager, projectId, actor, lock);
+  }
+
+  private async requireProject(manager: EntityManager, projectId: string, actor: string, lock: 'pessimistic_read' | 'pessimistic_write') {
     try {
       await this.projects.requireOwned(projectId, actor, { manager, lock });
     } catch (error) {
       if (error instanceof NotFoundException) throw this.notFound();
       throw error;
     }
+  }
+
+  private async findSubject(manager: EntityManager, projectId: string, decisionId: string, actor: string) {
+    const [row] = await manager.query(
+      `SELECT JSON_UNQUOTE(JSON_EXTRACT(e.taskContext, '$.devAccountId')) AS subject
+        FROM decision_availability_evidence e JOIN pm_decisions d ON d.id = e.decisionId
+        JOIN projects p ON p.id = d.projectId
+        WHERE d.id = ? AND d.projectId = ? AND p.pmAccountId = ? AND e.semantics = ?`,
+      [decisionId, projectId, actor, aiRemainingSemantics],
+    ) as { subject: string | null }[];
+    return row?.subject && /^[0-9a-f-]{36}$/.test(row.subject) ? row.subject : undefined;
   }
 
   private notFound() {
@@ -190,11 +221,24 @@ export class ProjectAllocationsService {
   }
 
   private async checkEligibility(
-    manager: EntityManager, decision: PMDecision,
-  ): Promise<{ code: ApplicationFailureCode } | { hours: string; appliedAt: Date }> {
+    manager: EntityManager, decision: PMDecision, actor: string, demo: boolean, dev?: UserAccount, subject?: string,
+  ): Promise<{ code: ApplicationFailureCode } | { hours: string; appliedAt: Date; origin?: AiTaskOrigin }> {
     if (decision.decision !== 'ACCEPT') return { code: 'DECISION_NOT_ACCEPTED' };
     const provenance = await manager.getRepository(DecisionAvailabilityEvidence).findOneBy({ decisionId: decision.id });
-    if (provenance?.semantics !== remainingSemantics) return { code: 'LEGACY_DECISION' };
+    if (!provenance || ![remainingSemantics, aiRemainingSemantics].includes(provenance.semantics)) {
+      return { code: 'LEGACY_DECISION' };
+    }
+    let origin: AiTaskOrigin | undefined;
+    if (provenance.semantics === aiRemainingSemantics) {
+      if (!demo || decision.pmAccountId !== actor) return { code: 'STALE_ALLOCATION' };
+      const [stored] = await manager.query(
+        'SELECT taskContext FROM decision_availability_evidence WHERE decisionId = ?', [decision.id],
+      ) as { taskContext: unknown }[];
+      const value = readStoredOrigin(stored?.taskContext);
+      if (!originMatchesDecision(value, decision.snapshot, decision.pmAccountId, provenance) ||
+          subject !== value.devAccountId || !await lockFreshAiTask(manager, value, dev)) return { code: 'STALE_ALLOCATION' };
+      origin = value;
+    }
     const { employeeId, skillId, weekStart } = decision.snapshot;
     const lock = { mode: 'pessimistic_write' } as const;
     if (weekStart < getAvailabilityWeek().weekStart) return { code: 'STALE_ALLOCATION' };
@@ -202,7 +246,9 @@ export class ProjectAllocationsService {
     if (!employee) return { code: 'STALE_ALLOCATION' };
     const skill = await manager.getRepository(EmployeeSkill).findOne({ where: { employeeId, skillId }, lock });
     if (!skill) return { code: 'STALE_ALLOCATION' };
-    const capacity = await this.availability.forEmployee(employeeId, weekStart, manager);
+    if (origin && await hasAiAllocationConflict(manager, origin)) return { code: 'STALE_ALLOCATION' };
+    const entry = origin ? await this.availability.entryForEmployee(employeeId, weekStart, manager) : undefined;
+    const capacity = origin ? entry?.capacity : await this.availability.forEmployee(employeeId, weekStart, manager);
     const appliedAt = new Date();
     if (weekStart < getAvailabilityWeek(appliedAt).weekStart) return { code: 'STALE_ALLOCATION' };
     if (!capacity || capacity.status === 'MISSING') return { code: 'AVAILABILITY_MISSING' };
@@ -211,7 +257,8 @@ export class ProjectAllocationsService {
     const support = parsePositiveSupport(provenance.supportHoursExact);
     if (!remaining || !support) throw temporarilyUnavailable(false);
     if (compareHours(support, remaining) > 0) return { code: 'INSUFFICIENT_AVAILABILITY' };
-    if (capacity.remainingHoursExact !== provenance.availableHoursExact) return { code: 'STALE_ALLOCATION' };
-    return { hours: provenance.supportHoursExact, appliedAt };
+    if (capacity.remainingHoursExact !== provenance.availableHoursExact ||
+        (origin && (!matchesAiCapacity(origin, entry) || !originFresh(origin, appliedAt)))) return { code: 'STALE_ALLOCATION' };
+    return { hours: provenance.supportHoursExact, appliedAt, origin };
   }
 }

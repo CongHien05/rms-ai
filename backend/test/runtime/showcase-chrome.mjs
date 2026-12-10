@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { start, stop, waitFor } from './hr-dev-workspace-runtime.mjs';
 
-export async function withChrome({ evidencePath, evidence, backendRoot, frontendRoot, ports, base, origin, risk, email, password }, scenario) {
+export async function withChrome({ evidencePath, evidence, backendRoot, frontendRoot, ports, base, origin, risk, email, password },
+  scenario, { viewports = [[1366, 768], [390, 844]] } = {}) {
   const frontRoot = frontendRoot ?? resolve(backendRoot, '../frontend');
   const aiRoot = resolve(process.env.RMS009_AI_ROOT ?? resolve(backendRoot, '../ai-service'));
   const python = process.env.RMS009_AI_PYTHON ?? resolve(aiRoot, '.venv/Scripts/python.exe');
@@ -100,7 +101,7 @@ export async function withChrome({ evidencePath, evidence, backendRoot, frontend
         document.querySelector('input[name=password]').value = secret;
       }, email(role), password);
       await click('Đăng nhập');
-      await visible('.role-code', role.split('-')[0].toUpperCase());
+      await visible('.role-code, .role-pill', role.split('-')[0].toUpperCase());
     }
     async function logout() {
       await by('.sidebar-logout');
@@ -108,11 +109,13 @@ export async function withChrome({ evidencePath, evidence, backendRoot, frontend
     }
     const resize = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     async function pair(name, selector) {
-      for (const [width, height] of [[1366,768],[390,844]]) {
+      for (const [width, height] of viewports) {
         await resize(width, height);
         await delay(180);
         await evaluate(s => { document.activeElement?.blur(); document.querySelector(s)?.scrollIntoView({ block: 'start' }); }, selector);
-        const sizes = await evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
+        const sizes = await evaluate(() => ({ viewport: innerWidth, height: innerHeight, content: document.documentElement.scrollWidth }));
+        assert.equal(sizes.viewport, width);
+        assert.equal(sizes.height, height);
         assert.ok(sizes.content <= sizes.viewport, `${name} ${JSON.stringify(sizes)}`);
         const png = await send('Page.captureScreenshot', { format: 'png' });
         const file = `${name}-${width}.png`;
@@ -142,7 +145,7 @@ export async function withChrome({ evidencePath, evidence, backendRoot, frontend
     const mainPage = await attach(tab.id);
     evidence.screenshots = [];
     await selectPage(mainPage);
-    return await scenario({ send, evaluate, visible, click, by, field, navigate, login, logout, pair, network,
+    return await scenario({ send, evaluate, visible, click, by, field, navigate, login, logout, pair, resize, network,
       exceptions, mainPage, newPage, selectPage, stopAi: () => stop(ai) });
   } finally {
     socket?.close();

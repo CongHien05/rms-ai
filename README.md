@@ -22,7 +22,7 @@ Trong các dự án phần mềm, quản lý tiến độ và phân bổ nhân s
 
 RMS-AI kết nối các bước đó trong một quy trình có thể kiểm tra và truy vết: **đánh giá rủi ro → đề xuất nguồn lực → tối ưu → mô phỏng What-if → quyết định → áp dụng → giao việc → theo dõi tiến độ.** AI hỗ trợ phân tích; quyền quyết định cuối cùng thuộc PM.
 
-Đây là đồ án học phần Xây dựng ứng dụng bằng AI end-to-end, phát triển theo Hybrid Spec-Driven Development (Hybrid SDD). Phạm vi MVP hiện hành đến milestone 012 — Multi-week Resource Planning.
+Đây là đồ án học phần Xây dựng ứng dụng bằng AI end-to-end, phát triển theo Hybrid Spec-Driven Development (Hybrid SDD). Phạm vi MVP đã phát hành đến milestone 012 — Multi-week Resource Planning. Milestone 013 là ứng viên synthetic demo desktop-first đang chờ Project Owner duyệt. [Final Acceptance Report](specs/013-ml-resource-recommendation/final-acceptance-report.md)
 
 ## Chức năng
 
@@ -31,6 +31,8 @@ RMS-AI kết nối các bước đó trong một quy trình có thể kiểm tra
 | **PM — Project Manager** | Portfolio, Project/Sprint/Task, đánh giá Risk và XAI, lịch sử và so sánh Risk, Recommendation, Optimization, What-if, ACCEPT/REJECT, Apply và Assignment. |
 | **HR — Human Resources** | Quản lý Employee, Skill, liên kết kỹ năng, khai báo quỹ giờ theo tuần, theo dõi capacity và phân bổ trên bốn tuần. |
 | **DEV — Developer** | Xem hồ sơ, kỹ năng, quỹ giờ, Allocation đã áp dụng và Task được giao; cập nhật trạng thái Task theo quyền. |
+
+Ứng viên 013 bổ sung xếp hạng DEV theo Task trong tuần Việt Nam hiện tại bằng Random Forest, giải thích điểm và chuyển sang What-if với Evidence v3. PM lưu quyết định, Apply và giao Task ở các bước riêng. Task journal và projection phục vụ kiểm chứng trên dữ liệu synthetic. Chế độ 013 mặc định tắt. Real-data release ở trạng thái **NO-GO**. [Điều kiện demo và giới hạn](specs/013-ml-resource-recommendation/release-candidate-notes.md)
 
 ### Luồng nghiệp vụ khép kín
 
@@ -84,7 +86,7 @@ flowchart LR
     FE -->|REST /api| BE["Backend · NestJS"]
     BE -->|TypeORM| DB[("MariaDB / MySQL")]
     BE -->|Internal HTTP| AI["AI Service · FastAPI"]
-    AI --> M["Logistic Regression artifacts"]
+    AI --> M["Risk Logistic Regression · Recommendation Random Forest"]
 ```
 
 | Thành phần | Công nghệ | Trách nhiệm |
@@ -121,7 +123,7 @@ rms-ai/
 ├── backend/           # NestJS / TypeORM / migrations / tests
 ├── ai-service/        # FastAPI / model artifacts / training / tests
 ├── scripts/showcase/  # Bộ seed Enterprise Showcase
-├── specs/             # Milestone 001–012, contracts, acceptance
+├── specs/             # Milestone 001–013, contracts, acceptance
 ├── .specify/          # Constitution và Spec Kit
 ├── .agents/           # Hỗ trợ quy trình phát triển
 ├── chapter-*/         # Tài liệu và minh chứng học phần
@@ -133,6 +135,8 @@ rms-ai/
 ## Chạy dự án
 
 Hướng dẫn dưới đây dành cho Windows PowerShell. Dùng Node.js 24 LTS (từ 24.15.0), Python 3.12, MariaDB và Chrome. Tham khảo [runbook Windows đầy đủ](chapter-09-ai-technical-documentation/docs/product-walkthrough.md#khởi-động-windows) trước khi migration hoặc seed.
+
+Các bước sau khởi động Showcase 012. Để thử ứng viên 013 từ checkout mới, dùng datadir MariaDB synthetic độc lập và hai runner tái lập. [Quickstart 013](specs/013-ml-resource-recommendation/quickstart.md#tái-lập-013-từ-checkout-mới)
 
 ### 1. Clone và cài đặt
 
@@ -232,6 +236,8 @@ Chạy các lệnh sau từ thư mục tương ứng:
 
 Kiểm thử MariaDB và Chrome cần môi trường cô lập như [Quickstart 012](specs/012-multi-week-resource-planning/quickstart.md). Xem [hồ sơ kiểm thử](chapter-08-ai-software-testing/README.md) và [checklist nghiệm thu](specs/012-multi-week-resource-planning/checklists/acceptance.md).
 
+Ứng viên 013 đạt 413 ca hồi quy, 16/16 AT và Q6 PASS trong synthetic demo. Chrome desktop kiểm 1366×768, 1440×900 và 1920×1080. [Final Acceptance Report](specs/013-ml-resource-recommendation/final-acceptance-report.md)
+
 ## Tài liệu
 
 ### Các milestone
@@ -244,6 +250,7 @@ Kiểm thử MariaDB và Chrome cần môi trường cô lập như [Quickstart 
 | [010](specs/010-task-assignment-closed-loop/) | Task Assignment và closed-loop workflow |
 | [011](specs/011-ai-risk-intelligence/) | Portfolio, lịch sử, so sánh và xu hướng Risk |
 | [012](specs/012-multi-week-resource-planning/) | Multi-week Resource Planning |
+| [013](specs/013-ml-resource-recommendation/) | AI Task Recommendation, Evidence v3 và Task journal trong synthetic demo |
 
 ### Hồ sơ kỹ thuật và học phần
 

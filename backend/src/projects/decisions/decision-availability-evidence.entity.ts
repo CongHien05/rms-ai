@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn, type Relation } f
 import { PMDecision } from './pm-decision.entity.js';
 
 export const remainingSemantics = 'remaining-v1' as const;
+export const aiRemainingSemantics = 'remaining-ai-v3' as const;
 
 @Entity({ name: 'decision_availability_evidence' })
 export class DecisionAvailabilityEvidence {
@@ -9,7 +10,7 @@ export class DecisionAvailabilityEvidence {
   decisionId: string;
 
   @Column({ type: 'varchar', length: 24 })
-  semantics: typeof remainingSemantics;
+  semantics: typeof remainingSemantics | typeof aiRemainingSemantics;
 
   @Column({ type: 'varchar', length: 672, charset: 'ascii', collation: 'ascii_bin' })
   availableHoursExact: string;

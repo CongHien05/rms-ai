@@ -19,6 +19,9 @@ import { ProjectAllocationsService } from './allocations/project-allocations.ser
 import { OptimizationInputService } from './optimization/optimization-input.service.js';
 import { OptimizationWorkerService } from './optimization/optimization-worker.service.js';
 import { ProjectResourceOptimizationService } from './optimization/project-resource-optimization.service.js';
+import { AiTaskRecommendationController } from './ai-task-recommendation.controller.js';
+import { AiTaskRecommendationService } from './ai-task-recommendation.service.js';
+import { RecommendationInferenceClient } from './recommendation-inference.client.js';
 
 @Module({
   imports: [
@@ -26,7 +29,8 @@ import { ProjectResourceOptimizationService } from './optimization/project-resou
     EmployeesModule,
     SkillsModule,
   ],
-  controllers: [ProjectsController, ProjectDecisionsController, ProjectAllocationsController, PortfolioController],
+  controllers: [ProjectsController, ProjectDecisionsController, ProjectAllocationsController, PortfolioController,
+    AiTaskRecommendationController],
   providers: [
     ProjectsService,
     ProjectRiskService,
@@ -39,6 +43,8 @@ import { ProjectResourceOptimizationService } from './optimization/project-resou
     OptimizationWorkerService,
     ProjectResourceOptimizationService,
     RiskClient,
+    AiTaskRecommendationService,
+    RecommendationInferenceClient,
   ],
   exports: [ProjectsService],
 })

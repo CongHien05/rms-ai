@@ -389,3 +389,27 @@ prototype và giới hạn synthetic.
 **GATE 1 READY — MVP FINALIZATION**. Technical Lead cần khóa đường demo,
 fixture cô lập, disposition các AC còn mở và gói minh chứng học phần trước
 khi lập spec, plan và tasks. [Báo cáo Product Audit](docs/milestone-007-product-audit.md).
+
+### Milestone 013 — Gate 2 ML Resource Recommendation (2026-12-10)
+
+Technical Lead duyệt Gate 1 có điều kiện và giao Codex làm rõ capacity, lập thiết kế, phân tác vụ và kiểm tính nhất quán bằng GitHub Spec Kit. Lát cắt D013-05 đề xuất dùng Task TODO chưa giao và quỹ tuần chưa phân bổ. Thiết kế giữ luồng Skill–Week, tách evidence v3 cho nguồn AI và giữ quyền Apply/Assign của PM.
+
+Baseline `4cd3f96fd330935644e86a08b264a7a5288b26db` khớp remote `main`. Hồ sơ có 18 FR/NFR, 23 AC, 22 tác vụ và 16 ca nghiệm thu chờ chạy. Regression 368 ca là bằng chứng trước 013 trên `f46e9d6`; Git xác nhận phần chênh lệch chỉ là README. Không có training, migration hoặc kiểm runtime mới trong Gate 2. Chờ review D013-05, contract v3, cổng model và chính sách dữ liệu. [Kế hoạch](../specs/013-ml-resource-recommendation/plan.md) · [Kết quả Analyze](../specs/013-ml-resource-recommendation/analyze.md) · [Nghiệm thu](../specs/013-ml-resource-recommendation/checklists/acceptance.md).
+
+### Milestone 013 — ML-P0 Proof of Concept (2026-12-10)
+
+Technical Lead cho phép Codex nghiên cứu D013-05/06 trong module ML độc lập. Đã khóa protocol dự thảo trước khi sinh dữ liệu và huấn luyện bốn họ model trên A/B. Validation chọn Random Forest cho Set A; holdout 1.463 episode chín đạt AUROC 0,8912, Brier 0,1329 và ECE 0,0296. Cold-start và stress đạt các cổng dự thảo. Bằng chứng gồm artifact, CLI inference, XAI và 30/30 test Python, trong đó 15 ca Risk. SHA-256 Risk khớp 3/3. Set B chỉ dùng synthetic research.
+
+**ML RESEARCH GO WITH CONDITIONS.** Hoàn thành T005–T007 và T023. Tích hợp, evidence v3, migration, quản trị dữ liệu thật, runtime acceptance và release chờ Technical Lead review. [Protocol](../specs/013-ml-resource-recommendation/ml-p0-protocol.md) · [Kết quả ML-P0](../specs/013-ml-resource-recommendation/ml-p0-results.md).
+
+### Milestone 013 — Application Integration (2026-12-10)
+
+Technical Lead giao Codex tích hợp Set A đã khóa trong phạm vi synthetic demo D013-07. FastAPI có endpoint riêng, NestJS kiểm PM owner/capacity exact và PM Workspace hiển thị ranking cùng giải thích. Handoff chờ duyệt. Hồi quy đạt 406/406; bridge NestJS HTTP với datasource fixture gọi FastAPI thật, giữ Risk 15/15 và checksum 3/3. Chưa nghiệm thu DB/Chrome, chưa triển khai thay đổi ghi dữ liệu. [Bằng chứng](../specs/013-ml-resource-recommendation/application-integration-results.md) · [Evidence v3 và lock order](../specs/013-ml-resource-recommendation/evidence-v3-review.md) · [Đề xuất outcome](../specs/013-ml-resource-recommendation/outcome-collection-review.md).
+
+### Milestone 013 — Release candidate Gate 3 (2026-12-10)
+
+D013-08 cho phép Evidence v3, migration additive và journal Task theo revision trên demo synthetic cô lập. Codex triển khai chuỗi What-if, Decision, Apply, Assignment và kiểm bằng artifact A-forest đã khóa. MariaDB và Chrome qua luồng chính. **READY WITH CONDITIONS**. Technical Lead cần review các AT còn thiếu, Q6 và điều kiện phát hành. **Real-data release NO-GO.** [Release candidate](../specs/013-ml-resource-recommendation/release-candidate-notes.md) · [Báo cáo Gate 3](../specs/013-ml-resource-recommendation/gate3-completion-report.md)
+
+### Milestone 013 — Final Gate 3 candidate (2026-12-10)
+
+D013-09 chốt desktop-first và đóng phần nghiệm thu còn lại. Codex giữ artifact A-forest và protocol đã khóa, xác minh Evidence v3, Skill–Week legacy, journal và rollback trên MariaDB cô lập. **GATE 3 PASS — READY FOR TECHNICAL LEAD FINAL APPROVAL.** Real-data release NO-GO. [Release candidate](../specs/013-ml-resource-recommendation/release-candidate-notes.md) · [Final Acceptance Report](../specs/013-ml-resource-recommendation/final-acceptance-report.md)
